@@ -65,9 +65,7 @@ export function splitUpiRecordsByStage(records: UpiDocEntry[]) {
 
 export function formatRecordStatus(entry: UpiDocEntry): string {
   const stage = entry.data.reviewStage ?? 'draft';
-  if (stage === 'published' || stage === 'reviewed') return taxonomy.reviewStages[stage];
-  if (stage === 'source-checked') return 'Source-checked draft (human check pending)';
-  return entry.data.blockerNote
-    ? `Draft (${entry.data.blockerNote})`
-    : 'Research draft (independent review pending)';
+  if (stage === 'reviewed') return taxonomy.reviewStages[stage];
+  if (stage === 'source-checked' || stage === 'published') return taxonomy.reviewStages[stage];
+  return entry.data.blockerNote ? `Draft (${entry.data.blockerNote})` : 'Draft';
 }

@@ -60,6 +60,15 @@ class ResearchBoundaryTest(unittest.TestCase):
         ):
             self.assertFalse(research.trusted_publication(BASE, HEAD, comments, BOT, allowed))
 
+    def test_source_fetch_uses_official_markdown_for_cashfree_docs_only(self):
+        source = "https://www.cashfree.com/docs/payments/online/webhooks/overview"
+        with patch.object(research.core, "fetch_source") as fetch:
+            research.fetch_public_source(source)
+            fetch.assert_called_once_with(source + ".md", allow_markdown=True)
+        with patch.object(research.core, "fetch_source") as fetch:
+            research.fetch_public_source(RBI)
+            fetch.assert_called_once_with(RBI)
+
     def test_reviewer_requires_source_quote(self):
         doc = "Introduction " + "a " * 4000 + "the original source shows the material changed wording."
         text = "the original source shows the material changed wording."

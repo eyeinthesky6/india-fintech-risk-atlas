@@ -217,7 +217,7 @@ class DocumentText(HTMLParser):
             self.parts.append(data)
 
 
-def fetch_source(url):
+def fetch_source(url, *, allow_markdown=False):
     if not safe_source(url):
         raise Held("source is outside the supported publishers")
     request = Request(url, headers={"User-Agent": "India-Fintech-Risk-Atlas-Corrections/1.0"})
@@ -240,6 +240,8 @@ def fetch_source(url):
             if any(problem in title for problem in ("access denied", "not found", "just a moment", "forbidden")):
                 raise Held("primary source is blocked or missing")
             text = whitespace(" ".join(parser.parts))
+        elif allow_markdown and content_type == "text/markdown":
+            text = whitespace(raw.decode(encoding, errors="strict"))
         else:
             raise Held("unsupported source document")
     except (HTTPError, URLError, TimeoutError, UnicodeError, OSError, ValueError, subprocess.TimeoutExpired) as error:

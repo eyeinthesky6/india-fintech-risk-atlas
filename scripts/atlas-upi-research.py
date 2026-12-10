@@ -91,6 +91,17 @@ def excerpt(document, hints, quote=None):
     return "\n\n[Source excerpt]\n".join(windows[i] for i in chosen)
 
 
+def fetch_public_source(url):
+    parsed = urlsplit(url)
+    if (
+        core.safe_source(url) and parsed.hostname == "www.cashfree.com" and not parsed.query
+        and not parsed.fragment and re.fullmatch(r"/docs/(?:[a-z0-9-]+/)*[a-z0-9-]+", parsed.path)
+    ):
+        # Cashfree publishes a readable Markdown view of the same documentation page.
+        return core.fetch_source(url + ".md", allow_markdown=True)
+    return core.fetch_source(url)
+
+
 def source_quote(value, document):
     return isinstance(value, str) and 25 <= len(core.whitespace(value)) <= 350 and core.whitespace(value) in document
 
@@ -249,7 +260,7 @@ def draft(kind, record, url, output):
             break
         source = item[-1]
         try:
-            document = core.fetch_source(source)
+            document = fetch_public_source(source)
         except core.Held:
             if url:
                 raise
@@ -313,7 +324,7 @@ def review(path, output):
         _, row = core.verified_row(paths[1], proposal["record"], patch)
         change = {key: patch[key] for key in ("old", "new", "claim", "locator")}
         change.update({"existing_claim": row[2], "existing_scope": row[5]})
-    document = core.fetch_source(source)
+    document = fetch_public_source(source)
     context = excerpt(document, "", patch["quote"])
     verdict = model(
         reviewer,

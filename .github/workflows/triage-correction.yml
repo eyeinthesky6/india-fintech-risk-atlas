@@ -1,0 +1,178 @@
+name: Process verified Atlas corrections
+on:
+  workflow_call:
+    inputs:
+      issue:
+        type: string
+        required: true
+      draft-model:
+        type: string
+      review-model:
+        type: string
+      bot:
+        type: string
+        required: true
+      app-client-id:
+        type: string
+        required: true
+    secrets:
+      OPENROUTER_API_KEY:
+        required: true
+      ATLAS_CORRECTION_APP_PRIVATE_KEY:
+        required: true
+
+permissions: {}
+env:
+  ATLAS_REPOSITORY: eyeinthesky6/india-fintech-risk-atlas
+  PRIVATE_REPOSITORY: eyeinthesky6/atlas-triage-private
+  ISSUE_NUMBER: ${{ inputs.issue }}
+  ATLAS_DRAFT_MODEL: ${{ inputs.draft-model }}
+  ATLAS_REVIEW_MODEL: ${{ inputs.review-model }}
+  ATLAS_CORRECTION_BOT: ${{ inputs.bot }}
+
+jobs:
+  draft:
+    if: github.repository == 'eyeinthesky6/atlas-triage-private'
+    name: Draft a source-backed correction
+    permissions:
+      contents: read
+      issues: read
+    timeout-minutes: 9
+    runs-on: ubuntu-latest
+    outputs:
+      base: ${{ steps.base.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: eyeinthesky6/india-fintech-risk-atlas
+          ref: main
+          persist-credentials: false
+      - id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - run: command -v pdftotext >/dev/null || sudo apt-get install -y poppler-utils
+      - name: Draft from the private issue and original sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python3 scripts/atlas-correction.py draft "$ISSUE_NUMBER" "$RUNNER_TEMP/proposal.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: atlas-correction-proposal
+          path: ${{ runner.temp }}/proposal.json
+          retention-days: 2
+          overwrite: true
+
+  review:
+    name: Independently check the proposed correction
+    needs: draft
+    permissions:
+      contents: read
+    timeout-minutes: 7
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: eyeinthesky6/india-fintech-risk-atlas
+          ref: ${{ needs.draft.outputs.base }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: atlas-correction-proposal
+          path: ${{ runner.temp }}
+      - run: command -v pdftotext >/dev/null || sudo apt-get install -y poppler-utils
+      - name: Reopen the source and verify the exact change
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python3 scripts/atlas-correction.py review "$RUNNER_TEMP/proposal.json" "$RUNNER_TEMP/review.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: atlas-correction-review
+          path: ${{ runner.temp }}/review.json
+          retention-days: 2
+          overwrite: true
+
+  publish:
+    name: Open and merge the checked correction
+    needs: [draft, review]
+    permissions:
+      contents: read
+      issues: write
+    timeout-minutes: 28
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: eyeinthesky6/india-fintech-risk-atlas
+          ref: ${{ needs.draft.outputs.base }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: atlas-correction-proposal
+          path: ${{ runner.temp }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: atlas-correction-review
+          path: ${{ runner.temp }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Reconstruct the reviewed change and regenerate exports
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/atlas-correction.py apply "$RUNNER_TEMP/proposal.json" "$RUNNER_TEMP/review.json"
+          npm ci --no-audit --no-fund
+          npm run data
+          python3 scripts/check-attestations.py --all
+          python3 scripts/verify-citations.py --offline --all
+          RECORD=$(python3 scripts/atlas-correction.py publish-check "$RUNNER_TEMP/proposal.json" "$RUNNER_TEMP/review.json")
+          BRANCH=$(python3 scripts/atlas-correction.py branch "$ISSUE_NUMBER")
+          printf 'record=%s\nbranch=%s\n' "$RECORD" "$BRANCH" >> "$GITHUB_OUTPUT"
+      - name: Get the dedicated Atlas publishing identity
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ inputs.app-client-id }}
+          private-key: ${{ secrets.ATLAS_CORRECTION_APP_PRIVATE_KEY }}
+          owner: eyeinthesky6
+          repositories: india-fintech-risk-atlas
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Open the exact PR and wait for protected checks
+        id: pr
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          BASE: ${{ needs.draft.outputs.base }}
+          BRANCH: ${{ steps.prepare.outputs.branch }}
+          RECORD: ${{ steps.prepare.outputs.record }}
+        run: bash scripts/publish-atlas-correction.sh
+      - name: Close the private report after the PR merges
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          test -n "$PR"
+          gh issue close "$ISSUE_NUMBER" --repo "$PRIVATE_REPOSITORY" --reason completed \
+            --comment "Verified correction merged in https://github.com/$ATLAS_REPOSITORY/pull/$PR."
+
+  held:
+    name: Leave unverified corrections in private triage
+    needs: [draft, review, publish]
+    if: always() && github.repository == 'eyeinthesky6/atlas-triage-private' && (needs.draft.result == 'failure' || needs.review.result == 'failure' || needs.publish.result == 'failure')
+    permissions:
+      issues: write
+    timeout-minutes: 2
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record the blocked run privately
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [[ "$ISSUE_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          test "$(gh issue view "$ISSUE_NUMBER" --repo "$PRIVATE_REPOSITORY" --json state --jq .state)" = OPEN
+          gh issue comment "$ISSUE_NUMBER" --repo "$PRIVATE_REPOSITORY" \
+            --body "The automation could not complete this correction. It remains in private triage. [See the private run]($RUN_URL)."

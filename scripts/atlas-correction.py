@@ -251,7 +251,7 @@ def fetch_source(url, *, allow_markdown=False):
     return text
 
 
-def model_result(model, instructions, inputs, schema, *, public_sources=False):
+def model_result(model, instructions, inputs, schema, *, public_sources=False, public_review=False):
     if not MODEL_NAME.fullmatch(model):
         raise Held("the configured model is not a named free route")
     api_key = os.environ.get("OPENROUTER_API_KEY")
@@ -271,8 +271,8 @@ def model_result(model, instructions, inputs, schema, *, public_sources=False):
         "max_tokens": 3000 if public_sources else 2400,
     }
     if public_sources:
-        # Keep public reasoning bounded inside the same total completion budget.
-        body["reasoning"] = {"max_tokens": 256, "exclude": True}
+        # Review needs a portable effort setting. Both stages share the bounded completion budget.
+        body["reasoning"] = {"effort": "low", "exclude": True} if public_review else {"max_tokens": 256, "exclude": True}
     request = Request(
         "https://openrouter.ai/api/v1/chat/completions",
         data=compact(body).encode(),

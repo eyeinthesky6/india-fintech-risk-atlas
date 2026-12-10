@@ -82,7 +82,7 @@ Contributors and agents maintain quality through five connected layers rather th
 | **2. Parity & attestation gate** | `scripts/check-attestations.py` (pre-commit + PR CI) | Unchecked URLs, invalid `lastSourceCheck`, missing ledgers, reviewer self-certification | Every commit & PR |
 | **3. Tiered citation & deprecation triage** | `scripts/verify-citations.py` | Soft-404s, retired `/what-we-do/upi/*` URLs, blind `HTTP 403` ignores | Pre-PR & weekly CI |
 | **4. Freshness SLA & event triggers** | `90`-day SLA (`official` layer) / `180`-day SLA (non-official) + circular-supersession checks | Quietly outdated regulatory rules or broken vendor links | Weekly Monday CI summary (`.github/workflows/external-links.yml`) + event-driven refreshes |
-| **5. Independent Maker–Checker review** | Separate reviewer/audit pass re-opening 100% of Level 1 citations + risk-based technical check | Misread clauses, scope creep across commercial vs. SFB/PB/PSO directions, hallucinated citations | Before promoting `source-checked` -> `reviewed` |
+| **5. 2-Agent Source Verification & Optional Practitioner Review** | Agent 1 drafts record + evidence ledger; Agent 2 independently opens 100% of cited sources to promote `draft` → `source-checked` (**`AI-verified (with sources)`**). External practitioners optionally add **`✓ Practitioner reviewed`** (`reviewed`). | Misread clauses, scope creep across commercial vs. SFB/PB/PSO directions, hallucinated citations | Before promoting `draft` -> `source-checked` (and optionally `reviewed`) |
 
 ---
 
@@ -121,7 +121,7 @@ Before concluding content updates, agents can query the local MCP server (`india
 
 ## Anti-Patterns (Never Do These)
 
-- **Self-certifying review:** Never fill `Independent reviewer:` with the authoring agent/person or tick boxes `8–10` or `12` in the same PR.
+- **Self-certifying practitioner review:** Never fill `Independent reviewer:` with an AI agent or tick boxes `8–10` / `12` (`✓ Practitioner reviewed` is strictly for external domain practitioners; AI verification promotes `draft` → `source-checked` / `AI-verified (with sources)`).
 - **Treating `HTTP 200` as live content:** SPA sites like `npci.org.in` return `HTTP 200` shells for removed URLs—always check DOM text visually in browser mode.
 - **Mixing evidence layers:** Never cite `arXiv` papers as `Industry practice` (`industry`), `Community insight` (`practitioner`), `Regulatory` (`official`), or `Atlas guidance` (`atlas`), and never cite a company blog as a binding NPCI/RBI rule.
 - **Committing downloaded primary PDFs:** Always cite canonical issuer URLs and paraphrase original summaries rather than mirroring protected files in git.

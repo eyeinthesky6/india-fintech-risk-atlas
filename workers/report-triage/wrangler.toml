@@ -1,4 +1,5 @@
 name = "atlas-report-triage"
+account_id = "119d8c609bf1cfc43f96d77791ae8075"
 main = "src/worker.js"
 compatibility_date = "2026-01-01"
 

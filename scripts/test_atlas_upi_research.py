@@ -1,5 +1,7 @@
 """Regression tests for the UPI public-only publishing boundary."""
 import importlib.util
+from io import BytesIO
+import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -111,6 +113,30 @@ class ResearchBoundaryTest(unittest.TestCase):
     def test_public_delta_must_preserve_existing_wording(self):
         self.assertTrue(research.additive_revision({"old": "Use event IDs", "new": "Use event IDs, with the documented version qualifier"}))
         self.assertFalse(research.additive_revision({"old": "Use event IDs", "new": "Change the existing control"}))
+
+    def test_public_review_uses_portable_effort_with_existing_completion_limit(self):
+        reply = json.dumps({"choices": [{"finish_reason": "stop", "message": {"content": "{}"}}]}).encode()
+        sent = []
+
+        def transport(request, timeout):
+            sent.append(json.loads(request.data))
+            return BytesIO(reply)
+
+        fields = {"evidence_id"}
+        with patch.dict(research.core.os.environ, {"OPENROUTER_API_KEY": "unit-test-only"}), patch.object(
+            research.core, "urlopen", side_effect=transport,
+        ):
+            research.model(research.DRAFT, "draft", {}, fields)
+            research.model(research.REVIEW, "review", {}, fields, review=True)
+            research.core.model_result(research.DRAFT, "private", {}, research.core.schema(fields))
+
+        self.assertEqual(sent[0]["reasoning"], {"max_tokens": 256, "exclude": True})
+        self.assertEqual(sent[1]["reasoning"], {"effort": "low", "exclude": True})
+        self.assertEqual(sent[1]["max_tokens"], 3000)
+        self.assertEqual(sent[1]["response_format"]["type"], "json_schema")
+        self.assertNotIn("reasoning", sent[2])
+        self.assertTrue(sent[2]["provider"]["zdr"])
+        self.assertEqual(sent[2]["provider"]["data_collection"], "deny")
 
     def test_reviewer_requires_source_quote(self):
         doc = "Introduction " + "a " * 4000 + "the original source shows the material changed wording."

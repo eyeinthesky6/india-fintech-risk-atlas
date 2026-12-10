@@ -1,3 +1,4 @@
+import { sealReport } from './report-envelope.js';
 export { ReportRateLimiter } from './rate-limiter.js';
 
 const ALLOWED_PATH_RE = /^(?:\/india-fintech-risk-atlas)?\/(?:upi|cards|payment-aggregator|digital-lending|evidence-policy|methodology|contribute|licensing)(?:\/[a-z0-9-]+)?\/?$/i;
@@ -201,25 +202,21 @@ export default {
       return jsonResponse({ error: 'Triage endpoint not configured' }, 500, origin);
     }
 
-    const issueTitle = `[Flag] ${recordId || pageTitle}: ${section}`.slice(0, 200);
+    let envelope;
+    try {
+      envelope = await sealReport({
+        recordId, pagePath, pageTitle, section, reason, quote, note, sourceUrl: validatedSourceUrl,
+      }, env.ATLAS_TRIAGE_ENVELOPE_KEY);
+    } catch {
+      return jsonResponse({ error: 'Private triage is temporarily unavailable' }, 503, origin);
+    }
+
+    const issueTitle = '[Flag] Website correction';
     const issueBody = [
-      '> **UNTRUSTED READER SUBMISSION** — Verify original RBI / NPCI / operator sources manually before modifying any live record.',
+      'Reader details are encrypted for the private Atlas correction workflow.',
+      'Check the canonical Atlas record and reopen the original source before proposing a change.',
       '',
-      `- **Record:** \`${recordId || 'N/A'}\``,
-      `- **Page:** \`${pagePath}\` (${pageTitle})`,
-      `- **Section:** \`${section}\``,
-      `- **Reason:** \`${reason}\``,
-      validatedSourceUrl ? `- **Submitted Source URL:** \`${validatedSourceUrl}\`` : '- **Submitted Source URL:** *(none provided)*',
-      '',
-      '### Quoted text',
-      '```text',
-      quote || '(whole page flagged)',
-      '```',
-      '',
-      '### Reader note',
-      '```text',
-      note || '(none provided)',
-      '```',
+      envelope,
     ].join('\n');
 
     const ghRes = await fetch(`https://api.github.com/repos/${triageRepo}/issues`, {

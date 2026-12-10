@@ -20,6 +20,8 @@ on:
         required: true
       ATLAS_CORRECTION_APP_PRIVATE_KEY:
         required: true
+      ATLAS_TRIAGE_ENVELOPE_KEY:
+        required: true
 
 permissions: {}
 env:
@@ -50,9 +52,13 @@ jobs:
       - id: base
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - run: command -v pdftotext >/dev/null || sudo apt-get install -y poppler-utils
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
       - name: Draft from the private issue and original sources
         env:
           GH_TOKEN: ${{ github.token }}
+          ATLAS_TRIAGE_ENVELOPE_KEY: ${{ secrets.ATLAS_TRIAGE_ENVELOPE_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: python3 scripts/atlas-correction.py draft "$ISSUE_NUMBER" "$RUNNER_TEMP/proposal.json"
       - uses: actions/upload-artifact@v7

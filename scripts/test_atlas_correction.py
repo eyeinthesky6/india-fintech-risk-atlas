@@ -32,24 +32,28 @@ def sample_patch():
 
 
 class CorrectionTests(unittest.TestCase):
-    def test_report_uses_only_record_route_and_strips_contact_details(self):
-        issue = {
-            "title": "[Flag] UPI-005: Whole page",
-            "body": (
-                "- **Record:** \x60UPI-005\x60\n"
-                "- **Page:** \x60/india-fintech-risk-atlas/upi/payment-status-reconciliation/\x60\n"
-                "- **Reason:** \x60Unclear / typo\x60\n"
-                "### Quoted text\n\x60\x60\x60text\nUse the old confirmation wording.\n\x60\x60\x60\n"
-                "### Reader note\n\x60\x60\x60text\nEmail reader@example.com or use https://example.com/detail.\n\x60\x60\x60\n"
-            ),
+    def test_private_input_is_encrypted_and_only_existing_public_text_becomes_context(self):
+        envelope = "atlas-report-v1:" + "b" * 16 + ":" + "c" * 90
+        payload = {
+            "recordId": "UPI-005",
+            "pagePath": "/india-fintech-risk-atlas/upi/payment-status-reconciliation/",
+            "pageTitle": "Private name",
+            "section": "Common patterns",
+            "reason": "Unclear / typo",
+            "quote": "Use the old confirmation wording.",
+            "note": "Private name at reader@example.invalid. Please correct confirmation wording.",
+            "sourceUrl": "https://example.invalid/private",
         }
-        record, file, report = atlas.parse_report(issue)
+        published = "---\nrecordId: UPI-005\n---\n## Common patterns\n\nUse the old confirmation wording.\n\n## References\n"
+        with patch.object(atlas.subprocess, "run", return_value=atlas.subprocess.CompletedProcess([], 0, atlas.compact(payload))):
+            record, file, report = atlas.parse_report({"body": envelope})
         self.assertEqual((record, file), ("UPI-005", ARTICLE))
-        self.assertEqual(report["reason"], "Unclear / typo")
-        self.assertNotIn("example.com", report["note"])
-        issue["title"] = "[Flag] UPI-009: Whole page"
+        context = atlas.public_report_context(report, published, "")
+        self.assertEqual(context, {"reason": "Unclear / typo", "published_passage": payload["quote"], "already_cited_source": ""})
         with self.assertRaises(atlas.Held):
-            atlas.parse_report(issue)
+            atlas.parse_report({"body": payload["note"]})
+        with self.assertRaises(atlas.Held):
+            atlas.public_report_context(payload | {"quote": "Private name", "note": "Unrelated note"}, published, "")
 
     def test_only_approved_https_source_hosts_are_allowed(self):
         self.assertTrue(atlas.safe_source(SOURCE))
@@ -132,7 +136,15 @@ class CorrectionTests(unittest.TestCase):
                             "Use the old confirmation wording.\n\n## References\n")
                 atlas.write(EVIDENCE, f"| \x60UPI-005-C1\x60 | Official | Previous claim. | [Primary source]({SOURCE}) | Clause 1 | Existing scope | supported |\n")
                 atlas.write(ATTESTATION, "Independent reviewer: PENDING\n")
-                with patch.object(atlas, "private_issue", return_value=issue), patch.object(atlas, "run", return_value=BASE), \
+                reader = {
+                    "section": "Whole page", "reason": "Unclear / typo",
+                    "quote": "Use the old confirmation wording.",
+                    "note": "Fixture person reader@example.invalid says words need checking.",
+                    "sourceUrl": "",
+                }
+                with patch.object(atlas, "private_issue", return_value=issue), \
+                     patch.object(atlas, "parse_report", return_value=("UPI-005", ARTICLE, reader)), \
+                     patch.object(atlas, "run", return_value=BASE), \
                      patch.object(atlas, "fetch_source", return_value=draft["quote"]) as source, \
                      patch.object(atlas, "model_result", side_effect=[draft, {"verified": True, "quote": draft["quote"]}]) as model:
                     atlas.draft_report("42", "proposal.json")
@@ -140,7 +152,8 @@ class CorrectionTests(unittest.TestCase):
                     atlas.apply_review("proposal.json", "review.json")
                 self.assertEqual([call.args[0] for call in source.call_args_list], [SOURCE, SOURCE])
                 self.assertNotEqual(model.call_args_list[0].args[0], model.call_args_list[1].args[0])
-                self.assertNotIn("report", model.call_args_list[1].args[2])
+                self.assertNotIn("reader@example.invalid", atlas.compact(model.call_args_list[0].args[2]))
+                self.assertNotIn("report_context", model.call_args_list[1].args[2])
                 self.assertIn(draft["new"], atlas.read(ARTICLE))
                 self.assertIn(draft["claim"], atlas.read(EVIDENCE))
                 self.assertIn("Independent reviewer: PENDING", atlas.read(ATTESTATION))

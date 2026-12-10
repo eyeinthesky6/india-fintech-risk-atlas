@@ -5,7 +5,7 @@ This standalone Cloudflare Worker lets readers on the public GitHub Pages site f
 ## Built-in anti-abuse protections
 
 - **Origin allowlist (`ALLOWED_ORIGINS`):** Rejects `POST` requests from unknown origins.
-- **No public spam:** Issues are created in a *private* repo (`eyeinthesky6/atlas-triage-private`), never the public Atlas repo.
+- **Private reader data:** The Worker encrypts reader details with AES-256-GCM before creating an issue in `eyeinthesky6/atlas-triage-private`. The private drafting job opens the envelope to locate an already-published passage. Reader text is excluded from model prompts and public fallback URLs.
 - **Least-privilege token:** Uses a fine-grained GitHub PAT scoped **only** to `Issues: Write` on that single private repo.
 - **Turnstile + honeypot + dwell check:** Blocks bots cleanly without annoying real readers.
 - **Hashed rate limits (`REPORT_RATE_LIMITER`):** A SQLite-backed Durable Object checks and increments both quotas atomically. The defaults are 3 reports per hashed IP per UTC hour and 30 site-wide per UTC day.
@@ -22,6 +22,7 @@ This standalone Cloudflare Worker lets readers on the public GitHub Pages site f
    npx wrangler secret put GITHUB_TRIAGE_TOKEN
    npx wrangler secret put TURNSTILE_SECRET_KEY
    npx wrangler secret put IP_HASH_SALT
+   npx wrangler secret put ATLAS_TRIAGE_ENVELOPE_KEY
    npx wrangler deploy
    ```
 5. **Wire the Astro Pages build** by setting two public GitHub Actions variables (not secrets):

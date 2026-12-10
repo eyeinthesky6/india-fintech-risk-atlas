@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import worker, { ReportRateLimiter } from '../src/worker.js';
+import { unsealReport } from '../src/report-envelope.js';
 
 test('unverified reports cannot be queued and honeypot receipt reports no delivery', async () => {
   const origin = 'https://eyeinthesky6.github.io';
@@ -30,6 +31,7 @@ test('accepts only corrections and confirms delivery only after GitHub accepts t
     TURNSTILE_SECRET_KEY: 'fixture',
     TRIAGE_GITHUB_REPO: 'owner/private-queue',
     GITHUB_TRIAGE_TOKEN: 'fixture',
+    ATLAS_TRIAGE_ENVELOPE_KEY: 'ab'.repeat(32),
     REPORT_RATE_LIMITER: {
       idFromName(name) { rateBuckets.push(name); return name; },
       get() { return { fetch: async () => new Response(null, { status: 204 }) }; },
@@ -53,18 +55,30 @@ test('accepts only corrections and confirms delivery only after GitHub accepts t
   assert.equal(issueCalls.length, 0);
   assert.equal(rateBuckets.length, 0);
 
-  const correction = await submit({ pagePath: recordPath, note: 'Correction note' });
+  const reader = { note: 'Fixture person reader@example.invalid', quote: 'Fixture private text', sourceUrl: 'https://example.invalid/?private=fixture' };
+  const correction = await submit({ pagePath: recordPath, ...reader });
   assert.equal(correction.status, 201);
   assert.deepEqual(await correction.json(), { ok: true, queued: true });
-  assert.equal(issueCalls[0].title, '[Flag] UPI-OVERVIEW: Whole page');
+  assert.equal(issueCalls[0].title, '[Flag] Website correction');
   assert.deepEqual(issueCalls[0].labels, ['factual-correction', 'anonymous-report']);
-  assert.match(issueCalls[0].body, /Correction note/);
+  for (const value of Object.values(reader)) assert.ok(!issueCalls[0].body.includes(value));
+  const sealed = issueCalls[0].body.split('\n').at(-1);
+  const opened = await unsealReport(sealed, env.ATLAS_TRIAGE_ENVELOPE_KEY);
+  assert.equal(opened.note, reader.note);
+  assert.equal(opened.quote, reader.quote);
+  assert.equal(opened.sourceUrl, reader.sourceUrl);
+  await assert.rejects(unsealReport(sealed, 'cd'.repeat(32)));
   assert.deepEqual(rateBuckets, ['atlas-correction-quota']);
 
   githubStatus = 403;
   const rejected = await submit({ pagePath: recordPath });
   assert.equal(rejected.status, 502);
   assert.equal((await rejected.json()).queued, undefined);
+
+  env.ATLAS_TRIAGE_ENVELOPE_KEY = '';
+  const unconfigured = await submit({ pagePath: recordPath, ...reader });
+  assert.equal(unconfigured.status, 503);
+  assert.equal(issueCalls.length, 2);
 });
 
 test('quota applies per-IP and global limits in one SQLite transaction', async (t) => {

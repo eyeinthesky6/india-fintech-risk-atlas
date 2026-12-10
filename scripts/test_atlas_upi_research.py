@@ -35,6 +35,11 @@ class ResearchBoundaryTest(unittest.TestCase):
         self.assertEqual(research.canonical_npci_pdf(NPCI + "?frmapp=yes#page=1"), NPCI)
         self.assertIsNone(research.canonical_npci_pdf(NPCI + "?redirect=other"))
 
+    def test_known_npci_ocr_confusion_does_not_reach_the_public_heading(self):
+        self.assertEqual(research.normalize_npci_ocr("UP! acceptance for small merchants"),
+                         "UPI acceptance for small merchants")
+        self.assertEqual(research.normalize_npci_ocr("GROUP!"), "GROUP!")
+
     def test_snapshot_requires_exact_bytes(self):
         from tempfile import TemporaryDirectory
         import hashlib

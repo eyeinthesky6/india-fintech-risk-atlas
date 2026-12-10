@@ -230,9 +230,15 @@ def pdf_cover(data):
                            "-singlefile", str(original), str(target)])
             page = command_bytes(["tesseract", str(target.with_suffix(".png")), "stdout",
                                   "-l", "eng", "--psm", "3"], timeout=24).decode("utf-8")
+            page = normalize_npci_ocr(page)
     if not 50 <= len(core.whitespace(page)) <= 16_000:
         raise core.Held("the first page is not readable or exceeds the text limit")
     return page
+
+
+def normalize_npci_ocr(page):
+    # The first page of OC 242 uses a font where Tesseract reads the I in UPI as !.
+    return re.sub(r"\bUP!(?=\s|[.,;:)\]]|$)", "UPI", page)
 
 
 def npci_header(page):

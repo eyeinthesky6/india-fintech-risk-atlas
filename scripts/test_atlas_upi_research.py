@@ -32,6 +32,8 @@ class ResearchBoundaryTest(unittest.TestCase):
         self.assertTrue(research.circular_is_registered(number, (page, "")))
         self.assertIsNone(research.publication_identity("https://www.npci.org.in/uploads/%2e%2e%2fprivate.pdf"))
         self.assertIsNone(research.publication_identity("https://www.npci.org.in/circulars/upi"))
+        self.assertEqual(research.canonical_npci_pdf(NPCI + "?frmapp=yes#page=1"), NPCI)
+        self.assertIsNone(research.canonical_npci_pdf(NPCI + "?redirect=other"))
 
     def test_snapshot_requires_exact_bytes(self):
         from tempfile import TemporaryDirectory

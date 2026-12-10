@@ -87,7 +87,7 @@ def excerpt(document, hints, quote=None):
     words = set(WORD.findall(hints.lower())) - STOP_WORDS
     windows = [document[start:start + 3600] for start in range(0, len(document), 2600)]
     ranked = sorted(range(len(windows)), key=lambda i: (-len(words & set(WORD.findall(windows[i].lower()))), i))
-    chosen = sorted(set(ranked[:4]) | {0})
+    chosen = sorted(set(ranked[:3]) | {0})
     return "\n\n[Source excerpt]\n".join(windows[i] for i in chosen)
 
 
@@ -219,7 +219,7 @@ def draft_revision(base, identity, paths, url, document, model_name):
     article = core.read(paths[0])
     body = article.split("\n---\n", 1)[-1].split("\n## References", 1)[0]
     rows = {
-        key: fields[2] for key, (_, fields) in core.ledger_rows(paths[1], identity).items()
+        key: {"claim": fields[2], "locator": fields[4]} for key, (_, fields) in core.ledger_rows(paths[1], identity).items()
         if url in core.MARKDOWN_URL.findall(fields[3])
     }
     draft = model(
@@ -231,7 +231,8 @@ def draft_revision(base, identity, paths, url, document, model_name):
         "use an existing claim ID. Provide the exact URL, a precise source locator, an updated self-contained ledger "
         "claim, and a short continuous source quote. Return empty fields if there is nothing material to fix.",
         {"article_body": body, "ledger_claims": rows, "source_url": url,
-         "source": excerpt(document, body + " ".join(rows.values()))}, core.PATCH_FIELDS,
+         "source": excerpt(document, body + " ".join(row["claim"] + " " + row["locator"] for row in rows.values()))},
+        core.PATCH_FIELDS,
     )
     if isinstance(draft, dict) and set(draft) == core.PATCH_FIELDS and not any(draft.values()):
         return None

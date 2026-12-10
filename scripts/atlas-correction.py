@@ -268,7 +268,7 @@ def model_result(model, instructions, inputs, schema, *, public_sources=False):
             {"role": "user", "content": compact(inputs)},
         ],
         "response_format": {"type": "json_schema", "json_schema": {"name": "atlas_correction", "strict": True, "schema": schema}},
-        "max_tokens": 2400,
+        "max_tokens": 8192 if public_sources else 2400,
     }
     request = Request(
         "https://openrouter.ai/api/v1/chat/completions",
@@ -281,6 +281,9 @@ def model_result(model, instructions, inputs, schema, *, public_sources=False):
             parsed = json.loads(response.read(1_000_000))
         choice = parsed["choices"][0]
         if choice["finish_reason"] != "stop":
+            reason = choice["finish_reason"]
+            if public_sources and reason in {"length", "content_filter", "error", "tool_calls"}:
+                raise Held(f"the public agent response did not finish ({reason})")
             raise Held("the agent response was incomplete")
         return json.loads(choice["message"]["content"])
     except HTTPError as error:

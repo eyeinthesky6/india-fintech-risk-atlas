@@ -23,8 +23,8 @@ PRIVATE_TEXT = re.compile(r"(?i)\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b|(?<!\d)(?:\+91[ 
 ARTICLE = re.compile(r"src/content/docs/upi/[a-z0-9-]+\.md")
 WORD = re.compile(r"[a-z][a-z0-9-]{4,}|\b\d{4}-\d{2}-\d{2}\b")
 STOP_WORDS = set("about action after before could document first india other payment record report section should source there these those under where which while would".split())
-DRAFT = "meta/muse-ember-1.1:free"
-REVIEW = "nvidia/nemotron-3.5-super-vl:free"
+DRAFT = "nvidia/nemotron-3.5-super-vl:free"
+REVIEW = "meta/muse-ember-1.1:free"
 NPCI_INDEX = "https://www.npci.org.in/circulars/upi"
 
 

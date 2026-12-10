@@ -19,7 +19,7 @@ test('unverified reports cannot be queued and honeypot receipt reports no delive
   assert.deepEqual(await honeypot.json(), { ok: true, queued: false });
 });
 
-test('helpful feedback uses private triage and confirms delivery only after GitHub accepts it', async (t) => {
+test('accepts only corrections and confirms delivery only after GitHub accepts the issue', async (t) => {
   const origin = 'https://eyeinthesky6.github.io';
   const recordPath = '/india-fintech-risk-atlas/upi/upi-ecosystem/';
   const issueCalls = [];
@@ -48,20 +48,21 @@ test('helpful feedback uses private triage and confirms delivery only after GitH
       body: JSON.stringify({ recordId: 'UPI-OVERVIEW', dwellMs: 2000, turnstileToken: 'fixture', ...fields }),
     }), env);
   }
-  const helpful = await submit({ kind: 'helpful', recordPath, note: 'Ignored by helpful feedback' });
-  assert.equal(helpful.status, 201);
-  assert.deepEqual(await helpful.json(), { ok: true, queued: true, kind: 'helpful' });
-  assert.equal(issueCalls[0].title, '[Helpful] UPI-OVERVIEW');
-  assert.deepEqual(issueCalls[0].labels, ['anonymous-report']);
-  assert.ok(!issueCalls[0].body.includes('Ignored by helpful feedback'));
+  const retired = await submit({ kind: 'helpful', recordPath, pagePath: recordPath });
+  assert.equal(retired.status, 410);
+  assert.equal(issueCalls.length, 0);
+  assert.equal(rateBuckets.length, 0);
 
   const correction = await submit({ pagePath: recordPath, note: 'Correction note' });
+  assert.equal(correction.status, 201);
   assert.deepEqual(await correction.json(), { ok: true, queued: true });
-  assert.match(issueCalls[1].title, /^\[Flag\] /);
-  assert.deepEqual(rateBuckets, ['atlas-helpful-quota', 'atlas-correction-quota']);
+  assert.equal(issueCalls[0].title, '[Flag] UPI-OVERVIEW: Whole page');
+  assert.deepEqual(issueCalls[0].labels, ['factual-correction', 'anonymous-report']);
+  assert.match(issueCalls[0].body, /Correction note/);
+  assert.deepEqual(rateBuckets, ['atlas-correction-quota']);
 
   githubStatus = 403;
-  const rejected = await submit({ kind: 'helpful', recordPath });
+  const rejected = await submit({ pagePath: recordPath });
   assert.equal(rejected.status, 502);
   assert.equal((await rejected.json()).queued, undefined);
 });

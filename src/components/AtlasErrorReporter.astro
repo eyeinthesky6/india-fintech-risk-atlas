@@ -9,10 +9,10 @@ interface Props {
 const { recordId, pageTitle, pagePath, fallbackIssueUrl } = Astro.props;
 
 const reportEndpoint = (
-  import.meta.env.PUBLIC_REPORT_ENDPOINT?.trim() || 'https://atlas-report-triage.6edroid.workers.dev'
+  import.meta.env.PUBLIC_REPORT_ENDPOINT?.trim() || 'https://atlas-report-triage.india-fintech-risk-atlas.workers.dev'
 ).trim();
 const turnstileSiteKey = (
-  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim() || '0x4AAAAAAGR2zrzv8i4jINZt'
+  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim() || '0x4AAAAAAGiqhU_-pDig57DJ'
 ).trim();
 
 const configJson = JSON.stringify({

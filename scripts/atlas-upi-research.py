@@ -255,7 +255,7 @@ def draft_revision(base, identity, paths, url, document, model_name, focus_claus
     }
     focus = " ".join(row["claim"] + " " + row["locator"] for row in rows.values())
     options = evidence_options(document, focus)
-    fields = core.PATCH_FIELDS - {"source", "quote"} | {"evidence_id"}
+    fields = core.PATCH_FIELDS - {"source", "quote", "claim"} | {"evidence_id"}
     constraints = {
         "claim_id": {"enum": ["", *rows]},
         "evidence_id": {"enum": ["", *options]},
@@ -271,9 +271,9 @@ def draft_revision(base, identity, paths, url, document, model_name, focus_claus
         "to. In a list of controls it must not modify the next control. Return one unique plain substring OLD and its "
         "replacement NEW. NEW must contain only the changed words, in plain text. Do not reproduce any other "
         "part of the article or any Markdown punctuation. If target_clause is given, copy it exactly as OLD. Keep "
-        "unrelated text and claims intact. Use an existing claim ID. When the existing ledger already records the "
-        "version or scope, preserve what its original claim says rather than restating it as a new claim. Provide an "
-        "exact source locator and evidence_id. Return empty fields if no material change.",
+        "unrelated text intact. NEW must begin with OLD and add only the missing qualification. Use an existing "
+        "claim ID for the unchanged ledger statement. Provide an exact source locator and evidence_id. Return empty "
+        "fields if the source and existing ledger do not already support a material addition.",
         {"article_body": body, "target_clause": focus_clause, "ledger_claims": rows, "source_url": url,
          "source": excerpt(document, focus), "evidence_options": options}, fields, constraints=constraints,
     )
@@ -283,7 +283,7 @@ def draft_revision(base, identity, paths, url, document, model_name, focus_claus
         raise core.Held("invalid public revision draft form")
     draft["quote"] = select_evidence(draft, options)
     draft["source"] = url
-    for key in ("old", "new", "claim", "locator"):
+    for key in ("old", "new", "locator"):
         if isinstance(draft[key], str):
             draft[key] = core.whitespace(draft[key].replace(chr(96), "").replace("**", ""))
     claim_id = draft["claim_id"]
@@ -294,12 +294,15 @@ def draft_revision(base, identity, paths, url, document, model_name, focus_claus
     if not isinstance(claim_id, str) or claim_id not in rows:
         raise core.Held("draft did not use an existing claim ID from this source")
     draft["claim_id"] = claim_id
+    draft["claim"] = core.public_text(rows[claim_id]["claim"])
     invalid = [key for key in ("old", "new", "claim", "locator") if not plain(draft[key], 600)]
     if invalid:
         raise core.Held("draft used non-plain or oversized text in " + ", ".join(invalid))
     if draft["old"] == draft["new"]:
         return None
     patch = core.cleaned_patch(draft)
+    if not additive_revision(patch):
+        raise core.Held("the proposed public revision must preserve the existing claim wording")
     if focus_clause and patch["old"] != focus_clause:
         raise core.Held("the author drafted outside the exact targeted passage")
     if not all(plain(patch[key], 600) for key in ("old", "new", "claim", "locator")):
@@ -308,6 +311,10 @@ def draft_revision(base, identity, paths, url, document, model_name, focus_claus
         raise core.Held("correction must match the selected public source")
     core.updated_texts(paths, identity, patch)
     return {"base": base, "record": identity, "article": paths[0], "patch": patch}
+
+
+def additive_revision(patch):
+    return patch["new"].startswith(patch["old"] + " ") or patch["new"].startswith(patch["old"] + ", ")
 
 
 def draft(kind, record, url, output, focus_clause):
@@ -373,8 +380,13 @@ def documents(path):
         return draft, {name: core.read(name).rstrip() + section for name in (SOURCE_GUIDE, SOURCE_LEDGER)}
     if not ARTICLE.fullmatch(draft.get("article", "")):
         raise core.Held("proposal is outside UPI")
-    candidate, paths, _, texts = core.candidate(path)
-    return candidate, dict(zip(paths, texts))
+    candidate, paths, patch, texts = core.candidate(path)
+    original, fields = core.verified_row(paths[1], candidate["record"], patch)
+    if not additive_revision(patch) or patch["claim"] != core.public_text(fields[2]):
+        raise core.Held("the proposed public revision would replace existing wording or evidence")
+    fields[6] = "supported (automated public delta review; independent human review pending)"
+    evidence = core.read(paths[1]).replace(original, "| " + " | ".join(fields) + " |", 1)
+    return candidate, dict(zip(paths, (texts[0], evidence, texts[2])))
 
 
 def review(path, output):

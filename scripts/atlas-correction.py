@@ -271,8 +271,8 @@ def model_result(model, instructions, inputs, schema, *, public_sources=False):
         "max_tokens": 3000 if public_sources else 2400,
     }
     if public_sources:
-        # The public tasks require short structured text, not an open-ended reasoning response.
-        body["reasoning"] = {"enabled": False}
+        # Keep public reasoning bounded inside the same total completion budget.
+        body["reasoning"] = {"max_tokens": 256, "exclude": True}
     request = Request(
         "https://openrouter.ai/api/v1/chat/completions",
         data=compact(body).encode(),

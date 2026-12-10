@@ -76,6 +76,10 @@ class ResearchBoundaryTest(unittest.TestCase):
         self.assertIn(caveat, options.values())
         self.assertEqual(research.select_evidence({"evidence_id": "1"}, {"1": caveat}), caveat)
 
+    def test_public_delta_must_preserve_existing_wording(self):
+        self.assertTrue(research.additive_revision({"old": "Use event IDs", "new": "Use event IDs, with the documented version qualifier"}))
+        self.assertFalse(research.additive_revision({"old": "Use event IDs", "new": "Change the existing control"}))
+
     def test_reviewer_requires_source_quote(self):
         doc = "Introduction " + "a " * 4000 + "the original source shows the material changed wording."
         text = "the original source shows the material changed wording."

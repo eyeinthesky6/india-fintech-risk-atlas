@@ -294,7 +294,7 @@ def draft_revision(base, identity, paths, url, document, model_name, focus_claus
     if not isinstance(claim_id, str) or claim_id not in rows:
         raise core.Held("draft did not use an existing claim ID from this source")
     draft["claim_id"] = claim_id
-    draft["claim"] = core.public_text(rows[claim_id]["claim"])
+    draft["claim"] = proposal_ledger_claim(rows[claim_id]["claim"])
     invalid = [key for key in ("old", "new", "claim", "locator") if not plain(draft[key], 600)]
     if invalid:
         raise core.Held("draft used non-plain or oversized text in " + ", ".join(invalid))
@@ -311,6 +311,13 @@ def draft_revision(base, identity, paths, url, document, model_name, focus_claus
         raise core.Held("correction must match the selected public source")
     core.updated_texts(paths, identity, patch)
     return {"base": base, "record": identity, "article": paths[0], "patch": patch}
+
+
+def proposal_ledger_claim(claim):
+    # The legacy correction proposal format uses plain strings; the published ledger stays byte-for-byte intact.
+    claim = core.public_text(claim)
+    return core.whitespace(claim.replace(">=", " at least ").replace("<=", " at most ")
+                           .replace(">", " greater than ").replace("<", " less than "))
 
 
 def additive_revision(patch):
@@ -382,7 +389,7 @@ def documents(path):
         raise core.Held("proposal is outside UPI")
     candidate, paths, patch, texts = core.candidate(path)
     original, fields = core.verified_row(paths[1], candidate["record"], patch)
-    if not additive_revision(patch) or patch["claim"] != core.public_text(fields[2]):
+    if not additive_revision(patch) or patch["claim"] != proposal_ledger_claim(fields[2]):
         raise core.Held("the proposed public revision would replace existing wording or evidence")
     fields[6] = "supported (automated public delta review; independent human review pending)"
     evidence = core.read(paths[1]).replace(original, "| " + " | ".join(fields) + " |", 1)

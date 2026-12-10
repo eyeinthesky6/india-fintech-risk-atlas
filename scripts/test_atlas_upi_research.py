@@ -76,6 +76,14 @@ class ResearchBoundaryTest(unittest.TestCase):
         self.assertIn(caveat, options.values())
         self.assertEqual(research.select_evidence({"evidence_id": "1"}, {"1": caveat}), caveat)
 
+    def test_existing_cashfree_ledger_version_is_accepted_without_rewriting_ledger(self):
+        rows = research.core.ledger_rows(research.find_record("UPI-005")[1], "UPI-005")
+        original = rows["UPI-005-C4"][1][2]
+        self.assertIn(">= 2025-01-01", original)
+        normalized = research.proposal_ledger_claim(original)
+        self.assertIn("at least 2025-01-01", normalized)
+        self.assertTrue(research.plain(normalized, 600))
+
     def test_public_delta_must_preserve_existing_wording(self):
         self.assertTrue(research.additive_revision({"old": "Use event IDs", "new": "Use event IDs, with the documented version qualifier"}))
         self.assertFalse(research.additive_revision({"old": "Use event IDs", "new": "Change the existing control"}))

@@ -268,8 +268,11 @@ def model_result(model, instructions, inputs, schema, *, public_sources=False):
             {"role": "user", "content": compact(inputs)},
         ],
         "response_format": {"type": "json_schema", "json_schema": {"name": "atlas_correction", "strict": True, "schema": schema}},
-        "max_tokens": 8192 if public_sources else 2400,
+        "max_tokens": 3000 if public_sources else 2400,
     }
+    if public_sources:
+        # The public tasks require short structured text, not an open-ended reasoning response.
+        body["reasoning"] = {"enabled": False}
     request = Request(
         "https://openrouter.ai/api/v1/chat/completions",
         data=compact(body).encode(),

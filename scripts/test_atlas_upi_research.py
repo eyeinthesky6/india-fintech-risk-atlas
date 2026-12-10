@@ -69,6 +69,13 @@ class ResearchBoundaryTest(unittest.TestCase):
             research.fetch_public_source(RBI)
             fetch.assert_called_once_with(RBI)
 
+    def test_evidence_prioritizes_exact_versions_over_generic_terms(self):
+        generic = " ".join(f"Webhook documentation describes retry processing for case {n}." for n in range(30))
+        caveat = "This feature is available on webhook versions starting 2025-01-01."
+        options = research.evidence_options(generic + " " + caveat, "Webhook documentation and retry processing, 2025-01-01")
+        self.assertIn(caveat, options.values())
+        self.assertEqual(research.select_evidence({"evidence_id": "1"}, {"1": caveat}), caveat)
+
     def test_reviewer_requires_source_quote(self):
         doc = "Introduction " + "a " * 4000 + "the original source shows the material changed wording."
         text = "the original source shows the material changed wording."

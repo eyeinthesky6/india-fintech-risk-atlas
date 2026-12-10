@@ -21,7 +21,7 @@ PUBLICATION_FIELDS = {"summary", "scope", "status", "locator", "quote"}
 SAFE_FIELD = re.compile(r"^[^\r\n<>{}\[\]|\x60\x00-\x1f]+$")
 PRIVATE_TEXT = re.compile(r"(?i)\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b|(?<!\d)(?:\+91[ -]?)?[6-9]\d{9}(?!\d)")
 ARTICLE = re.compile(r"src/content/docs/upi/[a-z0-9-]+\.md")
-WORD = re.compile(r"[a-z][a-z0-9-]{4,}")
+WORD = re.compile(r"[a-z][a-z0-9-]{4,}|\b\d{4}-\d{2}-\d{2}\b")
 STOP_WORDS = set("about action after before could document first india other payment record report section should source there these those under where which while would".split())
 DRAFT = "meta/muse-ember-1.1:free"
 REVIEW = "nvidia/nemotron-3.5-super-vl:free"
@@ -109,7 +109,9 @@ def evidence_options(text, hints):
         for start in range(0, len(sentence), 240):
             span = sentence[start:start + 320].strip()
             if len(span) >= 25:
-                candidates.setdefault(span, len(words & set(WORD.findall(span.lower()))))
+                matches = words & set(WORD.findall(span.lower()))
+                score = sum(5 if "-" in word else 1 for word in matches)
+                candidates.setdefault(span, score)
     ranked = sorted(candidates, key=candidates.get, reverse=True)
     return {str(i): span for i, span in enumerate(ranked[:22], start=1)}
 

@@ -1,0 +1,32 @@
+name: Private Atlas reader corrections
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Open correction issue number to retry
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: atlas-correction-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: false
+
+jobs:
+  correct:
+    if: (github.event_name == 'workflow_dispatch' || (contains(github.event.issue.labels.*.name, 'factual-correction') && contains(github.event.issue.labels.*.name, 'anonymous-report')))
+    uses: eyeinthesky6/india-fintech-risk-atlas/.github/workflows/triage-correction.yml@main
+    with:
+      issue: ${{ format('{0}', github.event.issue.number || inputs.issue) }}
+      bot: ${{ vars.ATLAS_CORRECTION_BOT }}
+      app-client-id: ${{ vars.ATLAS_CORRECTION_APP_CLIENT_ID }}
+      draft-model: ${{ vars.ATLAS_DRAFT_MODEL }}
+      review-model: ${{ vars.ATLAS_REVIEW_MODEL }}
+    secrets:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      ATLAS_CORRECTION_APP_PRIVATE_KEY: ${{ secrets.ATLAS_CORRECTION_APP_PRIVATE_KEY }}

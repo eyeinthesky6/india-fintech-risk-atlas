@@ -65,9 +65,9 @@
   },
   "reviewStages": {
     "draft": "Draft",
-    "researching": "Researching",
-    "source-checked": "Source-checked draft",
-    "reviewed": "Human checked",
-    "published": "Human checked"
+    "researching": "Draft",
+    "source-checked": "AI-verified (with sources)",
+    "reviewed": "✓ Practitioner reviewed",
+    "published": "AI-verified (with sources)"
   }
 }

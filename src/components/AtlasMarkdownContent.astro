@@ -29,8 +29,8 @@ const isSplash = data.template === 'splash';
 const renderedHtml = isSplash ? '' : transformAtlasContentHtml(await Astro.slots.render('default'), {
   compactCitationLinks: Boolean(data.recordId),
 });
-const isReviewed = stage === 'published' || stage === 'reviewed';
-const isSourceChecked = stage === 'source-checked';
+const isReviewed = stage === 'reviewed';
+const isSourceChecked = stage === 'source-checked' || stage === 'published';
 const statusModifier = isReviewed
   ? 'atlas-dossier__status--reviewed'
   : isSourceChecked
@@ -58,13 +58,12 @@ const statusModifier = isReviewed
             <span class="atlas-status-dot" aria-hidden="true"></span>
             {isReviewed ? (
               <span>
-                <strong>{stageLabel}</strong> &middot; Evidence and claim scope checked
+                <strong>{stageLabel}</strong> &middot; Sources checked{data.lastSourceCheck ? ` ${data.lastSourceCheck}` : ''} &middot; Practitioner-verified
               </span>
             ) : isSourceChecked ? (
               <span>
                 <strong>{stageLabel}</strong>
                 {data.lastSourceCheck && <> &middot; Sources checked {data.lastSourceCheck}</>}
-                {' '}&middot; Human check pending
               </span>
             ) : (
               <span>
@@ -167,10 +166,9 @@ const statusModifier = isReviewed
 
     {!isSplash && (
       <aside class="atlas-disclaimer not-content" aria-label="Disclaimer" data-pagefind-ignore>
-        <strong>Disclaimer:</strong> India Fintech Risk Atlas is a publicly sourced compendium maintained on a
-        best-effort basis and does not offer legal, regulatory, or compliance advice. Users must independently
-        source-check and validate all facts before taking any material action. India Fintech Risk Atlas is not
-        responsible for any outcomes&mdash;good or bad&mdash;arising from decisions taken based on content on this platform.{' '}
+        <strong>Disclaimer:</strong> India Fintech Risk Atlas is an AI-researched and AI-verified ready reckoner
+        compiled from publicly cited sources. It is not an exhaustive compliance checklist or legal advice&mdash;always
+        cross-reference primary regulations and your own controls before taking any material action.{' '}
         Spot an error?{' '}
         <a
           href={reportErrorUrl}

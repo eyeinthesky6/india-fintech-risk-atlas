@@ -43,10 +43,11 @@ Before drafting, editing, or validating content, read the canonical living speci
      - `research/evidence/<ID>.md` (claim-by-claim assertion ledger)
      - `research/attestations/<ID>.md` (12-item declaration)
    - Every external URL in `## References and review history` must exist as an assertion locator in `research/evidence/<ID>.md`.
-5. **Hard Gates vs. Soft Gates (No Agent Self-Certification):**
+5. **Hard Gates vs. Soft Gates (2-Agent AI Verification + Optional Practitioner Badge):**
    - **Hard Gates (Machine-verifiable):** Python scripts and CI build tools enforce syntax, Zod schema, attestation format, link validity, and freshness SLAs.
-   - **Soft Gates (Human domain review):** Verifying whether the circular supports the claim in context requires an independent human reviewer.
-   - **STRICT RULE:** An authoring or audit agent **CAN NEVER** tick the independent reviewer boxes (`8–10, 12` in attestations) or self-certify review.
+   - **2-Agent AI Verification (`source-checked` → `AI-verified (with sources)`):** Agent 1 researches and drafts the record + evidence ledger; Agent 2 independently opens 100% of cited primary sources and promotes `reviewStage: source-checked`.
+   - **Optional Practitioner Review (`reviewed` → `✓ Practitioner reviewed`):** An authoring or audit agent **CAN NEVER** tick the independent reviewer boxes (`8–10, 12` in attestations) or mark a record `reviewed`; that badge is reserved for external domain practitioners.
+   - **Auto-generated Sidebar:** `src/lib/sidebar.js` generates product sidebars automatically from `src/taxonomy.json` and frontmatter `theme`—do **not** hardcode new record slugs in `astro.config.mjs`.
 6. **Git Identity:**
    - Git author and committer must resolve to `Jai <95236332+eyeinthesky6@users.noreply.github.com>`.
 7. **Anti-Skimming Mandate (Action-or-Verification Rule):**

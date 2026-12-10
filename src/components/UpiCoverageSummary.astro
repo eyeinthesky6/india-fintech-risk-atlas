@@ -22,7 +22,7 @@ const { total, sourceChecked, drafts, reviewed } = splitUpiRecordsByStage(record
     </thead>
     <tbody>
       <tr>
-        <td><strong>Source-checked drafts</strong></td>
+        <td><strong>AI-verified (with sources)</strong></td>
         <td>{sourceChecked.length}</td>
         <td>
           {sourceChecked.length === 0 ? 'None' : sourceChecked.map((entry, idx) => (
@@ -33,11 +33,11 @@ const { total, sourceChecked, drafts, reviewed } = splitUpiRecordsByStage(record
           ))}
         </td>
         <td>
-          All cited primary RBI, browser-verified NPCI, PIB, Razorpay, Cashfree, Stripe, and <code>arXiv</code> sources directly opened and checked; <strong>independent second-reviewer sign-off pending</strong>.
+          AI-researched and verified against cited RBI, NPCI, PIB, operator, and <code>arXiv</code> sources.
         </td>
       </tr>
       <tr>
-        <td><strong>Research drafts</strong></td>
+        <td><strong>Drafts</strong></td>
         <td>{drafts.length}</td>
         <td>
           {drafts.length === 0 ? 'None' : drafts.map((entry, idx) => (
@@ -55,7 +55,7 @@ const { total, sourceChecked, drafts, reviewed } = splitUpiRecordsByStage(record
         </td>
       </tr>
       <tr>
-        <td><strong>Human checked</strong></td>
+        <td><strong>✓ Practitioner reviewed</strong></td>
         <td>{reviewed.length}</td>
         <td>
           {reviewed.length === 0 ? 'None' : reviewed.map((entry, idx) => (
@@ -67,8 +67,8 @@ const { total, sourceChecked, drafts, reviewed } = splitUpiRecordsByStage(record
         </td>
         <td>
           {reviewed.length === 0
-            ? 'Separate reviewer has not yet re-opened and signed off claims.'
-            : 'Completed independent second-reviewer verification.'}
+            ? 'Optional external practitioner review badge (not required for publication).'
+            : 'Reviewed by an external domain practitioner.'}
         </td>
       </tr>
     </tbody>

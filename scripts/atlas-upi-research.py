@@ -272,6 +272,22 @@ def draft_revision(base, identity, paths, url, document, model_name, focus_claus
         raise core.Held("invalid public revision draft form")
     draft["quote"] = select_evidence(draft, options)
     draft["source"] = url
+    for key in ("old", "new", "claim", "locator"):
+        if isinstance(draft[key], str):
+            draft[key] = core.whitespace(draft[key].replace(chr(96), "").replace("**", ""))
+    claim_id = draft["claim_id"]
+    if isinstance(claim_id, str):
+        claim_id = core.whitespace(claim_id.replace(chr(96), ""))
+        if re.fullmatch(r"C[1-9][0-9]*", claim_id):
+            claim_id = f"{identity}-{claim_id}"
+    if not isinstance(claim_id, str) or claim_id not in rows:
+        raise core.Held("draft did not use an existing claim ID from this source")
+    draft["claim_id"] = claim_id
+    invalid = [key for key in ("old", "new", "claim", "locator") if not plain(draft[key], 600)]
+    if invalid:
+        raise core.Held("draft used non-plain or oversized text in " + ", ".join(invalid))
+    if draft["old"] == draft["new"]:
+        return None
     patch = core.cleaned_patch(draft)
     if focus_clause and patch["old"] != focus_clause:
         raise core.Held("the author drafted outside the exact targeted passage")

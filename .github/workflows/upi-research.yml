@@ -43,7 +43,12 @@ jobs:
           repository: eyeinthesky6/india-fintech-risk-atlas
           ref: main
           persist-credentials: false
-      - run: command -v pdftotext >/dev/null || sudo apt-get install -y poppler-utils
+      - name: Install document readers if needed
+        run: |
+          if ! command -v pdftotext >/dev/null || ! command -v tesseract >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y poppler-utils tesseract-ocr
+          fi
       - name: Select a public source and draft one bounded update
         id: propose
         env:
@@ -60,7 +65,9 @@ jobs:
         if: steps.propose.outputs.candidate == 'true'
         with:
           name: upi-research-proposal
-          path: ${{ runner.temp }}/upi-proposal.json
+          path: |
+            ${{ runner.temp }}/upi-proposal.json
+            ${{ runner.temp }}/upi-source.pdf
           if-no-files-found: error
           retention-days: 2
 
@@ -78,7 +85,12 @@ jobs:
           repository: eyeinthesky6/india-fintech-risk-atlas
           ref: ${{ needs.draft.outputs.base }}
           persist-credentials: false
-      - run: command -v pdftotext >/dev/null || sudo apt-get install -y poppler-utils
+      - name: Install document readers if needed
+        run: |
+          if ! command -v pdftotext >/dev/null || ! command -v tesseract >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y poppler-utils tesseract-ocr
+          fi
       - uses: actions/download-artifact@v8
         with:
           name: upi-research-proposal

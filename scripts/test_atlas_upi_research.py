@@ -24,12 +24,29 @@ class ResearchBoundaryTest(unittest.TestCase):
                         "https://localhost/private", "https://subdomain.rbi.org.in/scripts/NotificationUser.aspx?Id=3"):
             self.assertIsNone(research.publication_identity(invalid))
 
-    def test_npci_discovery_accepts_only_official_pdfs(self):
-        parser = research.CircularLinks()
-        parser.feed('<a href="/uploads/UPI_OC_003.pdf">PDF</a>'
-                    '<a href="https://example.com/uploads/UPI_OC_003.pdf">Copy</a>'
-                    '<a href="/uploads/UPI_OC_003.pdf">Duplicate</a>')
-        self.assertEqual(parser.urls, ["https://www.npci.org.in/uploads/UPI_OC_003.pdf"])
+    def test_npci_circular_receipt_and_deduplication(self):
+        page = "NPCI/UPI/OC No.241/2026 \u2013 27\nSubject: Revision of dispute routing logic for UPI P2M transactions"
+        number, subject = research.npci_header(page)
+        self.assertEqual(number, "NPCI/UPI/OC 241/2026-27")
+        self.assertIn("UPI P2M", subject)
+        self.assertTrue(research.circular_is_registered(number, (page, "")))
+        self.assertIsNone(research.publication_identity("https://www.npci.org.in/uploads/%2e%2e%2fprivate.pdf"))
+        self.assertIsNone(research.publication_identity("https://www.npci.org.in/circulars/upi"))
+
+    def test_snapshot_requires_exact_bytes(self):
+        from tempfile import TemporaryDirectory
+        import hashlib
+
+        raw = b"%PDF-test fixture"
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "proposal.json"
+            artifact = path.with_name(research.SOURCE_PDF)
+            artifact.write_bytes(raw)
+            proposal = {"snapshot": {"sha256": hashlib.sha256(raw).hexdigest(), "circular": "NPCI/UPI/OC 241/2026-27"}}
+            self.assertEqual(research.verify_snapshot(path, proposal), raw)
+            artifact.write_bytes(raw + b"modified")
+            with self.assertRaises(research.core.Held):
+                research.verify_snapshot(path, proposal)
 
     def test_unspecified_record_rotates_across_real_upi_ids(self):
         candidate = next(research.revision_candidates())

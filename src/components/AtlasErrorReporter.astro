@@ -186,7 +186,7 @@ const REASONS = [
           {turnstileSiteKey && <div class="atlas-turnstile-wrap" data-atlas-turnstile></div>}
 
           <div class="atlas-report-dialog__footer">
-            <span class="atlas-report-privacy">Reviewed manually before any live change.</span>
+            <span class="atlas-report-privacy">Corrections are checked against sources before publication.</span>
             <button type="submit" class="atlas-report-submit" data-atlas-submit-btn>Send report</button>
           </div>
         </form>
@@ -356,24 +356,13 @@ const REASONS = [
       if (banner) banner.hidden = true;
     }
 
-    function buildPrefilledIssueUrl(cfg, payload) {
+    function buildPublicIssueUrl(cfg) {
       try {
         const url = new URL(cfg.fallbackIssueUrl);
-        const recordVal = cfg.recordId
+        const record = cfg.recordId
           ? `${cfg.recordId} — ${cfg.pageTitle} (${cfg.pagePath})`
           : `${cfg.pageTitle} (${cfg.pagePath})`;
-        const lines = [
-          `Section: ${payload.section}`,
-          `Reason: ${payload.reason}`,
-          payload.quote ? `Quoted text: "${payload.quote}"` : '',
-          payload.note ? `Details: ${payload.note}` : '',
-        ].filter(Boolean);
-
-        url.searchParams.set('record', recordVal);
-        url.searchParams.set('issue_detail', lines.join('\n\n'));
-        if (payload.sourceUrl) {
-          url.searchParams.set('source_url', payload.sourceUrl);
-        }
+        url.searchParams.set('record', record);
         return url.toString();
       } catch {
         return cfg.fallbackIssueUrl;
@@ -660,7 +649,7 @@ const REASONS = [
       };
 
       if (fallbackLink instanceof HTMLAnchorElement) {
-        fallbackLink.href = buildPrefilledIssueUrl(cfg, payload);
+        fallbackLink.href = buildPublicIssueUrl(cfg);
       }
 
       const reportEndpoint = getReportEndpoint(cfg);
@@ -683,7 +672,7 @@ const REASONS = [
           if (receipt?.ok === true && receipt.queued === true) {
             resultStatus.className = 'atlas-report-result__status is-success';
             resultStatus.textContent =
-              'Report queued for private maintainer review.';
+              'Report queued for private review.';
           } else if (res.status === 429) {
             resultStatus.className = 'atlas-report-result__status is-warn';
             resultStatus.textContent =

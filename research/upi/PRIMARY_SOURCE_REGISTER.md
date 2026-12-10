@@ -42,3 +42,7 @@
 ## Verification rules
 - A source supports only assertions present in its opened text; never promote a search snippet, third-party mirror, or superseded 2017 circular as unamended binding law without marking its exact scope and status.
 - Automated CLI/CI HTTP clients face WAF `HTTP 403` on `npci.org.in`; canonical public `npci.org.in` URLs above were verified directly in a browser session, while non-public `NPCI/2025-26/IS/003` remains marked `blocked` in `research/evidence/UPI-008.md`.
+
+## Recent source-checked UPI publications
+
+Atlas adds new RBI and NPCI entries here after checking the original public document.

@@ -249,15 +249,18 @@ def fetch_source(url):
     return text
 
 
-def model_result(model, instructions, inputs, schema):
+def model_result(model, instructions, inputs, schema, *, public_sources=False):
     if not MODEL_NAME.fullmatch(model):
         raise Held("the configured model is not a named free route")
     api_key = os.environ.get("OPENROUTER_API_KEY")
     if not api_key:
         raise Held("OpenRouter is not configured in private triage")
+    provider = {"require_parameters": True}
+    if not public_sources:
+        provider.update({"zdr": True, "data_collection": "deny"})
     body = {
         "model": model,
-        "provider": {"zdr": True, "data_collection": "deny", "require_parameters": True},
+        "provider": provider,
         "messages": [
             {"role": "system", "content": instructions},
             {"role": "user", "content": compact(inputs)},
@@ -278,8 +281,13 @@ def model_result(model, instructions, inputs, schema):
         if choice["finish_reason"] != "stop":
             raise Held("the agent response was incomplete")
         return json.loads(choice["message"]["content"])
-    except (HTTPError, URLError, TimeoutError, KeyError, IndexError, TypeError, ValueError) as error:
+    except HTTPError as error:
+        if public_sources:
+            raise Held(f"the public model request returned HTTP {error.code}") from error
         raise Held("the private model request did not complete") from error
+    except (URLError, TimeoutError, KeyError, IndexError, TypeError, ValueError) as error:
+        audience = "public" if public_sources else "private"
+        raise Held(f"the {audience} model request did not complete") from error
 
 
 def schema(fields, boolean=()):
@@ -480,9 +488,20 @@ def automate_scope(base, head, number, bot, author):
         return False
     changed = run("git", "diff", "--name-only", "--no-renames", base, "HEAD").splitlines()
     articles = [path for path in changed if ARTICLE_PATH.fullmatch(path)]
+    comments = github(f"repos/{PUBLIC}/issues/{number}/comments?per_page=100")
+    if not articles:
+        # The workflow copies both modules from the trusted base, never the proposed tree.
+        import importlib.util
+
+        path = Path(__file__).with_name("atlas-upi-research.py")
+        if not path.is_file():
+            return False
+        spec = importlib.util.spec_from_file_location("atlas_upi_research", path)
+        research = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(research)
+        return research.trusted_publication(base, head, comments, bot, changed)
     if len(articles) != 1:
         return False
-    comments = github(f"repos/{PUBLIC}/issues/{number}/comments?per_page=100")
     for comment in comments:
         user = comment.get("user") or {}
         if user.get("login") != bot or user.get("type") != "Bot":

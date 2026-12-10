@@ -1,0 +1,36 @@
+name: Autonomous public UPI research
+on:
+  schedule:
+    - cron: '17 14 * * *'
+    - cron: '43 3 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      kind:
+        type: choice
+        default: freshness
+        options: [freshness, discovery]
+      record:
+        description: Optional existing UPI record ID for a targeted source check
+        type: string
+      source:
+        description: Exact public source URL already in that record's ledger
+        type: string
+
+permissions:
+  contents: read
+concurrency:
+  group: atlas-public-upi-research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    uses: eyeinthesky6/india-fintech-risk-atlas/.github/workflows/upi-research.yml@main
+    with:
+      kind: ${{ inputs.kind || (github.event.schedule == '17 14 * * *' && 'discovery' || 'freshness') }}
+      record: ${{ inputs.record }}
+      source: ${{ inputs.source }}
+      bot: ${{ vars.ATLAS_CORRECTION_BOT }}
+      app-client-id: ${{ vars.ATLAS_CORRECTION_APP_CLIENT_ID }}
+    secrets:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      ATLAS_CORRECTION_APP_PRIVATE_KEY: ${{ secrets.ATLAS_CORRECTION_APP_PRIVATE_KEY }}

@@ -1,0 +1,149 @@
+name: Draft, verify and publish UPI research
+on:
+  workflow_call:
+    inputs:
+      kind:
+        type: string
+        required: true
+      record:
+        type: string
+      source:
+        type: string
+      bot:
+        type: string
+        required: true
+      app-client-id:
+        type: string
+        required: true
+    secrets:
+      OPENROUTER_API_KEY:
+        required: true
+      ATLAS_CORRECTION_APP_PRIVATE_KEY:
+        required: true
+
+permissions: {}
+env:
+  ATLAS_CORRECTION_BOT: ${{ inputs.bot }}
+jobs:
+  draft:
+    if: github.repository == 'eyeinthesky6/atlas-triage-private'
+    name: Draft from public UPI evidence
+    permissions:
+      contents: read
+    timeout-minutes: 12
+    runs-on: ubuntu-latest
+    outputs:
+      base: ${{ steps.propose.outputs.base }}
+      candidate: ${{ steps.propose.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: eyeinthesky6/india-fintech-risk-atlas
+          ref: main
+          persist-credentials: false
+      - run: command -v pdftotext >/dev/null || sudo apt-get install -y poppler-utils
+      - name: Select a public source and draft one bounded update
+        id: propose
+        env:
+          KIND: ${{ inputs.kind }}
+          RECORD: ${{ inputs.record }}
+          SOURCE: ${{ inputs.source }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          python3 scripts/atlas-upi-research.py draft "$KIND" "$RECORD" "$SOURCE" "$RUNNER_TEMP/upi-proposal.json"
+          if test -s "$RUNNER_TEMP/upi-proposal.json"; then echo "candidate=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@v7
+        if: steps.propose.outputs.candidate == 'true'
+        with:
+          name: upi-research-proposal
+          path: ${{ runner.temp }}/upi-proposal.json
+          if-no-files-found: error
+          retention-days: 2
+
+  review:
+    if: needs.draft.outputs.candidate == 'true'
+    needs: draft
+    name: Reopen the public source and independently verify
+    permissions:
+      contents: read
+    timeout-minutes: 8
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: eyeinthesky6/india-fintech-risk-atlas
+          ref: ${{ needs.draft.outputs.base }}
+          persist-credentials: false
+      - run: command -v pdftotext >/dev/null || sudo apt-get install -y poppler-utils
+      - uses: actions/download-artifact@v8
+        with:
+          name: upi-research-proposal
+          path: ${{ runner.temp }}
+      - name: Review exact claims and record the checked revision
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python3 scripts/atlas-upi-research.py review "$RUNNER_TEMP/upi-proposal.json" "$RUNNER_TEMP/upi-review.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: upi-research-review
+          path: ${{ runner.temp }}/upi-review.json
+          if-no-files-found: error
+          retention-days: 2
+
+  publish:
+    needs: [draft, review]
+    name: Open and merge only the verified UPI change
+    permissions:
+      contents: read
+    timeout-minutes: 28
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: eyeinthesky6/india-fintech-risk-atlas
+          ref: ${{ needs.draft.outputs.base }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: upi-research-proposal
+          path: ${{ runner.temp }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: upi-research-review
+          path: ${{ runner.temp }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Recreate the reviewed files and run content gates
+        id: prepare
+        run: |
+          python3 scripts/atlas-upi-research.py apply "$RUNNER_TEMP/upi-proposal.json" "$RUNNER_TEMP/upi-review.json" > "$RUNNER_TEMP/upi-target"
+          readarray -t TARGET < "$RUNNER_TEMP/upi-target"
+          test "${#TARGET[@]}" = 2
+          npm ci --no-audit --no-fund
+          npm run data
+          python3 scripts/check-attestations.py --all
+          python3 scripts/verify-citations.py --offline --all
+          test -z "$(git ls-files --others --exclude-standard)"
+          git diff --check
+          printf 'record=%s\nbranch=%s\n' "${TARGET[0]}" "${TARGET[1]}" >> "$GITHUB_OUTPUT"
+      - name: Get the Atlas-only publishing identity
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ inputs.app-client-id }}
+          private-key: ${{ secrets.ATLAS_CORRECTION_APP_PRIVATE_KEY }}
+          owner: eyeinthesky6
+          repositories: india-fintech-risk-atlas
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Open the exact PR and merge after protected checks
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          BASE: ${{ needs.draft.outputs.base }}
+          BRANCH: ${{ steps.prepare.outputs.branch }}
+          RECORD: ${{ steps.prepare.outputs.record }}
+        run: bash scripts/publish-atlas-correction.sh

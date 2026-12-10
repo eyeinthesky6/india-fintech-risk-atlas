@@ -44,3 +44,7 @@ Academic papers live in their own **Research & academic** layer—separate from 
 3. Zhang, Y. et al. / OCBC Singapore (2026), [Detection, Attribution, Narration: An End-to-End Pipeline for Explainable Money Mule Identification](https://arxiv.org/html/2607.17586v1), `arXiv:2607.17586v1` (international AML comparison).
 
 See [full internal source register](https://github.com/eyeinthesky6/india-fintech-risk-atlas/blob/main/research/upi/PRIMARY_SOURCE_REGISTER.md).
+
+## Recent source-checked UPI publications
+
+Atlas adds new RBI and NPCI entries here after checking the original public document.

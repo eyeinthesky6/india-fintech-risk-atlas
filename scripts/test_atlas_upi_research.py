@@ -1,0 +1,72 @@
+"""Regression tests for the UPI public-only publishing boundary."""
+import importlib.util
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location("upi_research", Path(__file__).with_name("atlas-upi-research.py"))
+research = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(research)
+
+RBI = "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12345&Mode=0"
+NPCI = "https://www.npci.org.in/uploads/UPI_Circular_123.pdf"
+BASE, HEAD = "a" * 40, "b" * 40
+BOT = "atlas-correction-publisher[bot]"
+
+
+class ResearchBoundaryTest(unittest.TestCase):
+    def test_restrict_and_deduplicate_publication_addresses(self):
+        self.assertEqual(research.publication_identity(RBI),
+                         research.publication_identity("https://rbi.org.in/scripts/notificationuser.aspx?id=12345"))
+        self.assertTrue(research.publication_identity(NPCI).startswith("NPCI:"))
+        for invalid in (RBI + "&customer=42", RBI + "#private", "https://www.cashfree.com/article",
+                        "https://rbi.org.in.bad.test/scripts/NotificationUser.aspx?Id=12345",
+                        "https://localhost/private", "https://subdomain.rbi.org.in/scripts/NotificationUser.aspx?Id=3"):
+            self.assertIsNone(research.publication_identity(invalid))
+
+    def test_npci_discovery_accepts_only_official_pdfs(self):
+        parser = research.CircularLinks()
+        parser.feed('<a href="/uploads/UPI_OC_003.pdf">PDF</a>'
+                    '<a href="https://example.com/uploads/UPI_OC_003.pdf">Copy</a>'
+                    '<a href="/uploads/UPI_OC_003.pdf">Duplicate</a>')
+        self.assertEqual(parser.urls, ["https://www.npci.org.in/uploads/UPI_OC_003.pdf"])
+
+    def test_unspecified_record_rotates_across_real_upi_ids(self):
+        candidate = next(research.revision_candidates())
+        self.assertRegex(candidate[0], r"^UPI-\d{3}$")
+        self.assertIn(candidate[0], research.core.read(candidate[1][0]))
+
+    def test_reject_reader_text_and_unsafe_markdown(self):
+        for value in ("someone@example.com", "+91 9876543210", "[label](https://example.com)", "first\nsecond"):
+            self.assertFalse(research.plain(value, 300))
+
+    def test_verified_receipt_allows_only_identical_appended_section(self):
+        proposal = {"title": "UPI operational notice", "source": RBI,
+                    "patch": {"summary": "The notice describes a UPI operational change.", "scope": "UPI operators",
+                              "status": "Operational notice", "locator": "Paragraph 2", "quote": "Public source quote"}}
+        section = research.rendered_publication(proposal)
+        comments = [{"user": {"login": BOT, "type": "Bot"}, "body": research.receipt(BASE, HEAD)}]
+        allowed = [research.SOURCE_GUIDE, research.SOURCE_LEDGER]
+        with patch.object(research.core, "run", return_value="Previous content\n"), patch.object(
+            research.core, "read", return_value="Previous content" + section,
+        ):
+            self.assertTrue(research.trusted_publication(BASE, HEAD, comments, BOT, allowed))
+            self.assertTrue(research.trusted_publication(BASE, HEAD, comments, BOT, [*allowed, "public/llms-full.txt"]))
+            self.assertFalse(research.trusted_publication(BASE, "c" * 40, comments, BOT, allowed))
+            self.assertFalse(research.trusted_publication(BASE, HEAD, comments, BOT, [*allowed, "package.json"]))
+            self.assertFalse(research.trusted_publication(BASE, HEAD, [], BOT, allowed))
+        with patch.object(research.core, "run", return_value="Previous content\n"), patch.object(
+            research.core, "read", return_value="Rewritten earlier content" + section,
+        ):
+            self.assertFalse(research.trusted_publication(BASE, HEAD, comments, BOT, allowed))
+
+    def test_reviewer_requires_source_quote(self):
+        doc = "Introduction " + "a " * 4000 + "the original source shows the material changed wording."
+        text = "the original source shows the material changed wording."
+        self.assertIn(text, research.excerpt(doc, "", text))
+        with self.assertRaises(research.core.Held):
+            research.excerpt(doc, "", "No proof exists for this fabricated source quote.")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -8,7 +8,17 @@ test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
 git config user.name Jai
 git config user.email 95236332+eyeinthesky6@users.noreply.github.com
 git add -u
-git commit -m "fix(content): correct a cited claim in $RECORD"
+if [ "$RECORD" = UPI-SOURCES ]; then
+  title="Add an independently checked UPI source brief"
+  description="Separate automated jobs checked this public UPI publication against the original source. The source guide and register contain the same entry."
+elif [[ "$BRANCH" == codex/verified-upi-* ]]; then
+  title="Update a cited claim in $RECORD from public research"
+  description="A scheduled or targeted public-source sweep and separate review checked this single factual change against its cited original."
+else
+  title="Correct a cited claim in $RECORD"
+  description="Separate automated jobs drafted and independently checked this single source-backed correction. The evidence ledger records the assertion and primary-source locator."
+fi
+git commit -m "docs(content): $title"
 head_sha=$(git rev-parse HEAD)
 tree=$(git rev-parse 'HEAD^{tree}')
 remote=$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)
@@ -24,8 +34,7 @@ fi
 pr=$(gh pr list --repo "$repo" --head "$BRANCH" --state all --limit 1 --json number --jq '.[0].number // empty')
 if [ -z "$pr" ]; then
   gh pr create --repo "$repo" --base main --head "$BRANCH" --draft \
-    --title "Correct a cited claim in $RECORD" \
-    --body 'Separate automated jobs drafted and independently checked this single source-backed correction. The evidence ledger records the assertion and primary-source locator.'
+    --title "$title" --body "$description"
   pr=$(gh pr list --repo "$repo" --head "$BRANCH" --state open --limit 1 --json number --jq '.[0].number')
 fi
 [[ "$pr" =~ ^[1-9][0-9]*$ ]]
@@ -36,7 +45,11 @@ state=$(gh pr view "$pr" --repo "$repo" --json state --jq .state)
 if [ "$state" = MERGED ]; then exit 0; fi
 test "$state" = OPEN
 if [ "$(gh pr view "$pr" --repo "$repo" --json isDraft --jq .isDraft)" = true ]; then
-  python3 scripts/atlas-correction.py receipt "$BASE" "$head_sha" "$RECORD" > "$RUNNER_TEMP/receipt.txt"
+  if [ "$RECORD" = UPI-SOURCES ]; then
+    python3 scripts/atlas-upi-research.py receipt "$BASE" "$head_sha" > "$RUNNER_TEMP/receipt.txt"
+  else
+    python3 scripts/atlas-correction.py receipt "$BASE" "$head_sha" "$RECORD" > "$RUNNER_TEMP/receipt.txt"
+  fi
   gh pr comment "$pr" --repo "$repo" --body-file "$RUNNER_TEMP/receipt.txt"
   gh pr ready "$pr" --repo "$repo"
 fi

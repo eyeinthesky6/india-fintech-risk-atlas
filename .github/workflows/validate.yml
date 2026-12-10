@@ -42,6 +42,9 @@ jobs:
             if [ -n "$ATLAS_CORRECTION_BOT" ] && [ "$PR_AUTHOR" = "$ATLAS_CORRECTION_BOT" ] &&
                git cat-file -e "$BASE_SHA:scripts/atlas-correction.py"; then
               git show "$BASE_SHA:scripts/atlas-correction.py" > "$RUNNER_TEMP/atlas-correction.py"
+              if git cat-file -e "$BASE_SHA:scripts/atlas-upi-research.py"; then
+                git show "$BASE_SHA:scripts/atlas-upi-research.py" > "$RUNNER_TEMP/atlas-upi-research.py"
+              fi
               APPROVAL=$(python3 "$RUNNER_TEMP/atlas-correction.py" scope "$BASE_SHA" "$HEAD_SHA" \
                 "$PR_NUMBER" "$ATLAS_CORRECTION_BOT" "$PR_AUTHOR")
             fi
@@ -82,8 +85,10 @@ jobs:
         run: python3 scripts/test_telegram_update.py
       - name: Check maintainer approval from PR comments
         run: python3 scripts/test_approval_comments.py
-      - name: Check automated correction boundaries
-        run: python3 scripts/test_atlas_correction.py
+      - name: Check automated publishing boundaries
+        run: |
+          python3 scripts/test_atlas_correction.py
+          python3 scripts/test_atlas_upi_research.py
   build:
     name: Site build & link check
     runs-on: ubuntu-latest
@@ -99,7 +104,7 @@ jobs:
           node --input-type=module <<'EOF'
           import fs from 'node:fs';
           import { parse } from 'yaml';
-          for (const dir of ['.github/workflows', '.github/ISSUE_TEMPLATE']) {
+          for (const dir of ['.github/workflows', '.github/templates', '.github/ISSUE_TEMPLATE']) {
             for (const file of fs.readdirSync(dir).filter((name) => /\.ya?ml$/.test(name))) {
               parse(fs.readFileSync(`${dir}/${file}`, 'utf8'));
             }

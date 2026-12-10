@@ -217,7 +217,7 @@ class DocumentText(HTMLParser):
             self.parts.append(data)
 
 
-def fetch_source(url):
+def fetch_source(url, *, allow_markdown=False):
     if not safe_source(url):
         raise Held("source is outside the supported publishers")
     request = Request(url, headers={"User-Agent": "India-Fintech-Risk-Atlas-Corrections/1.0"})
@@ -240,6 +240,8 @@ def fetch_source(url):
             if any(problem in title for problem in ("access denied", "not found", "just a moment", "forbidden")):
                 raise Held("primary source is blocked or missing")
             text = whitespace(" ".join(parser.parts))
+        elif allow_markdown and content_type == "text/markdown":
+            text = whitespace(raw.decode(encoding, errors="strict"))
         else:
             raise Held("unsupported source document")
     except (HTTPError, URLError, TimeoutError, UnicodeError, OSError, ValueError, subprocess.TimeoutExpired) as error:
@@ -249,22 +251,28 @@ def fetch_source(url):
     return text
 
 
-def model_result(model, instructions, inputs, schema):
+def model_result(model, instructions, inputs, schema, *, public_sources=False):
     if not MODEL_NAME.fullmatch(model):
         raise Held("the configured model is not a named free route")
     api_key = os.environ.get("OPENROUTER_API_KEY")
     if not api_key:
         raise Held("OpenRouter is not configured in private triage")
+    provider = {"require_parameters": True}
+    if not public_sources:
+        provider.update({"zdr": True, "data_collection": "deny"})
     body = {
         "model": model,
-        "provider": {"zdr": True, "data_collection": "deny", "require_parameters": True},
+        "provider": provider,
         "messages": [
             {"role": "system", "content": instructions},
             {"role": "user", "content": compact(inputs)},
         ],
         "response_format": {"type": "json_schema", "json_schema": {"name": "atlas_correction", "strict": True, "schema": schema}},
-        "max_tokens": 2400,
+        "max_tokens": 3000 if public_sources else 2400,
     }
+    if public_sources:
+        # Keep public reasoning bounded inside the same total completion budget.
+        body["reasoning"] = {"max_tokens": 256, "exclude": True}
     request = Request(
         "https://openrouter.ai/api/v1/chat/completions",
         data=compact(body).encode(),
@@ -276,10 +284,18 @@ def model_result(model, instructions, inputs, schema):
             parsed = json.loads(response.read(1_000_000))
         choice = parsed["choices"][0]
         if choice["finish_reason"] != "stop":
+            reason = choice["finish_reason"]
+            if public_sources and reason in {"length", "content_filter", "error", "tool_calls"}:
+                raise Held(f"the public agent response did not finish ({reason})")
             raise Held("the agent response was incomplete")
         return json.loads(choice["message"]["content"])
-    except (HTTPError, URLError, TimeoutError, KeyError, IndexError, TypeError, ValueError) as error:
+    except HTTPError as error:
+        if public_sources:
+            raise Held(f"the public model request returned HTTP {error.code}") from error
         raise Held("the private model request did not complete") from error
+    except (URLError, TimeoutError, KeyError, IndexError, TypeError, ValueError) as error:
+        audience = "public" if public_sources else "private"
+        raise Held(f"the {audience} model request did not complete") from error
 
 
 def schema(fields, boolean=()):
@@ -480,9 +496,20 @@ def automate_scope(base, head, number, bot, author):
         return False
     changed = run("git", "diff", "--name-only", "--no-renames", base, "HEAD").splitlines()
     articles = [path for path in changed if ARTICLE_PATH.fullmatch(path)]
+    comments = github(f"repos/{PUBLIC}/issues/{number}/comments?per_page=100")
+    if not articles:
+        # The workflow copies both modules from the trusted base, never the proposed tree.
+        import importlib.util
+
+        path = Path(__file__).with_name("atlas-upi-research.py")
+        if not path.is_file():
+            return False
+        spec = importlib.util.spec_from_file_location("atlas_upi_research", path)
+        research = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(research)
+        return research.trusted_publication(base, head, comments, bot, changed)
     if len(articles) != 1:
         return False
-    comments = github(f"repos/{PUBLIC}/issues/{number}/comments?per_page=100")
     for comment in comments:
         user = comment.get("user") or {}
         if user.get("login") != bot or user.get("type") != "Bot":

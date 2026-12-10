@@ -1,0 +1,42 @@
+name: Autonomous public UPI research
+on:
+  schedule:
+    - cron: '17 14 * * *'
+    - cron: '43 3 * * 1-5'
+  repository_dispatch:
+    types: [atlas-npci-circular]
+  workflow_dispatch:
+    inputs:
+      kind:
+        type: choice
+        default: freshness
+        options: [freshness, discovery, npci-circular]
+      record:
+        description: Optional existing UPI record ID for a targeted source check
+        type: string
+      source:
+        description: Direct official NPCI PDF URL, or the cited source URL for a targeted freshness run
+        type: string
+      focus:
+        description: Optional exact public passage to update within that record
+        type: string
+
+permissions:
+  contents: read
+concurrency:
+  group: atlas-public-upi-research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    uses: eyeinthesky6/india-fintech-risk-atlas/.github/workflows/upi-research.yml@main
+    with:
+      kind: ${{ github.event_name == 'repository_dispatch' && 'npci-circular' || inputs.kind || (github.event.schedule == '17 14 * * *' && 'discovery' || 'freshness') }}
+      record: ${{ inputs.record }}
+      source: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.url || inputs.source }}
+      focus: ${{ inputs.focus }}
+      bot: ${{ vars.ATLAS_CORRECTION_BOT }}
+      app-client-id: ${{ vars.ATLAS_CORRECTION_APP_CLIENT_ID }}
+    secrets:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      ATLAS_CORRECTION_APP_PRIVATE_KEY: ${{ secrets.ATLAS_CORRECTION_APP_PRIVATE_KEY }}

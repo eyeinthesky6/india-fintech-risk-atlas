@@ -9,6 +9,8 @@ on:
         type: string
       source:
         type: string
+      focus:
+        type: string
       bot:
         type: string
         required: true
@@ -48,10 +50,11 @@ jobs:
           KIND: ${{ inputs.kind }}
           RECORD: ${{ inputs.record }}
           SOURCE: ${{ inputs.source }}
+          FOCUS: ${{ inputs.focus }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          python3 scripts/atlas-upi-research.py draft "$KIND" "$RECORD" "$SOURCE" "$RUNNER_TEMP/upi-proposal.json"
+          python3 scripts/atlas-upi-research.py draft "$KIND" "$RECORD" "$SOURCE" "$RUNNER_TEMP/upi-proposal.json" --focus "$FOCUS"
           if test -s "$RUNNER_TEMP/upi-proposal.json"; then echo "candidate=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-artifact@v7
         if: steps.propose.outputs.candidate == 'true'

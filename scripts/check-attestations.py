@@ -19,6 +19,7 @@ REVIEWER_ID_RE = re.compile(r'^reviewer-[a-f0-9]{12}$')
 EXEMPT = {
     'src/content/docs/404.md',
     'src/content/docs/index.mdx',
+    'src/content/docs/graph.mdx',
     'src/content/docs/methodology.md',
     'src/content/docs/contribute.md',
     'src/content/docs/evidence-policy.md',

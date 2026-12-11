@@ -1,5 +1,6 @@
 ---
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import AtlasArticleOutline from './AtlasArticleOutline.astro';
 import AtlasErrorReporter from './AtlasErrorReporter.astro';
 import { getBasePath, taxonomy, taxonomyLabel } from '../lib/upi-records';
 import { normalizeDocSlug } from '../lib/atlas-graph';
@@ -40,6 +41,7 @@ const statusModifier = isReviewed
 
 <div class="markdown-wrapper">
   <Default>
+    {!isSplash && <AtlasArticleOutline />}
     {isSplash ? <slot /> : <Fragment set:html={renderedHtml} />}
 
     {!isSplash && (

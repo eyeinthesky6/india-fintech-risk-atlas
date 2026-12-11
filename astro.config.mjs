@@ -14,7 +14,7 @@ const atlasComponents = {
           ...config.components,
           Banner: './src/components/AtlasSearchPanel.astro',
           MarkdownContent: './src/components/AtlasMarkdownContent.astro',
-          PageSidebar: './src/components/AtlasPageSidebar.astro',
+          TwoColumnContent: './src/components/AtlasArticleLayout.astro',
           PageTitle: './src/components/AtlasPageTitle.astro',
           Sidebar: './src/components/AtlasSidebar.astro',
           ThemeSelect: './src/components/AtlasThemeSelect.astro',

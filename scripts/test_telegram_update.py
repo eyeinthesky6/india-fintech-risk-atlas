@@ -23,16 +23,20 @@ notify = load_script('notify-telegram')
 class NotificationTests(unittest.TestCase):
     def test_approval_links_to_both_screens_and_only_offers_enabled_commands(self):
         args = argparse.Namespace(repo_url='https://github.com/owner/atlas', run='1234',
-                                  revision='a' * 40, pr='20', comment_approval='true')
+                                  revision='a' * 40, pr='20', comment_approval='true',
+                                  pr_title='Add a Cards record', preview_url='https://github.com/owner/atlas/artifact')
         summary = update.approval(args)
+        self.assertIn('Add a Cards record', summary['message'])
+        self.assertIn('ready for final review', summary['message'])
         self.assertIn(f'approved 1234 {args.revision}', summary['message'])
         self.assertEqual(summary['links'], [
             ['Open PR in GitHub', 'https://github.com/owner/atlas/pull/20'],
             ['Approve on GitHub (browser)', 'https://github.com/owner/atlas/actions/runs/1234'],
+            ['Download checked site preview', args.preview_url],
         ])
         args.comment_approval = ''
         self.assertNotIn('approved 1234', update.approval(args)['message'])
-        args.pr, args.comment_approval = '', 'true'
+        args.pr, args.comment_approval, args.preview_url = '', 'true', ''
         self.assertEqual(len(update.approval(args)['links']), 1)
         self.assertNotIn('approved 1234', update.approval(args)['message'])
 

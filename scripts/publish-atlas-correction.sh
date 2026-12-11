@@ -42,7 +42,10 @@ test "$(gh pr view "$pr" --repo "$repo" --json headRefOid --jq .headRefOid)" = "
 echo "number=$pr" >> "$GITHUB_OUTPUT"
 
 state=$(gh pr view "$pr" --repo "$repo" --json state --jq .state)
-if [ "$state" = MERGED ]; then exit 0; fi
+if [ "$state" = MERGED ]; then
+  echo 'merged=true' >> "$GITHUB_OUTPUT"
+  exit 0
+fi
 test "$state" = OPEN
 if [ "$(gh pr view "$pr" --repo "$repo" --json isDraft --jq .isDraft)" = true ]; then
   if [ "$RECORD" = UPI-SOURCES ]; then
@@ -54,21 +57,9 @@ if [ "$(gh pr view "$pr" --repo "$repo" --json isDraft --jq .isDraft)" = true ];
   gh pr ready "$pr" --repo "$repo"
 fi
 
-for attempt in $(seq 1 55); do
-  test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
-  if gh pr checks "$pr" --repo "$repo" --required --json name,bucket > "$RUNNER_TEMP/checks.json"; then
-    if jq -e '
-      . as $checks |
-      any($checks[]; .name == "Content attestation" and .bucket == "pass") and
-      any($checks[]; .name == "Site build & link check" and .bucket == "pass") and
-      any($checks[]; .name == "Maintainer approval for content and publication changes" and .bucket == "skipping") and
-      all($checks[]; .bucket == "pass" or .bucket == "skipping")' "$RUNNER_TEMP/checks.json"; then
-      response=$(gh api --method PUT "repos/$repo/pulls/$pr/merge" -f sha="$head_sha" -f merge_method=squash)
-      jq -e '.merged == true' <<< "$response" >/dev/null
-      exit 0
-    fi
-  fi
-  # Draft and ready-for-review checks can briefly coexist on the same commit.
-  sleep 15
-done
-exit 1
+# GitHub keeps the request queued while the checked revision awaits its owner decision.
+test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
+gh pr merge "$pr" --repo "$repo" --auto --squash --match-head-commit "$head_sha"
+if [ "$(gh pr view "$pr" --repo "$repo" --json state --jq .state)" = MERGED ]; then
+  echo 'merged=true' >> "$GITHUB_OUTPUT"
+fi

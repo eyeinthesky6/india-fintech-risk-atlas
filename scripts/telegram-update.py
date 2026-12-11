@@ -209,11 +209,18 @@ def approval(args):
     if re.fullmatch(r'[1-9][0-9]*', args.pr):
         change = f'PR #{args.pr} ({change})'
         links.append(['Open PR in GitHub', f'{repo}/pull/{args.pr}'])
-    message = (f'{change} is waiting for your approval. Open the Actions run in a browser, '
-               'then select Review deployments → atlas-content-approval → Approve and deploy.')
+    pr_title = args.pr_title.strip()
+    if pr_title:
+        change = f'{pr_title}\n{change}'
+    message = (f'{change} passed the required checks and is ready for final review. '
+               'Check the changes and cited sources in the PR. Approve or reject in your browser, '
+               'or select Request changes on the PR to return it for edits.\n\n'
+               'In Actions, select Review deployments → atlas-content-approval.')
     if links and args.comment_approval == 'true':
         message += f'\n\nOr post this exact comment on the PR:\napproved {args.run} {args.revision}'
     links.append(['Approve on GitHub (browser)', f'{repo}/actions/runs/{args.run}'])
+    if args.preview_url:
+        links.append(['Download checked site preview', args.preview_url])
     return {'message': message, 'links': links}
 
 
@@ -233,6 +240,8 @@ def main():
     review.add_argument('--run', required=True)
     review.add_argument('--revision', required=True)
     review.add_argument('--pr', default='')
+    review.add_argument('--pr-title', default='')
+    review.add_argument('--preview-url', default='')
     review.add_argument('--comment-approval', default='')
     args = parser.parse_args()
     render = {'deployment': deployment, 'regulatory': regulatory, 'approval': approval}[args.mode]

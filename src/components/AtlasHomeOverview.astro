@@ -1,6 +1,4 @@
 ---
-import AtlasGraph from './AtlasGraph.astro';
-import { getAtlasGraphData } from '../lib/atlas-graph';
 import {
   UPI_THEMES,
   getBasePath,
@@ -13,7 +11,6 @@ import {
 const base = getBasePath();
 const records = await getUpiRecords();
 const summary = splitUpiRecordsByStage(records);
-const graph = await getAtlasGraphData();
 
 const THEME_DESCRIPTIONS: Record<string, string> = {
   overview: 'System architecture, participant roles across banks, PSPs, TPAPs, and PAs.',
@@ -66,8 +63,7 @@ const EVIDENCE_LAYERS = [
       <a class="atlas-start-card" href={`${base}/cards/card-ecosystem/`}><h3>Cards</h3><p>Explore the initial card ecosystem record.</p></a>
       <a class="atlas-start-card" href={`${base}/upi/sources/`}><h3>Source register</h3><p>Find cited regulatory and research material.</p></a>
     </div>
-    <AtlasGraph currentId="index" />
-    <div class="atlas-home-head" style="margin-top: 1rem"><h2>Use with AI and developer tools</h2><p><a href={`${base}/llms.txt`}>LLM index</a> · <a href={`${base}/llms-full.txt`}>Full knowledge pack</a> · <a href={`${base}/atlas-records.json`}>JSON dataset</a> · <a href="https://github.com/eyeinthesky6/india-fintech-risk-atlas/tree/main/mcp">Local MCP setup</a>. Research preview; check source scope and review status.</p></div>
+    <div class="atlas-home-head" style="margin-top: 1rem"><h2>Use with AI and developer tools</h2><p><a href={`${base}/llms.txt`}>LLM index</a> · <a href={`${base}/llms-full.txt`}>Full knowledge pack</a> · <a href={`${base}/atlas-records.json`}>JSON dataset</a> · <a href="https://github.com/eyeinthesky6/india-fintech-risk-atlas/tree/main/mcp">Local MCP setup</a> · <a href={`${base}/graph/`}>Knowledge graph</a>. Research preview; check source scope and review status.</p></div>
   </div></div></div>
   <div class="container-section">
     <div class="container-wrapper">
@@ -78,11 +74,6 @@ const EVIDENCE_LAYERS = [
             <span class="atlas-kpi-meta">
               {summary.sourceChecked.length} source-checked &middot; {summary.drafts.length} source blocker
             </span>
-          </a>
-
-          <a href={`${base}/upi/sources/`} class="atlas-kpi-cell">
-            <span class="atlas-kpi-value">{graph.sourceEdges.length} co-citation links</span>
-            <span class="atlas-kpi-meta">Across {graph.nodes.length} indexed Atlas nodes</span>
           </a>
 
           <a href={`${base}/evidence-policy/`} class="atlas-kpi-cell">
@@ -213,7 +204,7 @@ const EVIDENCE_LAYERS = [
 
   .atlas-kpi-bar {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     border: 1px solid var(--border);
     border-radius: 6px;
     background: var(--card);
@@ -251,21 +242,7 @@ const EVIDENCE_LAYERS = [
     line-height: 1.35;
   }
 
-  @media (max-width: 900px) {
-    .atlas-kpi-bar {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .atlas-kpi-cell:nth-child(2) {
-      border-right: none;
-    }
-
-    .atlas-kpi-cell:nth-child(-n + 2) {
-      border-bottom: 1px solid var(--border);
-    }
-  }
-
-  @media (max-width: 520px) {
+  @media (max-width: 680px) {
     .atlas-kpi-bar {
       grid-template-columns: 1fr;
     }

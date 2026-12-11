@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const data = JSON.parse(fs.readFileSync('dist/atlas-records.json', 'utf8'));
-const exampleRecord = data.records.find((record) => record.recordId === 'UPI-009');
-const html = fs.readFileSync(`dist/${exampleRecord.slug}/index.html`, 'utf8');
+for (const pathname of ['', ...data.records.map((record) => record.slug)]) {
+  const page = fs.readFileSync(`dist/${pathname ? pathname + '/' : ''}index.html`, 'utf8');
+  assert.doesNotMatch(page, /<script\b[^>]*data-atlas-graph-payload/, `Graph should be opt-in on /${pathname}`);
+}
+const html = fs.readFileSync('dist/graph/index.html', 'utf8');
 const payload = html.match(/<script\b[^>]*data-atlas-graph-payload[^>]*>([\s\S]*?)<\/script>/);
-assert.ok(payload, 'Expected a website graph payload on the record page');
+assert.ok(payload, 'Expected a website graph payload on the dedicated graph page');
 const website = JSON.parse(payload[1]);
 const canonical = new Map(website.nodes.filter((node) => !node.isHub).map((node) => [node.slug, node.recordId]));
 assert.deepEqual(new Set(canonical.values()), new Set(data.records.map((record) => record.recordId)));

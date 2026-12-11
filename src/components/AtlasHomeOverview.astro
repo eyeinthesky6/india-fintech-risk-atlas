@@ -1,151 +1,125 @@
 ---
-import { Image } from 'astro:assets';
 import { Icon } from '@astrojs/starlight/components';
-import contours from './assets/atlas-contours.webp';
 import { getBasePath } from '../lib/upi-records';
 
 const base = getBasePath();
 ---
 
-<div class="atlas-home not-content">
-  <section class="atlas-home-hero" aria-labelledby="_top">
-    <Image src={contours} alt="" class="atlas-home-art" priority />
-    <div class="atlas-home-intro">
-      <h1 id="_top" data-page-title>India Fintech <em>Risk Atlas</em></h1>
-      <p>An open reference for risk across India’s financial products. Coverage starts with UPI and payments. Lending comes next, with more categories to follow.</p>
-      <button
-        type="button"
-        class="atlas-home-search"
-        data-atlas-search-trigger
-        aria-controls="atlas-search-panel"
-        aria-expanded="false"
-        disabled
-      >
-        <Icon name="magnifier" />
-        Search topics
-      </button>
+<div class="container-section">
+  <div class="container-wrapper">
+    <div class="container container-padding atlas-home not-content">
+      <section class="atlas-home-banner" aria-labelledby="_top">
+        <div>
+          <h1 id="_top" data-page-title>India Fintech Risk Atlas</h1>
+          <p>An open reference for risk across India’s financial products. We’re starting with UPI and payments, with lending next.</p>
+        </div>
+        <button
+          type="button"
+          class="atlas-home-search"
+          data-atlas-search-trigger
+          aria-controls="atlas-search-panel"
+          aria-expanded="false"
+          disabled
+        >
+          <Icon name="magnifier" />
+          Search topics
+        </button>
+      </section>
+
+      <section aria-labelledby="atlas-home-products">
+        <h2 id="atlas-home-products">Browse by product</h2>
+        <div class="atlas-home-products">
+          <a href={`${base}/upi/`}>
+            <strong>UPI</strong>
+            <span>Fraud, safeguards, and payment operations</span>
+          </a>
+          <a href={`${base}/cards/card-ecosystem/`}>
+            <strong>Cards</strong>
+            <span>How card payments work</span>
+          </a>
+        </div>
+      </section>
+
+      <div class="atlas-home-resources">
+        <a href={`${base}/upi/risk-stack-playbook/`}>UPI playbook</a>
+        <details>
+          <summary>Data and developer tools</summary>
+          <ul>
+            <li><a href={`${base}/atlas-records.json`}>Dataset</a></li>
+            <li><a href={`${base}/llms.txt`}>AI index</a></li>
+            <li><a href={`${base}/llms-full.txt`}>Full knowledge pack</a></li>
+            <li><a href="https://github.com/eyeinthesky6/india-fintech-risk-atlas/tree/main/mcp">MCP setup</a></li>
+          </ul>
+        </details>
+        <details>
+          <summary>About this research preview</summary>
+      <p>
+        India Fintech Risk Atlas is a publicly sourced compendium maintained on a
+        best-effort basis and does not offer legal, regulatory, or compliance advice. Users must independently
+        source-check and validate all facts before taking any material action. India Fintech Risk Atlas is not
+        responsible for any outcomes&mdash;good or bad&mdash;arising from decisions taken based on content on this
+        platform. See <a href={`${base}/upi/coverage/`}>coverage &amp; blockers</a> and{' '}
+        <a href={`${base}/licensing/`}>licensing</a>.
+      </p>
+        </details>
+      </div>
     </div>
-  </section>
-
-  <div class="atlas-home-directory">
-    <section aria-labelledby="atlas-home-products">
-      <h2 id="atlas-home-products">Browse by product</h2>
-      <nav aria-labelledby="atlas-home-products">
-        <a class="atlas-home-product" href={`${base}/upi/`}>
-          <strong>UPI</strong><span>Fraud, controls, and payment operations</span><Icon name="right-arrow" />
-        </a>
-        <a class="atlas-home-product" href={`${base}/cards/card-ecosystem/`}>
-          <strong>Cards</strong><span>How card payments work</span><Icon name="right-arrow" />
-        </a>
-      </nav>
-    </section>
-
-    <div class="atlas-home-resources">
-      <a href={`${base}/upi/risk-stack-playbook/`}>UPI playbook</a>
-      <details>
-        <summary>Data and developer tools</summary>
-        <ul>
-          <li><a href={`${base}/atlas-records.json`}>Dataset</a></li>
-          <li><a href={`${base}/llms.txt`}>AI index</a></li>
-          <li><a href={`${base}/llms-full.txt`}>Full knowledge pack</a></li>
-          <li><a href="https://github.com/eyeinthesky6/india-fintech-risk-atlas/tree/main/mcp">MCP setup</a></li>
-        </ul>
-      </details>
-      <details>
-        <summary>About this research preview</summary>
-    <p>
-      India Fintech Risk Atlas is a publicly sourced compendium maintained on a
-      best-effort basis and does not offer legal, regulatory, or compliance advice. Users must independently
-      source-check and validate all facts before taking any material action. India Fintech Risk Atlas is not
-      responsible for any outcomes&mdash;good or bad&mdash;arising from decisions taken based on content on this
-      platform. See <a href={`${base}/upi/coverage/`}>coverage &amp; blockers</a> and{' '}
-      <a href={`${base}/licensing/`}>licensing</a>.
-    </p>
-      </details>
-    </div>
-
   </div>
 </div>
 
 <style>
   .atlas-home {
-    --home-paper: light-dark(#f6f2e8, #1b2b24);
-    --home-ink: light-dark(#142d24, #f1f3e8);
-    --home-muted: light-dark(#3f5a50, #c0cfc6);
-    --home-line: light-dark(#c7cfc2, #596e62);
-    --home-hero: #10271f;
-    --home-hero-text: #f8f3e8;
-    --home-accent: #ddf597;
-    max-inline-size: 72rem;
-    margin: clamp(0.25rem, 2vw, 1.5rem) auto 2rem;
-    padding-inline: clamp(0.75rem, 3vw, 2rem);
+    display: grid;
+    gap: 1.25rem;
+    padding-block: 1.25rem 2rem;
   }
 
-  .atlas-home-hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    padding: clamp(1.75rem, 5.1vw, 4rem);
-    background: var(--home-hero);
-    color: var(--home-hero-text);
+  .atlas-home-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1.5rem;
+    padding: 0.95rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--card);
   }
 
-  .atlas-home-art {
-    position: absolute;
-    inset: 0 0 0 auto;
-    z-index: -1;
-    inline-size: 61%;
-    block-size: 100%;
-    object-fit: cover;
-    object-position: 67% center;
-    mask-image: linear-gradient(to right, transparent, black 44%);
-  }
-
-  .atlas-home-intro {
-    max-inline-size: 35rem;
-  }
-
-  .atlas-home-intro h1 {
-    font: 400 clamp(2.55rem, 6.3vw, 5.1rem)/0.96 Georgia, serif;
-    letter-spacing: -0.055em;
-    color: inherit;
+  .atlas-home-banner h1 {
     margin: 0;
+    color: var(--foreground);
+    font-size: clamp(1.4rem, 3vw, 1.75rem);
+    line-height: 1.22;
+    letter-spacing: -0.025em;
+    font-weight: 600;
   }
 
-  .atlas-home-intro h1 em {
-    display: block;
-    color: var(--home-accent);
-  }
-
-  .atlas-home-intro p {
-    max-inline-size: 23rem;
-    margin: 1rem 0 1.25rem;
-    color: var(--home-hero-text);
-    line-height: 1.5;
+  .atlas-home-banner p {
+    max-inline-size: 38rem;
+    margin: 0.35rem 0 0;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
   }
 
   .atlas-home-search {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.45rem;
     min-height: 2.75rem;
-    padding: 0.55rem 0.85rem;
-    border: 0;
-    border-radius: 0.2rem;
-    background: var(--home-accent);
-    color: var(--home-hero);
+    padding: 0.5rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--background);
+    color: var(--foreground);
     font: inherit;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
   }
 
-  .atlas-home-search:hover:enabled {
-    background: #f0ffbd;
-  }
-
-  .atlas-home-search:focus-visible {
-    outline: 2px solid var(--home-accent);
-    outline-offset: 4px;
+  .atlas-home-search:hover:enabled,
+  .atlas-home-products a:hover {
+    background: var(--accent);
   }
 
   .atlas-home-search:disabled {
@@ -153,62 +127,39 @@ const base = getBasePath();
     cursor: default;
   }
 
-  .atlas-home-directory {
-    padding: 1.15rem clamp(0.9rem, 5.1vw, 4rem);
-    background: var(--home-paper);
-    color: var(--home-ink);
+  .atlas-home h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
   }
 
-  .atlas-home-directory h2 {
-    color: var(--home-muted);
-    font-size: 0.875rem;
-    margin: 0 0 0.45rem;
-  }
-
-  .atlas-home-product {
+  .atlas-home-products {
     display: grid;
-    grid-template-columns: 4.8rem minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.55rem;
-    min-height: 2.75rem;
-    border-block-start: 1px solid var(--home-line);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.6rem;
+  }
+
+  .atlas-home-products a {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--foreground);
     text-decoration: none;
-    color: inherit;
   }
 
-  .atlas-home-product:last-child {
-    border-block-end: 1px solid var(--home-line);
-  }
-
-  .atlas-home-product:hover strong {
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
-  }
-
-  .atlas-home-product strong {
-    font: 400 1.55rem/1.1 Georgia, serif;
-  }
-
-  .atlas-home-product span {
-    color: var(--home-muted);
+  .atlas-home-products span,
+  .atlas-home-resources {
+    color: var(--muted-foreground);
     font-size: 0.875rem;
-    line-height: 1.2;
   }
 
   .atlas-home-resources {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 0.4rem 1.2rem;
-    margin-block-start: 0.75rem;
-    color: var(--home-muted);
-    font-size: 0.875rem;
-  }
-
-  .atlas-home-resources :is(a, summary) {
-    min-height: 2rem;
-    align-content: center;
-    color: inherit;
+    gap: 0.35rem 1.15rem;
   }
 
   .atlas-home-resources a {
@@ -225,18 +176,7 @@ const base = getBasePath();
   }
 
   .atlas-home-resources :is(ul, p) {
+    max-inline-size: 46rem;
     margin: 0.4rem 0 0;
-  }
-
-  @media (max-width: 42rem) {
-    .atlas-home-art {
-      inline-size: 100%;
-      opacity: 0.52;
-      mask-image: linear-gradient(to right, transparent 14%, black);
-    }
-
-    .atlas-home-product {
-      grid-template-columns: 3.7rem minmax(0, 1fr) auto;
-    }
   }
 </style>

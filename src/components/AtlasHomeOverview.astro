@@ -40,8 +40,38 @@ const base = getBasePath();
         </div>
       </section>
 
+      <section aria-labelledby="atlas-home-topics">
+        <h2 id="atlas-home-topics">Explore key topics</h2>
+        <ul class="atlas-home-topics">
+          <li>
+            <a href={`${base}/upi/upi-ecosystem/`}>
+              <strong>How UPI works</strong>
+              <span>Who does what in a UPI payment.</span>
+            </a>
+          </li>
+          <li>
+            <a href={`${base}/upi/risk-stack-playbook/`}>
+              <strong>UPI risk playbook</strong>
+              <span>Checks for preventing and detecting problems.</span>
+            </a>
+          </li>
+          <li>
+            <a href={`${base}/upi/payment-status-reconciliation/`}>
+              <strong>Payment status and reconciliation</strong>
+              <span>What to check when payment and order status differ.</span>
+            </a>
+          </li>
+          <li>
+            <a href={`${base}/upi/dispute-routing/`}>
+              <strong>Disputes and complaints</strong>
+              <span>Where UPI disputes go and who handles them.</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
       <div class="atlas-home-resources">
-        <a href={`${base}/upi/risk-stack-playbook/`}>UPI playbook</a>
+        <a href={`${base}/evidence-policy/`}>How we use sources</a>
         <details>
           <summary>Data and developer tools</summary>
           <ul>
@@ -149,7 +179,38 @@ const base = getBasePath();
     text-decoration: none;
   }
 
+  .atlas-home-topics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .atlas-home-topics a {
+    display: grid;
+    gap: 0.1rem;
+    min-height: 2.75rem;
+    padding-block: 0.5rem;
+    border-block-start: 1px solid var(--border);
+    color: var(--foreground);
+    text-decoration: none;
+  }
+
+  .atlas-home-topics a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
+  @media (max-width: 40rem) {
+    .atlas-home-topics {
+      grid-template-columns: 1fr;
+    }
+  }
+
   .atlas-home-products span,
+  .atlas-home-topics span,
   .atlas-home-resources {
     color: var(--muted-foreground);
     font-size: 0.875rem;

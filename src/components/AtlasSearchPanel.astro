@@ -32,7 +32,9 @@ import '@pagefind/default-ui/css/ui.css';
   const results = document.querySelector<HTMLElement>('#atlas-search-results');
 
   if (trigger && panel && close && status && results) {
+    const triggers = [trigger, ...document.querySelectorAll<HTMLButtonElement>('[data-atlas-search-trigger]')];
     let returnScroll = 0;
+    let returnTrigger = trigger;
     let initialize: Promise<void> | undefined;
 
     if (/Mac|iPhone|iPad/.test(navigator.platform)) {
@@ -41,17 +43,18 @@ import '@pagefind/default-ui/css/ui.css';
 
     const hide = (restorePosition = true) => {
       panel.hidden = true;
-      trigger.setAttribute('aria-expanded', 'false');
+      triggers.forEach((button) => button.setAttribute('aria-expanded', 'false'));
       if (restorePosition) {
-        trigger.focus({ preventScroll: true });
+        returnTrigger.focus({ preventScroll: true });
         window.scrollTo(0, returnScroll);
       }
     };
 
-    const show = async () => {
+    const show = async (origin: HTMLButtonElement) => {
       returnScroll = window.scrollY;
+      returnTrigger = origin;
       panel.hidden = false;
-      trigger.setAttribute('aria-expanded', 'true');
+      triggers.forEach((button) => button.setAttribute('aria-expanded', 'true'));
       panel.scrollIntoView({ block: 'start' });
       close.focus({ preventScroll: true });
 
@@ -87,24 +90,27 @@ import '@pagefind/default-ui/css/ui.css';
       }
     };
 
-    const toggle = () => {
-      if (panel.hidden) void show();
+    const toggle = (origin: HTMLButtonElement) => {
+      if (panel.hidden) void show(origin);
       else hide();
     };
 
-    trigger.addEventListener('click', toggle);
-    trigger.disabled = false;
+    for (const button of triggers) {
+      button.addEventListener('click', () => toggle(button));
+      button.disabled = false;
+    }
     close.addEventListener('click', () => hide());
 
     document.addEventListener('keydown', (event) => {
       if (event.defaultPrevented || event.repeat) return;
       const shortcut = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
       const escape = event.key === 'Escape' && !panel.hidden
-        && event.target instanceof Node && (event.target === trigger || panel.contains(event.target));
+        && event.target instanceof Node
+        && (triggers.some((button) => event.target === button) || panel.contains(event.target));
       if (shortcut || escape) {
         event.preventDefault();
         event.stopPropagation();
-        toggle();
+        toggle(triggers.find((button) => button === event.target) ?? trigger);
       }
     }, { capture: true });
 

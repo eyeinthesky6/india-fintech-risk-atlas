@@ -14,6 +14,7 @@ on:
 permissions:
   actions: read
   contents: read
+  pull-requests: read
 
 concurrency:
   group: atlas-approval-notice-${{ github.event.workflow_run.head_repository.id || inputs.validation_run_id }}-${{ github.event.workflow_run.head_branch }}
@@ -23,7 +24,7 @@ jobs:
   notify:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'pull_request')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 21
     env:
       VALIDATION_RUN_ID: ${{ github.event.workflow_run.id || inputs.validation_run_id }}
     steps:
@@ -34,7 +35,7 @@ jobs:
         run: |
           [[ "$VALIDATION_RUN_ID" =~ ^[0-9]+$ ]]
           RUN="repos/$GITHUB_REPOSITORY/actions/runs/$VALIDATION_RUN_ID"
-          for attempt in {1..30}; do
+          for attempt in {1..120}; do
             RUN_DATA=$(gh api "$RUN" --jq '[.status, .event, .path, .head_sha, (.pull_requests[0].number // "")] | @tsv')
             IFS=$'\t' read -r STATUS EVENT WORKFLOW REVISION PR_NUMBER <<< "$RUN_DATA"
             if [ "$EVENT" != pull_request ] || [ "$WORKFLOW" != .github/workflows/validate.yml ]; then
@@ -47,13 +48,28 @@ jobs:
             if [ "$STATUS" = waiting ]; then
               PENDING=$(gh api "$RUN/pending_deployments" --jq 'any(.[]; .environment.name == "atlas-content-approval")')
               if [ "$PENDING" = true ]; then
+                if [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+                  PULL="repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER"
+                  PR_DATA=$(gh api "$PULL")
+                  if ! jq -e --arg head "$REVISION" \
+                    '.state == "open" and (.draft | not) and .head.sha == $head' <<< "$PR_DATA" >/dev/null; then
+                    exit 0
+                  fi
+                  TITLE=$(jq -r '.title | gsub("[\\r\\n]"; " ")' <<< "$PR_DATA")
+                  echo "pr_title=$TITLE" >> "$GITHUB_OUTPUT"
+                fi
+                PREVIEW=$(gh api "$RUN/artifacts?name=atlas-site-preview" \
+                  --jq '[.artifacts[] | select(.expired | not)] | max_by(.id) | .id // empty')
+                if [[ "$PREVIEW" =~ ^[1-9][0-9]*$ ]]; then
+                  echo "preview_url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$VALIDATION_RUN_ID/artifacts/$PREVIEW" >> "$GITHUB_OUTPUT"
+                fi
                 echo 'pending=true' >> "$GITHUB_OUTPUT"
                 echo "revision=$REVISION" >> "$GITHUB_OUTPUT"
                 echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
                 exit 0
               fi
             fi
-            sleep 5
+            sleep 10
           done
           echo 'No pending Atlas content approval observed within the notification window.' >> "$GITHUB_STEP_SUMMARY"
 
@@ -69,6 +85,8 @@ jobs:
         env:
           REVISION: ${{ steps.approval.outputs.revision }}
           PR_NUMBER: ${{ steps.approval.outputs.pr_number }}
+          PR_TITLE: ${{ steps.approval.outputs.pr_title }}
+          PREVIEW_URL: ${{ steps.approval.outputs.preview_url }}
           COMMENT_APPROVAL_ENABLED: ${{ vars.ATLAS_COMMENT_APPROVAL_ENABLED }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -77,7 +95,8 @@ jobs:
           python3 scripts/telegram-update.py approval \
             --repo-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --run "$VALIDATION_RUN_ID" --revision "$REVISION" --pr "${PR_NUMBER:-}" \
+            --pr-title "$PR_TITLE" --preview-url "$PREVIEW_URL" \
             --comment-approval "${COMMENT_APPROVAL_ENABLED:-}" > "$SUMMARY"
           python3 scripts/notify-telegram.py \
-            --title 'Atlas content is waiting for approval' \
+            --title 'Atlas final review is ready' \
             --summary-file "$SUMMARY"

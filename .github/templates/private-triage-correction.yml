@@ -2,6 +2,8 @@ name: Private Atlas reader corrections
 on:
   issues:
     types: [opened]
+  schedule:
+    - cron: '27 * * * *'
   workflow_dispatch:
     inputs:
       issue:
@@ -31,3 +33,52 @@ jobs:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       ATLAS_CORRECTION_APP_PRIVATE_KEY: ${{ secrets.ATLAS_CORRECTION_APP_PRIVATE_KEY }}
       ATLAS_TRIAGE_ENVELOPE_KEY: ${{ secrets.ATLAS_TRIAGE_ENVELOPE_KEY }}
+
+  reconcile:
+    name: Close private reports whose checked corrections merged
+    if: github.event_name == 'schedule' && github.repository == 'eyeinthesky6/atlas-triage-private'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: eyeinthesky6/india-fintech-risk-atlas
+          ref: main
+          sparse-checkout: scripts/atlas-correction.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Get a read-only Atlas App token
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.ATLAS_CORRECTION_APP_CLIENT_ID }}
+          private-key: ${{ secrets.ATLAS_CORRECTION_APP_PRIVATE_KEY }}
+          owner: eyeinthesky6
+          repositories: india-fintech-risk-atlas
+          permission-pull-requests: read
+      - name: Match merged PRs to their private reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          ATLAS_REPOSITORY: eyeinthesky6/india-fintech-risk-atlas
+        run: |
+          ISSUES="repos/$GITHUB_REPOSITORY/issues"
+          OPEN_REPORTS=$(gh api "$ISSUES?state=open&labels=factual-correction,anonymous-report" \
+            --paginate --jq '.[] | select(has("pull_request") | not) | .number')
+          for ISSUE in $OPEN_REPORTS; do
+            COMMENTS=$(gh api "$ISSUES/$ISSUE/comments" --paginate \
+              --jq '.[] | select(.user.login == "github-actions[bot]") | .body')
+            PR=$(sed -nE 's/^<!-- atlas-correction-pr:([1-9][0-9]*) -->$/\1/p' <<< "$COMMENTS" | tail -1)
+            if [ -z "$PR" ]; then
+              continue
+            fi
+            BRANCH=$(python3 scripts/atlas-correction.py branch "$ISSUE")
+            PULL=$(GH_TOKEN="$APP_TOKEN" gh api "repos/$ATLAS_REPOSITORY/pulls/$PR")
+            if jq -e --arg head "$BRANCH" --arg bot "$APP_SLUG[bot]" --arg repo "$ATLAS_REPOSITORY" \
+              '.merged == true and .user.login == $bot and .head.ref == $head and
+                .head.repo.full_name == $repo and .base.ref == "main"' <<< "$PULL" >/dev/null; then
+              gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason completed \
+                --comment "Verified correction merged in https://github.com/$ATLAS_REPOSITORY/pull/$PR."
+            fi
+          done

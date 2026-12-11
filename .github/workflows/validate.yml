@@ -26,56 +26,82 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           ATLAS_CORRECTION_BOT: ${{ vars.ATLAS_CORRECTION_BOT }}
           GH_TOKEN: ${{ github.token }}
         run: |
           CHANGED=$(git diff --name-only --no-renames "$BASE_SHA" HEAD -- \
-            src/content/ research/ public/ mcp/data/ src/taxonomy.json src/content.config.ts \
-            src/components/ src/lib/ src/styles/ src/site-config.js astro.config.mjs \
-            scripts/ .github/workflows/ .github/CODEOWNERS .githooks/ \
+            src/ research/ public/ mcp/data/ astro.config.mjs \
+            scripts/ .github/workflows/ .github/templates/ .github/CODEOWNERS .githooks/ \
             docs/SECTION_WORKFLOW.md docs/RESEARCH_PROTOCOL.md docs/ATTESTATION_TEMPLATE.md \
             package.json package-lock.json)
           APPROVAL=unneeded
           if [ -n "$CHANGED" ]; then
             APPROVAL=required
-            if [ -n "$ATLAS_CORRECTION_BOT" ] && [ "$PR_AUTHOR" = "$ATLAS_CORRECTION_BOT" ] &&
-               git cat-file -e "$BASE_SHA:scripts/atlas-correction.py"; then
+            if [ "$PR_DRAFT" = false ] && [ -n "$ATLAS_CORRECTION_BOT" ] &&
+               [ "$PR_AUTHOR" = "$ATLAS_CORRECTION_BOT" ]; then
               git show "$BASE_SHA:scripts/atlas-correction.py" > "$RUNNER_TEMP/atlas-correction.py"
               if git cat-file -e "$BASE_SHA:scripts/atlas-upi-research.py"; then
                 git show "$BASE_SHA:scripts/atlas-upi-research.py" > "$RUNNER_TEMP/atlas-upi-research.py"
               fi
-              APPROVAL=$(python3 "$RUNNER_TEMP/atlas-correction.py" scope "$BASE_SHA" "$HEAD_SHA" \
+              RECEIPT=$(python3 "$RUNNER_TEMP/atlas-correction.py" scope "$BASE_SHA" "$HEAD_SHA" \
                 "$PR_NUMBER" "$ATLAS_CORRECTION_BOT" "$PR_AUTHOR")
+              if [ "$RECEIPT" != verified ]; then
+                echo 'The Atlas App must supply a valid review receipt for the exact change.' >&2
+                exit 1
+              fi
             fi
           fi
           echo "approval=$APPROVAL" >> "$GITHUB_OUTPUT"
-  content-approval:
-    name: Maintainer approval for content and publication changes
-    needs: review-scope
+  final-review:
+    name: Review the checked content revision
+    needs: [review-scope, attestations, build]
     if: needs.review-scope.outputs.approval == 'required' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     environment: atlas-content-approval
-    permissions: {}
     steps:
-      - run: echo 'Maintainer approved this pull request revision.'
-  attestations:
-    name: Content attestation
-    needs: [review-scope, content-approval]
+      - name: Confirm the approved revision is current and has no outstanding owner changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          PULL="repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER"
+          gh api "$PULL" | jq -e --arg head "$HEAD_SHA" \
+            '.state == "open" and (.draft | not) and .head.sha == $head' >/dev/null
+          OWNER=${GITHUB_REPOSITORY%%/*}
+          DECISION=$(gh api "$PULL/reviews" --paginate --slurp | jq -r \
+            --arg owner "$OWNER" --arg head "$HEAD_SHA" \
+            '[.[][] | select(.user.login == $owner and .commit_id == $head and
+              (.state == "CHANGES_REQUESTED" or .state == "APPROVED"))]
+              | sort_by(.id) | last | .state // empty')
+          if [ "$DECISION" = CHANGES_REQUESTED ]; then
+            echo 'The owner requested changes to this revision. Resolve the review before publication.' >&2
+            exit 1
+          fi
+  content-approval:
+    name: Maintainer approval for content and publication changes
+    needs: [review-scope, final-review]
     if: always()
     runs-on: ubuntu-latest
+    permissions: {}
     steps:
-      - name: Require the applicable maintainer approval
+      - name: Require the applicable final maintainer decision
         env:
           SCOPE_RESULT: ${{ needs.review-scope.result }}
           APPROVAL_SCOPE: ${{ needs.review-scope.outputs.approval }}
-          APPROVAL_RESULT: ${{ needs.content-approval.result }}
+          APPROVAL_RESULT: ${{ needs.final-review.result }}
         run: |
           test "$SCOPE_RESULT" = success
           case "$APPROVAL_SCOPE:$APPROVAL_RESULT" in
-            required:success|verified:skipped|unneeded:skipped) ;;
-            *) echo 'Content and publication changes require maintainer approval for this PR revision.'; exit 1 ;;
+            required:success|unneeded:skipped) ;;
+            *) echo 'This revision needs a final maintainer approval after the checks pass.'; exit 1 ;;
           esac
+  attestations:
+    name: Content attestation
+    runs-on: ubuntu-latest
+    steps:
       - uses: actions/checkout@v7
       - name: Check declarations, frontmatter parity, and evidence ledgers
         run: python3 scripts/check-attestations.py --all
@@ -91,6 +117,7 @@ jobs:
           python3 scripts/test_atlas_upi_research.py
   build:
     name: Site build & link check
+    needs: review-scope
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -170,3 +197,11 @@ jobs:
               sys.exit(1)
           print("All built HTML internal links resolved cleanly.")
           EOF
+      - name: Save the checked site preview
+        if: needs.review-scope.outputs.approval == 'required' && !github.event.pull_request.draft
+        uses: actions/upload-artifact@v7
+        with:
+          name: atlas-site-preview
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7

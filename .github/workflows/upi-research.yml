@@ -108,7 +108,7 @@ jobs:
 
   publish:
     needs: [draft, review]
-    name: Open and merge only the verified UPI change
+    name: Queue the checked UPI change for final review
     permissions:
       contents: read
     timeout-minutes: 28
@@ -154,7 +154,7 @@ jobs:
           repositories: india-fintech-risk-atlas
           permission-contents: write
           permission-pull-requests: write
-      - name: Open the exact PR and merge after protected checks
+      - name: Open the exact PR for final review
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           APP_SLUG: ${{ steps.app.outputs.app-slug }}

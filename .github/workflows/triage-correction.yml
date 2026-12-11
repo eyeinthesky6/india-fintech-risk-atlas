@@ -98,7 +98,7 @@ jobs:
           overwrite: true
 
   publish:
-    name: Open and merge the checked correction
+    name: Queue the checked correction for final review
     needs: [draft, review]
     permissions:
       contents: read
@@ -146,7 +146,7 @@ jobs:
           repositories: india-fintech-risk-atlas
           permission-contents: write
           permission-pull-requests: write
-      - name: Open the exact PR and wait for protected checks
+      - name: Open the exact PR for final review
         id: pr
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
@@ -155,7 +155,24 @@ jobs:
           BRANCH: ${{ steps.prepare.outputs.branch }}
           RECORD: ${{ steps.prepare.outputs.record }}
         run: bash scripts/publish-atlas-correction.sh
+      - name: Keep the private report open while its PR awaits final review
+        if: steps.pr.outputs.merged != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]]
+          LINK="https://github.com/$ATLAS_REPOSITORY/pull/$PR"
+          BODY="The checked correction is ready for final review in $LINK. This report stays open until the PR is merged."
+          COMMENTS=$(gh api "repos/$PRIVATE_REPOSITORY/issues/$ISSUE_NUMBER/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]") | .body')
+          MARKER="<!-- atlas-correction-pr:$PR -->"
+          if ! grep -Fx "$MARKER" <<< "$COMMENTS" >/dev/null; then
+            printf '%s\n\n%s\n' "$BODY" "$MARKER" | \
+              gh issue comment "$ISSUE_NUMBER" --repo "$PRIVATE_REPOSITORY" --body-file -
+          fi
       - name: Close the private report after the PR merges
+        if: steps.pr.outputs.merged == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ steps.pr.outputs.number }}

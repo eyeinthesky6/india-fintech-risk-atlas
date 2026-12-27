@@ -4,28 +4,20 @@ title: Join the Atlas & Contribute
 
 The India Fintech Risk Atlas is an independent, public-good reference platform. We catalog fraud vectors, regulatory controls, and technical operational failure modes across Indian financial products.
 
-We have designed our platform so that **domain experts (bankers, compliance leads, fraud investigators) never have to touch GitHub or write code**, while **software engineers and researchers can contribute through standard Git workflows**.
+We have designed our platform so that **domain experts (bankers, compliance leads, fraud investigators) never have to touch GitHub or write code**, while **software engineers and researchers can contribute through the same signup form or standard Git workflows**.
 
 ---
 
-## 🧭 Choose Your Contribution Path
+## 🧭 One Unified Signup (Domain Experts, Advisory Panel & Contributors)
 
-```
-                      ┌──────────────────────────────────────┐
-                      │   How would you like to contribute?  │
-                      └──────────────────┬───────────────────┘
-                                         │
-                 ┌───────────────────────┴───────────────────────┐
-                 ▼                                               ▼
-   [I am a Domain Expert / Leader]                [I am an Engineer / Researcher]
-   • Bank Compliance / Risk Lead                  • Open-Source Developer
-   • Payment Ops / Fraud Architect                • Data & Documentation Analyst
-   • Legal & Policy Scholar                       • Astro / Web Engineer
-                 │                                               │
-                 ▼                                               ▼
-         Zero-GitHub Path                                   Git / PR Path
-    (2-minute async delta reviews)                    (Task Board & Double-Ledger)
-```
+Use one short form regardless of how you want to help—just pick your role in the dropdown and share your **LinkedIn profile URL**:
+
+- **Domain Expert / Reviewer:** Review accuracy of specific risk pages via short async diffs.
+- **Advisory Panel:** High-level strategic & editorial guidance.
+- **Technical / Content Contributor:** Docs, Astro, MCP, Python tooling, or research PRs.
+- **Other:** Institutional partners, researchers, or general feedback.
+
+**[Open the unified signup form](https://docs.google.com/forms/d/e/1FAIpQLSew7FPSHJL3KyBL2u8wONFEDP3JiWzf--Yz3rEN2Bt6aj44bQ/viewform?usp=publish-editor)** *(no sign-in required; responses stay private and go directly to the Atlas maintainers).*
 
 ---
 
@@ -34,18 +26,14 @@ We have designed our platform so that **domain experts (bankers, compliance lead
 Most senior risk architects and banking compliance officers do not use GitHub. We guarantee that **you will never be asked to write code, resolve merge conflicts, or manage pull requests.**
 
 - **Advisory Panel:** Give strategic and editorial guidance through quarterly asynchronous reviews.
-- **Domain Expert or Topic Lead:** Review short updates in your area as evidence changes.
+- **Domain Expert or Reviewer:** Review short updates in your area as evidence changes.
 
 ### How the Zero-GitHub Review Loop Works
 1. **Automated Monitoring:** Our automated watcher bots monitor RBI Master Directions, NPCI circulars, and engineering blogs daily.
 2. **AI & Maintainer Drafting:** When a change occurs, an AI assistant or technical maintainer drafts a **concise 3-bullet operational summary** and table update.
-3. **2-Minute Async Review:** You receive a short brief via email or WhatsApp:  
+3. **2-Minute Async Review:** You receive a short brief via email or LinkedIn:  
    > *"RBI has updated the timeline for customer unauthorized debit reporting under Circular X. We drafted this 1-line update to `UPI-015`. Does this reflect what your bank/PSP enforces in production?"*
 4. **Attribution:** Choose whether Atlas may credit you by name, professional handle, or an anonymous role. Maintainers confirm the wording with you privately before adding public credit. You can also choose to skip credit.
-
-### Sign up as an advisor or domain expert
-
-[Fill out the advisor signup form](https://docs.google.com/forms/d/e/1FAIpQLSew7FPSHJL3KyBL2u8wONFEDP3JiWzf--Yz3rEN2Bt6aj44bQ/viewform?usp=publish-editor). You can respond without signing in. The Atlas maintainers will use your response to follow up about your role, topics, and any public credit. Your contact details stay private.
 
 ### Available Domain Tracks:
 - **UPI & Immediate Payments:** Real-time velocity, QR spoofing, collect requests, UDIR dispute flows.

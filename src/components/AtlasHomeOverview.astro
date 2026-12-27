@@ -1,554 +1,544 @@
 ---
-import AtlasGraph from './AtlasGraph.astro';
-import { getAtlasGraphData } from '../lib/atlas-graph';
 import {
-  UPI_THEMES,
   getBasePath,
   getUpiRecords,
   splitUpiRecordsByStage,
-  taxonomy,
-  taxonomyLabel,
 } from '../lib/upi-records';
 
 const base = getBasePath();
-const records = await getUpiRecords();
-const summary = splitUpiRecordsByStage(records);
-const graph = await getAtlasGraphData();
-
-const THEME_DESCRIPTIONS: Record<string, string> = {
-  overview: 'System architecture, participant roles across banks, PSPs, TPAPs, and PAs.',
-  'social-engineering': 'P2P collect scams, QR/cashback manipulation, and fake grievance callers.',
-  'identity-auth': 'Device binding, remote-access app risk, dynamic 2FA, and auth probing.',
-  'monitoring-mules-merchants': 'Velocity bursts, parameterized EFRM, mule funnels, and PA vetting.',
-  'reconciliation-disputes-protection': 'Webhook idempotency, T+1/T+5 auto-reversals, ODR, and NCRP recovery.',
-  policy: 'Open regulatory consultations and unsettled industry risk trade-offs.',
-};
-
-const EVIDENCE_LAYERS = [
-  {
-    cls: 'atlas-ledger__row--1',
-    title: taxonomyLabel(taxonomy.evidenceLayers, 'official'),
-    kind: 'Official material',
-    detail: 'RBI directions, NPCI rules, and consultations. Check entity scope and effective dates before treating a claim as binding.',
-  },
-  {
-    cls: 'atlas-ledger__row--2',
-    title: taxonomyLabel(taxonomy.evidenceLayers, 'industry'),
-    kind: 'Company-reported',
-    detail: 'Publicly documented integration patterns from payment aggregators and processors.',
-  },
-  {
-    cls: 'atlas-ledger__row--3',
-    title: taxonomyLabel(taxonomy.evidenceLayers, 'practitioner'),
-    kind: 'Operator-observed',
-    detail: 'Named, independently verified operator observations (omitted when none exist yet).',
-  },
-  {
-    cls: 'atlas-ledger__row--4',
-    title: taxonomyLabel(taxonomy.evidenceLayers, 'research'),
-    kind: 'Empirical studies',
-    detail: 'Peer-reviewed and open-access research papers (e.g. arXiv, RBIH) with dataset scope caveats.',
-  },
-  {
-    cls: 'atlas-ledger__row--5',
-    title: taxonomyLabel(taxonomy.evidenceLayers, 'atlas'),
-    kind: 'Controls & checks',
-    detail: 'Candidate workflows, required telemetry signals, false-positive watch-outs, and validation tests.',
-  },
-];
+const upiRecords = await getUpiRecords();
+const upiSummary = splitUpiRecordsByStage(upiRecords);
 ---
 
-<div class="atlas-home not-content">
-  <div class="container-section"><div class="container-wrapper"><div class="container container-padding">
-    <div class="atlas-home-head"><h2>Explore the Atlas</h2><p>Use site search to find topics and filter by product, actor, lifecycle, evidence layer or review stage. No role selection is required.</p></div>
-    <div class="atlas-start-grid">
-      <a class="atlas-start-card" href={`${base}/upi/`}><h3>UPI catalogue</h3><p>Browse risk topics and controls.</p></a>
-      <a class="atlas-start-card" href={`${base}/cards/card-ecosystem/`}><h3>Cards</h3><p>Explore the initial card ecosystem record.</p></a>
-      <a class="atlas-start-card" href={`${base}/upi/sources/`}><h3>Source register</h3><p>Find cited regulatory and research material.</p></a>
-    </div>
-    <AtlasGraph currentId="index" />
-    <div class="atlas-home-head" style="margin-top: 1rem"><h2>Use with AI and developer tools</h2><p><a href={`${base}/llms.txt`}>LLM index</a> · <a href={`${base}/llms-full.txt`}>Full knowledge pack</a> · <a href={`${base}/atlas-records.json`}>JSON dataset</a> · <a href="https://github.com/eyeinthesky6/india-fintech-risk-atlas/tree/main/mcp">Local MCP setup</a>. Research preview; check source scope and review status.</p></div>
-  </div></div></div>
-  <div class="container-section">
-    <div class="container-wrapper">
-      <div class="container container-padding">
-        <div class="atlas-kpi-bar" aria-label="Live Atlas coverage summary">
-          <a href={`${base}/upi/coverage/`} class="atlas-kpi-cell">
-            <span class="atlas-kpi-value">{summary.total} UPI records</span>
-            <span class="atlas-kpi-meta">
-              {summary.sourceChecked.length} source-checked &middot; {summary.drafts.length} source blocker
-            </span>
-          </a>
+<div class="hb-page not-content">
+  <div class="hb-wrap">
+    <!-- Masthead: Title, thesis, and search bar -->
+    <header class="hb-header">
+      <h1 class="hb-title" id="_top" data-page-title>India Fintech Risk Atlas</h1>
+      <p class="hb-thesis">
+        A practitioner reference for fraud patterns, risk controls, operational failures, and RBI/NPCI
+        requirements across Indian financial products. Consolidates circulars, payment engineering
+        write-ups, and empirical studies with direct citations to each source.
+      </p>
 
-          <a href={`${base}/upi/sources/`} class="atlas-kpi-cell">
-            <span class="atlas-kpi-value">{graph.sourceEdges.length} co-citation links</span>
-            <span class="atlas-kpi-meta">Across {graph.nodes.length} indexed Atlas nodes</span>
-          </a>
+      <div class="hb-search-row">
+        <button
+          type="button"
+          class="hb-search"
+          data-atlas-home-search
+          aria-label="Search topics, scams, controls, and circulars"
+        >
+          <span>Search fraud patterns, controls, or RBI/NPCI circulars...</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <a class="hb-primary-link" href="#hb-products">Browse products</a>
+      </div>
+    </header>
 
-          <a href={`${base}/evidence-policy/`} class="atlas-kpi-cell">
-            <span class="atlas-kpi-value">5 evidence layers</span>
-            <span class="atlas-kpi-meta">Regulatory &middot; Industry &middot; Community &middot; Research &middot; Guidance</span>
-          </a>
+    <!-- Products -->
+    <section class="hb-section" aria-labelledby="hb-products">
+      <h2 class="hb-h2" id="hb-products">Products</h2>
+      <div class="hb-products">
+        <a class="hb-product" href={`${base}/upi/`}>
+          <div class="hb-product__top">
+            <strong>UPI &amp; Real-Time Payments</strong>
+            <span class="is-live">{upiSummary.total} pages</span>
+          </div>
+          <p>Scams, account takeover, mule accounts, settlement breaks, disputes, and customer liability.</p>
+        </a>
 
-          <a href={`${base}/methodology/`} class="atlas-kpi-cell">
-            <span class="atlas-kpi-value">Research preview</span>
-            <span class="atlas-kpi-meta">Independent second-reviewer sign-off pending</span>
-          </a>
+        <a class="hb-product" href={`${base}/cards/card-ecosystem/`}>
+          <div class="hb-product__top">
+            <strong>Credit, Debit &amp; Prepaid Cards</strong>
+            <span class="is-live">1 page &middot; expanding</span>
+          </div>
+          <p>Four-party clearing architecture, tokenization (CoFT), online AFA, BIN attacks, and chargebacks.</p>
+        </a>
+
+        <div class="hb-product is-planned">
+          <div class="hb-product__top">
+            <strong>Payment Aggregators &amp; Gateways</strong>
+            <span>Planned</span>
+          </div>
+          <p>Escrow accounts, merchant KYC/CPV, transaction laundering, webhook reliability, and settlement holds.</p>
+        </div>
+
+        <div class="hb-product is-planned">
+          <div class="hb-product__top">
+            <strong>Digital Lending</strong>
+            <span>Planned</span>
+          </div>
+          <p>RE/LSP responsibilities, FLDG guardrails, consent flows, bureau integrity, and recovery conduct.</p>
         </div>
       </div>
-    </div>
-  </div>
+      <p class="hb-roadmap">
+        Future tracks: IMPS &amp; NEFT/RTGS, BBPS, Wallets &amp; PPIs, and Account Aggregator.
+      </p>
+    </section>
 
-  <div class="container-section">
-    <div class="container-wrapper">
-      <div class="container container-padding">
-        <div class="atlas-home-head">
-          <h2>How evidence is separated</h2>
-          <p>
-            Every record separates regulatory material, company docs, operator notes, academic research, and Atlas guidance using five color-keyed layers.
-          </p>
+    <!-- Specimen: What's inside every page -->
+    <section class="hb-section" aria-labelledby="hb-format">
+      <h2 class="hb-h2" id="hb-format">What’s inside every page</h2>
+      <div class="hb-specimen">
+        <div class="hb-specimen__grid">
+          <div>
+            <strong>Mechanism &amp; impact</strong>
+            <p>Technical breakdown of the fraud vector or failure mode, plus financial, operational, and customer impact.</p>
+          </div>
+          <div>
+            <strong>Common patterns</strong>
+            <p>Known attack variants and real-world triggers across banks, PSPs, issuers, acquirers, and merchants.</p>
+          </div>
+          <div>
+            <strong>Controls &amp; ownership</strong>
+            <p>Actionable checks scoped by entity role and tagged by basis: regulatory, industry practice, research, or suggested control.</p>
+          </div>
+          <div>
+            <strong>Watch-outs &amp; sources</strong>
+            <p>False-positive risks, legitimate lookalikes, staging validation methods, and direct links to primary sources.</p>
+          </div>
         </div>
-
-        <div class="atlas-ledger" role="list" aria-label="Five-layer evidence model">
-          {EVIDENCE_LAYERS.map((item) => (
-            <div class:list={['atlas-ledger__row', item.cls]} role="listitem">
-              <div class="atlas-ledger__name">
-                <span class="atlas-ledger__dot" aria-hidden="true"></span>
-                <span class="atlas-ledger__title">{item.title}</span>
-              </div>
-              <span class="atlas-ledger__kind">{item.kind}</span>
-              <span class="atlas-ledger__desc">{item.detail}</span>
-            </div>
-          ))}
-        </div>
-
-        <p class="atlas-ledger-note">
-          Source access and independent review vary by record. Candidate Atlas guidance is not a regulatory obligation.
+        <p class="hb-specimen__sample">
+          Sample pages: <a href={`${base}/cards/card-ecosystem/`}>Card ecosystem &amp; clearing</a>,{' '}
+          <a href={`${base}/upi/mule-account-funnel/`}>Mule-account funnel</a>, and{' '}
+          <a href={`${base}/upi/payment-status-reconciliation/`}>Payment status &amp; reconciliation</a>.
         </p>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <div class="container-section">
-    <div class="container-wrapper">
-      <div class="container container-padding">
-        <div class="atlas-home-head">
-          <h2>Explore UPI risk areas</h2>
-          <p>Jump straight into canonical fraud patterns, controls, and reconciliation guides.</p>
+    <!-- Risk domains across products -->
+    <section class="hb-section" aria-labelledby="hb-domains">
+      <div class="hb-section-head">
+        <h2 class="hb-h2" id="hb-domains">Risk domains covered across products</h2>
+        <a href={`${base}/upi/coverage/`}>Coverage &amp; verification status</a>
+      </div>
+      <div class="hb-domains">
+        <div>
+          <h3>Scheme &amp; ecosystem architecture</h3>
+          <p>Participant boundaries, clearing cycles, and what telemetry each institution sees or misses.</p>
         </div>
-
-        <div class="atlas-themes-grid">
-          {UPI_THEMES.map((theme) => {
-            const items = records.filter((entry) => entry.data.theme === theme.id);
-            if (items.length === 0) return null;
-            return (
-              <div class="atlas-theme-card">
-                <div class="atlas-theme-card__head">
-                  <h3>{theme.label}</h3>
-                  <span class="atlas-theme-count">{items.length}</span>
-                </div>
-                <p class="atlas-theme-desc">{THEME_DESCRIPTIONS[theme.id] ?? ''}</p>
-                <ul class="atlas-theme-links">
-                  {items.map((entry) => (
-                    <li>
-                      <a href={`${base}/${entry.id}/`}>
-                        <code>{entry.data.recordId}</code>
-                        <span>{entry.data.title}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
+        <div>
+          <h3>Social engineering &amp; deception</h3>
+          <p>Collect requests, QR/cashback manipulation, fake support numbers, and phishing flows.</p>
+        </div>
+        <div>
+          <h3>Identity, access &amp; authentication</h3>
+          <p>Account takeover, SIM/device binding, remote-access apps, AFA/MFA, and credential probing.</p>
+        </div>
+        <div>
+          <h3>Monitoring, mules &amp; merchants</h3>
+          <p>Velocity controls, EFRM staffing, mule account networks, shell merchants, and laundering.</p>
+        </div>
+        <div>
+          <h3>Reconciliation, disputes &amp; liability</h3>
+          <p>Idempotency, T+1/T+5 auto-reversals, chargeback routing, and customer zero/limited liability.</p>
+        </div>
+        <div>
+          <h3>Policy &amp; consultations</h3>
+          <p>Proposed regulatory safeguards, discussion papers, and operational trade-offs under review.</p>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <div class="container-section">
-    <div class="container-wrapper">
-      <div class="container container-padding">
-        <div class="atlas-home-head">
-          <h2>Practical starting points</h2>
-          <p>Use the playbook to turn records into engineering checks, or inspect primary citations.</p>
-        </div>
-
-        <div class="atlas-start-grid">
-          <a href={`${base}/upi/risk-stack-playbook/`} class="atlas-start-card">
-            <h3>Risk-stack playbook</h3>
-            <p>Five-step engineering workflow across prevention, detection, triage, and validation.</p>
-          </a>
-          <a href={`${base}/upi/sources/`} class="atlas-start-card">
-            <h3>UPI source register</h3>
-            <p>Verified RBI Master Directions, NPCI circulars, industry docs, and arXiv leads.</p>
-          </a>
-          <a href={`${base}/upi/coverage/`} class="atlas-start-card">
-            <h3>Coverage &amp; review status</h3>
-            <p>Per-record verification state, review status, and open source blockers.</p>
-          </a>
-          <a href={`${base}/contribute/`} class="atlas-start-card">
-            <h3>Methodology &amp; contribute</h3>
-            <p>Evidence attribution standards, verification checks, and GitHub PR workflow.</p>
-          </a>
-        </div>
-
-        <p class="atlas-home-notice">
-          <strong>Disclaimer:</strong> India Fintech Risk Atlas is a publicly sourced compendium maintained on a
-          best-effort basis and does not offer legal, regulatory, or compliance advice. Users must independently
-          source-check and validate all facts before taking any material action. India Fintech Risk Atlas is not
-          responsible for any outcomes&mdash;good or bad&mdash;arising from decisions taken based on content on this
-          platform. See <a href={`${base}/upi/coverage/`}>coverage &amp; blockers</a> and{' '}
-          <a href={`${base}/licensing/`}>licensing</a>.
-        </p>
+    <!-- Open & community note -->
+    <section class="hb-section hb-community" aria-labelledby="hb-help">
+      <h2 class="hb-h2" id="hb-help">Built openly with AI and checked by practitioners</h2>
+      <p>
+        Pages are drafted and verified by AI against cited public sources. Treat this as a structured
+        starting point, not legal advice or an exhaustive compliance checklist. Always confirm against the
+        original RBI or NPCI document before acting.
+      </p>
+      <p>
+        If you work in Indian payments, lending, fraud, risk, or compliance, you can flag a gap on any page
+        (no GitHub needed) or drop your LinkedIn to review a topic and earn a practitioner check mark.
+      </p>
+      <div class="hb-community__links">
+        <a class="hb-primary-link" href={`${base}/contribute/`}>Join as a reviewer or contributor</a>
+        <a class="hb-text-link" href={`${base}/upi/`}>Explore current UPI catalog ({upiSummary.total} pages) →</a>
       </div>
-    </div>
+    </section>
+
+    <!-- Quiet footer -->
+    <footer class="hb-footer">
+      <a href={`${base}/upi/sources/`}>Cited sources</a>
+      <a href={`${base}/evidence-policy/`}>Source labels</a>
+      <a href={`${base}/methodology/`}>How this site is built</a>
+      <a href={`${base}/licensing/`}>Licensing</a>
+      <span class="hb-footer__sep" aria-hidden="true">|</span>
+      <a href={`${base}/atlas-records.json`}>JSON data</a>
+      <a href={`${base}/llms.txt`}>AI summary</a>
+      <a href="https://github.com/eyeinthesky6/india-fintech-risk-atlas/tree/main/mcp">MCP server</a>
+    </footer>
   </div>
 </div>
 
+<script is:inline>
+  (() => {
+    const btn = document.querySelector('[data-atlas-home-search]');
+    if (!btn) return;
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+      const kbd = btn.querySelector('kbd');
+      if (kbd) kbd.textContent = '⌘ K';
+    }
+    btn.addEventListener('click', () => {
+      const headerBtn = document.getElementById('atlas-search-button');
+      if (headerBtn) headerBtn.click();
+    });
+  })();
+</script>
+
 <style>
-  .atlas-home {
-    padding-bottom: 1.5rem;
+  @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap');
+
+  .hb-page {
+    --hb-bg: #fffdf9;
+    --hb-tint: #f4f1ea;
+    --hb-rule: #d8d3c8;
+    --hb-rule-dark: #1c1f24;
+    --hb-ink: #17191d;
+    --hb-muted: #545961;
+    --hb-link: #1d3f73;
+    --hb-link-hover: #10274a;
+    --hb-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --hb-mono: var(--sl-font-mono, ui-monospace, monospace);
+
+    background: var(--hb-bg);
+    color: var(--hb-ink);
+    padding: clamp(2.25rem, 5vw, 4rem) 0 clamp(2.5rem, 5vw, 4rem);
   }
 
-  .atlas-kpi-bar {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--card);
-    overflow: hidden;
+  :global(:root[data-theme='dark']) .hb-page {
+    --hb-bg: #101318;
+    --hb-tint: #181d25;
+    --hb-rule: #2a313d;
+    --hb-rule-dark: #d9d4c9;
+    --hb-ink: #ece8df;
+    --hb-muted: #9da6b3;
+    --hb-link: #8bb4f0;
+    --hb-link-hover: #b6d0f7;
   }
 
-  .atlas-kpi-cell {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    padding: 0.72rem 0.9rem;
-    text-decoration: none;
-    border-right: 1px solid var(--border);
-    transition: background-color 0.15s ease;
+  .hb-wrap {
+    width: min(880px, 100% - clamp(2rem, 5vw, 4rem));
+    margin: 0 auto;
   }
 
-  .atlas-kpi-cell:last-child {
-    border-right: none;
+  /* Header */
+  .hb-header {
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--hb-rule-dark);
   }
 
-  .atlas-kpi-cell:hover {
-    background: var(--accent);
-  }
-
-  .atlas-kpi-value {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--foreground-light);
-  }
-
-  .atlas-kpi-meta {
-    font-size: 0.75rem;
-    font-weight: 400;
-    color: var(--muted-foreground);
-    line-height: 1.35;
-  }
-
-  @media (max-width: 900px) {
-    .atlas-kpi-bar {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .atlas-kpi-cell:nth-child(2) {
-      border-right: none;
-    }
-
-    .atlas-kpi-cell:nth-child(-n + 2) {
-      border-bottom: 1px solid var(--border);
-    }
-  }
-
-  @media (max-width: 520px) {
-    .atlas-kpi-bar {
-      grid-template-columns: 1fr;
-    }
-
-    .atlas-kpi-cell {
-      border-right: none;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .atlas-kpi-cell:last-child {
-      border-bottom: none;
-    }
-  }
-
-  .atlas-home-head {
-    margin-bottom: 0.75rem;
-  }
-
-  .atlas-home-head h2 {
+  .hb-title {
     margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--foreground-light);
-    letter-spacing: -0.015em;
+    font-family: var(--hb-serif);
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--hb-ink);
   }
 
-  .atlas-home-head p {
-    margin: 0.25rem 0 0;
-    font-size: 0.8125rem;
-    font-weight: 400;
-    color: var(--muted-foreground);
-    max-width: 54rem;
-    line-height: 1.5;
+  .hb-thesis {
+    margin: 1rem 0 1.6rem;
+    max-width: 64ch;
+    font-size: clamp(1.02rem, 1.4vw, 1.14rem);
+    line-height: 1.62;
+    color: var(--hb-muted);
   }
 
-  .atlas-ledger {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--card);
-    overflow: hidden;
+  .hb-search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    align-items: stretch;
   }
 
-  .atlas-ledger__row {
-    display: grid;
-    grid-template-columns: 225px 135px minmax(0, 1fr);
-    align-items: baseline;
-    gap: 0.4rem 1rem;
-    padding: 0.65rem 0.9rem;
-    border-left: 3px solid var(--atlas-l4, #475569);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .atlas-ledger__row:last-child {
-    border-bottom: none;
-  }
-
-  .atlas-ledger__row--1 {
-    border-left-color: var(--atlas-l1, #1d4ed8);
-  }
-
-  .atlas-ledger__row--2 {
-    border-left-color: var(--atlas-l2, #0f766e);
-  }
-
-  .atlas-ledger__row--3 {
-    border-left-color: var(--atlas-l3, #b45309);
-  }
-
-  .atlas-ledger__row--4 {
-    border-left-color: var(--atlas-l4, #7c3aed);
-  }
-
-  .atlas-ledger__row--5 {
-    border-left-color: var(--atlas-l5, #475569);
-  }
-
-  .atlas-ledger__name {
+  .hb-search {
+    flex: 1 1 320px;
     display: flex;
     align-items: center;
-    gap: 0.45rem;
-  }
-
-  .atlas-ledger__dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    flex-shrink: 0;
-    background: var(--atlas-l5, #475569);
-  }
-
-  .atlas-ledger__row--1 .atlas-ledger__dot {
-    background: var(--atlas-l1, #1d4ed8);
-  }
-
-  .atlas-ledger__row--2 .atlas-ledger__dot {
-    background: var(--atlas-l2, #0f766e);
-  }
-
-  .atlas-ledger__row--3 .atlas-ledger__dot {
-    background: var(--atlas-l3, #b45309);
-  }
-
-  .atlas-ledger__row--4 .atlas-ledger__dot {
-    background: var(--atlas-l4, #7c3aed);
-  }
-
-  .atlas-ledger__row--5 .atlas-ledger__dot {
-    background: var(--atlas-l5, #475569);
-  }
-
-  .atlas-ledger__title {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--foreground-light);
-  }
-
-  .atlas-ledger__kind {
-    font-family: var(--sl-font-mono);
-    font-size: 0.72rem;
-    font-weight: 400;
-    color: var(--muted-foreground);
-  }
-
-  .atlas-ledger__desc {
-    font-size: 0.8rem;
-    font-weight: 400;
-    color: var(--foreground);
-    line-height: 1.45;
-  }
-
-  @media (max-width: 780px) {
-    .atlas-ledger__row {
-      grid-template-columns: 1fr;
-      gap: 0.18rem;
-    }
-  }
-
-  .atlas-ledger-note {
-    margin: 0.55rem 0 0;
-    font-size: 0.78rem;
-    font-weight: 400;
-    color: var(--muted-foreground);
-  }
-
-  .atlas-themes-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
-    gap: 0.8rem;
-  }
-
-  .atlas-theme-card {
-    padding: 0.85rem 0.95rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--card);
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-
-  .atlas-theme-card__head {
-    display: flex;
-    align-items: baseline;
     justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .atlas-theme-card__head h3 {
-    margin: 0;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--foreground-light);
-  }
-
-  .atlas-theme-count {
-    font-family: var(--sl-font-mono);
-    font-size: 0.72rem;
-    font-weight: 400;
-    color: var(--muted-foreground);
-  }
-
-  .atlas-theme-desc {
-    margin: 0;
-    font-size: 0.78rem;
-    font-weight: 400;
-    color: var(--muted-foreground);
-    line-height: 1.4;
-  }
-
-  .atlas-theme-links {
-    list-style: none;
-    margin: 0.2rem 0 0;
-    padding: 0.45rem 0 0;
-    border-top: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-  }
-
-  .atlas-theme-links a {
-    display: flex;
-    align-items: baseline;
-    gap: 0.45rem;
-    font-size: 0.78rem;
-    font-weight: 400;
-    line-height: 1.35;
-    color: var(--foreground);
-    text-decoration: none;
-  }
-
-  .atlas-theme-links a:hover span {
-    color: var(--foreground-light);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .atlas-theme-links code {
-    flex-shrink: 0;
-    font-family: var(--sl-font-mono);
-    font-size: 0.68rem;
-    font-weight: 400;
-    color: var(--muted-foreground);
-    background: var(--muted);
+    gap: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    background: var(--hb-tint);
+    border: 1px solid var(--hb-rule);
     border-radius: 3px;
-    padding: 0.04rem 0.28rem;
+    color: var(--hb-muted);
+    font: inherit;
+    font-size: 0.94rem;
+    text-align: left;
+    cursor: pointer;
   }
 
-  .atlas-start-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 0.8rem;
+  .hb-search:hover {
+    border-color: var(--hb-ink);
+    color: var(--hb-ink);
   }
 
-  .atlas-start-card {
-    padding: 0.8rem 0.95rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--card);
+  .hb-search kbd {
+    font-family: var(--hb-mono);
+    font-size: 0.7rem;
+    padding: 0.14rem 0.38rem;
+    border: 1px solid var(--hb-rule);
+    background: var(--hb-bg);
+    color: var(--hb-ink);
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  .hb-primary-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.7rem 1.2rem;
+    background: var(--hb-ink);
+    color: var(--hb-bg);
     text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  .hb-primary-link:hover {
+    opacity: 0.88;
+  }
+
+  /* Sections */
+  .hb-section {
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--hb-rule);
+  }
+
+  .hb-section-head {
     display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1.15rem;
   }
 
-  .atlas-start-card:hover {
-    border-color: var(--foreground-light);
-    background: var(--accent);
+  .hb-section-head a {
+    font-size: 0.86rem;
+    color: var(--hb-link);
+    text-decoration: none;
   }
 
-  .atlas-start-card h3 {
+  .hb-section-head a:hover {
+    text-decoration: underline;
+  }
+
+  .hb-h2 {
+    margin: 0 0 1rem;
+    font-family: var(--hb-serif);
+    font-size: 1.45rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--hb-ink);
+  }
+
+  .hb-section-head .hb-h2 {
     margin: 0;
-    font-size: 0.875rem;
+  }
+
+  /* Products 2x2 */
+  .hb-products {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.35rem 2rem;
+  }
+
+  .hb-product {
+    display: block;
+    padding: 0.95rem 0 0.25rem;
+    border-top: 1px solid var(--hb-rule-dark);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .hb-product.is-planned {
+    border-top-color: var(--hb-rule);
+    opacity: 0.68;
+  }
+
+  .hb-product__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .hb-product__top strong {
+    font-family: var(--hb-serif);
+    font-size: 1.2rem;
     font-weight: 600;
-    color: var(--foreground-light);
+    color: var(--hb-ink);
   }
 
-  .atlas-start-card p {
+  a.hb-product .hb-product__top strong {
+    color: var(--hb-link);
+  }
+
+  a.hb-product:hover .hb-product__top strong {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .hb-product__top span {
+    font-size: 0.78rem;
+    color: var(--hb-muted);
+    white-space: nowrap;
+  }
+
+  .hb-product__top span.is-live {
+    color: var(--hb-ink);
+    font-weight: 500;
+  }
+
+  .hb-product p {
     margin: 0;
-    font-size: 0.78rem;
-    font-weight: 400;
-    color: var(--muted-foreground);
-    line-height: 1.45;
-  }
-
-  .atlas-home-notice {
-    margin: 1rem 0 0;
-    padding: 0.65rem 0.9rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font-size: 0.78rem;
-    font-weight: 400;
+    font-size: 0.9rem;
     line-height: 1.5;
-    color: var(--muted-foreground);
+    color: var(--hb-muted);
   }
 
-  .atlas-home-notice strong {
+  .hb-roadmap {
+    margin: 1.25rem 0 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--hb-muted);
+  }
+
+  /* Specimen */
+  .hb-specimen {
+    background: var(--hb-tint);
+    border-left: 3px solid var(--hb-rule-dark);
+    padding: 1.25rem 1.4rem;
+  }
+
+  .hb-specimen__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.75rem;
+  }
+
+  .hb-specimen__grid strong {
+    display: block;
+    font-size: 0.9rem;
     font-weight: 600;
-    color: var(--foreground-light);
+    margin-bottom: 0.2rem;
+    color: var(--hb-ink);
   }
 
-  .atlas-home-notice a {
-    color: var(--foreground-light);
-    text-underline-offset: 3px;
+  .hb-specimen__grid p {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.48;
+    color: var(--hb-muted);
+  }
+
+  .hb-specimen__sample {
+    margin: 1.15rem 0 0;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--hb-rule);
+    font-size: 0.86rem;
+    color: var(--hb-muted);
+  }
+
+  .hb-specimen__sample a {
+    color: var(--hb-link);
+    text-decoration: none;
+  }
+
+  .hb-specimen__sample a:hover {
+    text-decoration: underline;
+  }
+
+  /* Risk domains */
+  .hb-domains {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem 2.25rem;
+  }
+
+  .hb-domains h3 {
+    margin: 0 0 0.25rem;
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--hb-ink);
+  }
+
+  .hb-domains p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.48;
+    color: var(--hb-muted);
+  }
+
+  /* Community */
+  .hb-community p {
+    margin: 0 0 0.9rem;
+    max-width: 64ch;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--hb-muted);
+  }
+
+  .hb-community__links {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.4rem;
+  }
+
+  .hb-text-link {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--hb-link);
+    text-decoration: none;
+  }
+
+  .hb-text-link:hover {
+    text-decoration: underline;
+  }
+
+  /* Footer */
+  .hb-footer {
+    padding-top: 1.4rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.15rem;
+    font-size: 0.84rem;
+    color: var(--hb-muted);
+  }
+
+  .hb-footer a {
+    color: var(--hb-muted);
+    text-decoration: none;
+  }
+
+  .hb-footer a:hover {
+    color: var(--hb-ink);
+    text-decoration: underline;
+  }
+
+  .hb-footer__sep {
+    opacity: 0.4;
+  }
+
+  @media (max-width: 680px) {
+    .hb-products,
+    .hb-specimen__grid,
+    .hb-domains {
+      grid-template-columns: 1fr;
+    }
+
+    .hb-footer__sep {
+      display: none;
+    }
   }
 </style>

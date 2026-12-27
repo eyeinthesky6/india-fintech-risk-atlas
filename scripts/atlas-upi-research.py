@@ -36,11 +36,11 @@ CIRCULAR_NO = re.compile(
 )
 
 
-def model(name, instructions, inputs, fields, boolean=(), constraints=None):
+def model(name, instructions, inputs, fields, boolean=(), constraints=None, *, review=False):
     schema = core.schema(fields, boolean)
     for field, limits in (constraints or {}).items():
         schema["properties"][field].update(limits)
-    return core.model_result(name, instructions, inputs, schema, public_sources=True)
+    return core.model_result(name, instructions, inputs, schema, public_sources=True, public_review=review)
 
 
 def model_pair():
@@ -560,7 +560,7 @@ def review(path, output):
         "personal data, missing applicability qualifiers, and unsupported wording. Return verified true only with "
         "an evidence_id for a passage which supports the material change.",
         {"proposed_change": change, "source_excerpt": context, "evidence_options": options},
-        {"verified", "evidence_id"}, {"verified"}, constraints={"evidence_id": {"enum": ["", *options]}},
+        {"verified", "evidence_id"}, {"verified"}, constraints={"evidence_id": {"enum": ["", *options]}}, review=True,
     )
     if not isinstance(verdict, dict) or set(verdict) != {"verified", "evidence_id"} or verdict["verified"] is not True:
         raise core.Held("separate reviewer could not verify the public UPI change")

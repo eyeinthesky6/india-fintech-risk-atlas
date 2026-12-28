@@ -1,0 +1,138 @@
+---
+import { getCollection } from 'astro:content';
+import { getBasePath, taxonomy, taxonomyLabel } from '../lib/upi-records';
+
+const base = getBasePath();
+const docs = await getCollection('docs');
+
+const records = docs
+  .filter((entry) => Boolean(entry.data.recordId))
+  .map((entry) => ({
+    id: entry.id,
+    recordId: entry.data.recordId as string,
+    title: entry.data.title,
+    products: (entry.data.products ?? []).map((p) => taxonomyLabel(taxonomy.products, p)),
+    stage: entry.data.reviewStage ?? 'draft',
+    stageLabel: taxonomyLabel(taxonomy.reviewStages, entry.data.reviewStage ?? 'draft'),
+    lastCheck: entry.data.lastSourceCheck ?? 'Unscheduled',
+  }))
+  .sort((a, b) => {
+    if (a.lastCheck !== b.lastCheck) return b.lastCheck.localeCompare(a.lastCheck);
+    return a.recordId.localeCompare(b.recordId);
+  });
+
+const byDate = new Map<string, typeof records>();
+for (const r of records) {
+  if (!byDate.has(r.lastCheck)) byDate.set(r.lastCheck, []);
+  byDate.get(r.lastCheck)!.push(r);
+}
+const dateGroups = Array.from(byDate.entries());
+---
+
+<div class="atlas-changelog not-content">
+  {dateGroups.map(([dateLabel, items]) => (
+    <section class="atlas-changelog__group">
+      <div class="atlas-changelog__date-row">
+        <h2>{dateLabel}</h2>
+        <span>{items.length} {items.length === 1 ? 'record' : 'records'}</span>
+      </div>
+      <ul class="atlas-changelog__list">
+        {items.map((item) => (
+          <li>
+            <a href={`${base}/${item.id}/`}>
+              <span class="atlas-changelog__id">{item.recordId}</span>
+              <span class="atlas-changelog__title">{item.title}</span>
+            </a>
+            <span class="atlas-changelog__meta">
+              {item.products.join(', ')}
+              {' '}&middot;{' '}
+              <span class:list={['atlas-changelog__stage', item.stage === 'draft' && 'is-draft']}>
+                {item.stageLabel}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  .atlas-changelog {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    margin-block: 1rem 1.5rem;
+  }
+
+  .atlas-changelog__date-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 0.4rem;
+    border-bottom: 1.5px solid var(--border);
+    margin-bottom: 0.5rem;
+  }
+
+  .atlas-changelog__date-row h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--foreground-light);
+    font-family: var(--sl-font-mono, ui-monospace, monospace);
+  }
+
+  .atlas-changelog__date-row span {
+    font-size: 0.8rem;
+    color: var(--muted-foreground);
+  }
+
+  .atlas-changelog__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .atlas-changelog__list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.35rem 1rem;
+    padding: 0.48rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .atlas-changelog__list a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    text-decoration: none;
+    color: var(--foreground-light);
+    font-size: 0.92rem;
+  }
+
+  .atlas-changelog__list a:hover .atlas-changelog__title {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .atlas-changelog__id {
+    font-family: var(--sl-font-mono, ui-monospace, monospace);
+    font-size: 0.72rem;
+    color: var(--muted-foreground);
+    min-width: 6.2rem;
+  }
+
+  .atlas-changelog__meta {
+    font-size: 0.78rem;
+    color: var(--muted-foreground);
+  }
+
+  .atlas-changelog__stage.is-draft {
+    color: #b45309;
+    font-weight: 600;
+  }
+</style>

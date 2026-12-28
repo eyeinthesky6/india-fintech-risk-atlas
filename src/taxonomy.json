@@ -2,7 +2,9 @@
   "recordIdPattern": "^[A-Z]+-(?:OVERVIEW|\\d{3})$",
   "products": {
     "upi": "UPI",
-    "cards": "Cards"
+    "cards": "Cards",
+    "payment-aggregator": "Payment Aggregators",
+    "digital-lending": "Digital Lending"
   },
   "recordTypes": {
     "explainer": "System explainer",
@@ -54,7 +56,10 @@
     "acquirer-bank": "Acquirer bank",
     "card-network": "Card network",
     "payment-aggregator": "Payment aggregator",
-    "npci": "NPCI"
+    "npci": "NPCI",
+    "regulated-entity": "Regulated entity (bank/NBFC)",
+    "lsp": "Lending service provider (LSP)",
+    "borrower": "Borrower"
   },
   "evidenceLayers": {
     "official": "Regulatory",

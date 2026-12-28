@@ -120,6 +120,28 @@ def review_fingerprint(article, ledger):
     return sha256(b''.join(parts)).hexdigest()
 
 
+LOCATOR_TOKEN_RE = re.compile(
+    r'(?:§|Ch\.|Chapter|Annex|Cl\.|Clause|Para|Sl\.|p\.|pp\.|Guideline|FAQ|Tab|Preamble|Table|Section|Module|\bNo\.\s*\d)',
+    re.I,
+)
+
+
+def missing_official_locators(ev_body):
+    """Return claim IDs where an official+verified row lacks a real section/page locator."""
+    bad = []
+    for line in ev_body.splitlines():
+        if not line.lstrip().startswith('|'):
+            continue
+        cells = [c.strip().strip('`') for c in line.strip().strip('|').split('|')]
+        if len(cells) < 7:
+            continue
+        claim_id, layer, _claim, _src, locator, _scope, result = cells[:7]
+        if layer.lower().startswith('official') and result.lower() == 'verified':
+            if not locator or not LOCATOR_TOKEN_RE.search(locator):
+                bad.append(f'{claim_id} ({locator or "EMPTY"})')
+    return bad
+
+
 def resolve_target_content_files(view, paths, id_map, all_records):
     if all_records:
         return paths
@@ -242,6 +264,9 @@ def main():
                     failures.append(f'{att_rel}: source-checked stage requires named Researcher')
                 if re.search(r'\|\s*(PENDING|unverified|blocked\b[^|]*)\s*\|', ev_body, re.I):
                     failures.append(f'{ev_rel}: source-checked record cannot contain PENDING/unverified/blocked claims')
+            if stage in {'source-checked', 'reviewed', 'published'}:
+                for bad_loc in missing_official_locators(ev_body):
+                    failures.append(f'{ev_rel}: official verified claim missing structural locator (Ch./§/Annex/p./etc.): {bad_loc}')
             elif stage in {'reviewed', 'published'}:
                 if len(boxes) != 12 or any(x == ' ' for x in boxes):
                     failures.append(f'{att_rel}: reviewed/published needs all 12 declarations')

@@ -110,6 +110,24 @@ const copyPayload = JSON.stringify({
             </svg>
             <span data-action-label>Share</span>
           </button>
+
+          <details class="atlas-ai-menu" data-atlas-ai-menu>
+            <summary class="atlas-action-btn atlas-ai-menu__trigger" aria-label="Open this page in ChatGPT, Claude, or Gemini">
+              <span data-ai-trigger-label>Ask AI</span>
+              <span aria-hidden="true">&#9662;</span>
+            </summary>
+            <div class="atlas-ai-menu__panel" role="menu">
+              <button type="button" class="atlas-ai-menu__item" role="menuitem" data-atlas-ai-target="chatgpt">
+                Open in ChatGPT
+              </button>
+              <button type="button" class="atlas-ai-menu__item" role="menuitem" data-atlas-ai-target="claude">
+                Open in Claude
+              </button>
+              <button type="button" class="atlas-ai-menu__item" role="menuitem" data-atlas-ai-target="gemini">
+                Copy &amp; open Gemini
+              </button>
+            </div>
+          </details>
         </div>
       </div>
 
@@ -261,6 +279,44 @@ const copyPayload = JSON.stringify({
         }
         const ok = await copyToClipboard(cleanUrl);
         flashLabel(shareBtn, ok ? 'Link copied' : 'Unavailable', 'Share');
+        return;
+      }
+
+      const aiBtn = target.closest('[data-atlas-ai-target]');
+      if (aiBtn) {
+        const provider = aiBtn.getAttribute('data-atlas-ai-target');
+        const menu = aiBtn.closest('[data-atlas-ai-menu]');
+        const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+        const publicOrigin = isLocal ? 'https://eyeinthesky6.github.io' : window.location.origin;
+        const cleanUrl = publicOrigin + window.location.pathname;
+        const pageTitle = document.querySelector('.atlas-page-title')?.textContent?.trim() || document.title;
+        const prompt = `Read this India Fintech Risk Atlas page ("${pageTitle}") and help me apply its risks, controls, and cited RBI/NPCI sources to my product: ${cleanUrl}`;
+
+        if (menu) menu.removeAttribute('open');
+        if (provider === 'chatgpt') {
+          window.open(`https://chatgpt.com/?q=${encodeURIComponent(prompt)}`, '_blank', 'noopener,noreferrer');
+        } else if (provider === 'claude') {
+          window.open(`https://claude.ai/new?q=${encodeURIComponent(prompt)}`, '_blank', 'noopener,noreferrer');
+        } else if (provider === 'gemini') {
+          const ok = await copyToClipboard(prompt);
+          const triggerLabel = menu?.querySelector('[data-ai-trigger-label]');
+          if (triggerLabel) {
+            triggerLabel.textContent = ok ? 'Copied for Gemini' : 'Open Gemini';
+            window.setTimeout(() => { triggerLabel.textContent = 'Ask AI'; }, 2400);
+          }
+          window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+        }
+        return;
+      }
+
+      if (!target.closest('[data-atlas-ai-menu]')) {
+        document.querySelectorAll('[data-atlas-ai-menu][open]').forEach((el) => el.removeAttribute('open'));
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        document.querySelectorAll('[data-atlas-ai-menu][open]').forEach((el) => el.removeAttribute('open'));
       }
     });
   })();
@@ -363,5 +419,51 @@ const copyPayload = JSON.stringify({
     line-height: 1.5;
     font-weight: 400;
     max-width: 62ch;
+  }
+
+  .atlas-ai-menu {
+    position: relative;
+  }
+
+  .atlas-ai-menu__trigger {
+    list-style: none;
+    user-select: none;
+  }
+
+  .atlas-ai-menu__trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .atlas-ai-menu__panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.3rem);
+    min-width: 11rem;
+    display: flex;
+    flex-direction: column;
+    padding: 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 1px);
+    background: var(--card);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    z-index: 40;
+  }
+
+  .atlas-ai-menu__item {
+    width: 100%;
+    text-align: left;
+    padding: 0.42rem 0.6rem;
+    border: 0;
+    border-radius: calc(var(--radius) - 3px);
+    background: transparent;
+    color: var(--foreground);
+    font-family: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+
+  .atlas-ai-menu__item:hover {
+    background: var(--accent);
+    color: var(--foreground-light);
   }
 </style>

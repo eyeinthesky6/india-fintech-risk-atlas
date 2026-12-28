@@ -156,7 +156,21 @@ def is_material_redirect(orig_url, final_url):
     )
 
 
-def probe_url(url, ignore_patterns, offline):
+RBI_CIRC_RE = re.compile(r'\bRBI/(?:[A-Z]+/)?\d{4}-\d{2}/\d+\b')
+
+
+def expected_rbi_refs(txt, url):
+    """Extract RBI circular refs appearing on the same line/list-item as an rbi.org.in URL."""
+    if 'rbi.org.in' not in url.lower():
+        return set()
+    refs = set()
+    for line in txt.splitlines():
+        if url in line:
+            refs.update(RBI_CIRC_RE.findall(line))
+    return refs
+
+
+def probe_url(url, ignore_patterns, offline, expected_refs=None):
     reason = deprecated_url_reason(url)
     if reason:
         return {'status': 'BROKEN_OR_DEPRECATED', 'reason': reason, 'redirected_to': None}
@@ -187,7 +201,7 @@ def probe_url(url, ignore_patterns, offline):
             final_url = resp.geturl()
             redir = final_url if is_material_redirect(url, final_url) else None
             content_type = (resp.headers.get('Content-Type') or '').lower()
-            raw = resp.read(65536)
+            raw = resp.read(524288 if 'rbi.org.in' in url.lower() else 65536)
 
             if code != 200:
                 return {'status': 'NEEDS_BROWSER_FALLBACK', 'reason': f'HTTP {code}', 'redirected_to': redir}
@@ -210,6 +224,16 @@ def probe_url(url, ignore_patterns, offline):
                     'reason': 'JS SPA shell with minimal rendered HTML text; verify in browser',
                     'redirected_to': redir,
                 }
+
+            if expected_refs and 'rbi.org.in' in url.lower():
+                norm_visible = re.sub(r'\s+', '', visible).upper()
+                missing = [ref for ref in sorted(expected_refs) if ref.replace(' ', '').upper() not in norm_visible]
+                if missing and len(missing) == len(expected_refs):
+                    return {
+                        'status': 'BROKEN_OR_DEPRECATED',
+                        'reason': f'RBI content mismatch on HTTP 200 page (expected {", ".join(missing)})',
+                        'redirected_to': redir,
+                    }
 
             return {'status': 'OK_HTTP', 'reason': 'HTTP 200 HTML', 'redirected_to': redir}
 
@@ -247,6 +271,7 @@ def analyze(args):
 
     records = []
     url_refs = {}
+    url_expected = {}
     missing_ledger_urls = []
     invalid_dates = []
     stale_records = []
@@ -297,12 +322,15 @@ def analyze(args):
         combined_urls = sorted(set(ref_urls) | set(ev_urls))
         for url in combined_urls:
             url_refs.setdefault(url, set()).add(rid)
+            refs = expected_rbi_refs(txt, url)
+            if refs:
+                url_expected.setdefault(url, set()).update(refs)
 
         records.append({'recordId': rid, 'stage': stage, 'lastSourceCheck': last_check, 'file': rel})
 
     url_results = {}
     for url in sorted(url_refs):
-        res = probe_url(url, ignore_patterns, args.offline)
+        res = probe_url(url, ignore_patterns, args.offline, expected_refs=url_expected.get(url))
         url_results[url] = {
             **res,
             'url': url,

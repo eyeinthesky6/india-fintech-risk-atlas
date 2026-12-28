@@ -1,0 +1,35 @@
+---
+const { toc } = Astro.locals.starlightRoute;
+const headings = toc?.items.filter(({ depth }) => depth === 2) ?? [];
+---
+
+{headings.length > 1 && (
+  <details class="atlas-article-outline not-content" data-pagefind-ignore>
+    <summary>On this page</summary>
+    <nav aria-label="On this page">
+      <ul>
+        {headings.map(({ slug, text }) => <li><a href={'#' + slug}>{text}</a></li>)}
+      </ul>
+    </nav>
+  </details>
+)}
+
+<style>
+  .atlas-article-outline {
+    border-block: 1px solid var(--border);
+    margin-block: 0 1.25rem;
+    padding-block: 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .atlas-article-outline summary {
+    cursor: pointer;
+    width: fit-content;
+    font-weight: 600;
+  }
+
+  .atlas-article-outline ul {
+    margin-block: 0.45rem 0;
+    padding-inline-start: 1.2rem;
+  }
+</style>

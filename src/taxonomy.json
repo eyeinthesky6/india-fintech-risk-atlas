@@ -4,7 +4,11 @@
     "upi": "UPI",
     "cards": "Cards",
     "payment-aggregator": "Payment Aggregators",
-    "digital-lending": "Digital Lending"
+    "digital-lending": "Digital Lending",
+    "wallets-ppi": "Wallets & PPIs",
+    "account-aggregator": "Account Aggregator",
+    "bbps": "BBPS",
+    "imps-neft-rtgs": "IMPS, NEFT & RTGS"
   },
   "recordTypes": {
     "explainer": "System explainer",
@@ -59,7 +63,13 @@
     "npci": "NPCI",
     "regulated-entity": "Regulated entity (bank/NBFC)",
     "lsp": "Lending service provider (LSP)",
-    "borrower": "Borrower"
+    "borrower": "Borrower",
+    "ppi-issuer": "PPI issuer",
+    "account-aggregator": "Account aggregator (NBFC-AA)",
+    "fip": "Financial information provider (FIP)",
+    "fiu": "Financial information user (FIU)",
+    "bbpou": "BBPOU (COU / BOU)",
+    "bbpcu": "BBPCU (NBBL)"
   },
   "evidenceLayers": {
     "official": "Regulatory",

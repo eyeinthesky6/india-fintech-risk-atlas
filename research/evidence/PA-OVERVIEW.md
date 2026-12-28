@@ -12,9 +12,9 @@
 
 | Claim ID | Evidence Layer | Exact Claim Statement | Primary Source Title | Exact Section Locator | Scope & Effective Status | Verification Result |
 |---|---|---|---|---|---|---|
-| `PA-OV-001` | `official` | Non-bank PAs must maintain customer funds in a dedicated escrow account with a scheduled commercial bank with restricted credits/debits. | RBI Master Direction – Regulation of Payment Aggregators (2025) | `RBI/DPSS/2025-26/141` | Authorised non-bank PAs; in force | `verified` |
-| `PA-OV-002` | `official` | PAs must conduct merchant due diligence and background checks prior to onboarding and enabling settlements. | RBI Master Direction – Regulation of Payment Aggregators (2025) | `RBI/DPSS/2025-26/141` | Bank & non-bank PAs | `verified` |
-| `PA-OV-003` | `official` | Failed digital transactions must follow RBI TAT reversal and compensation timelines. | RBI TAT Harmonisation Circular, 2019 | `RBI/2019-20/67` | Authorised payment systems | `verified` |
+| `PA-OV-001` | `official` | Non-bank PAs must maintain customer funds in a dedicated escrow account with a scheduled commercial bank with restricted credits/debits. | RBI Master Direction – Regulation of Payment Aggregators (2025) | `Ch. V §§16–18` | Authorised non-bank PAs; in force | `verified` |
+| `PA-OV-002` | `official` | PAs must conduct merchant due diligence and background checks prior to onboarding and enabling settlements. | RBI Master Direction – Regulation of Payment Aggregators (2025) | `Ch. IV §13` | Bank & non-bank PAs | `verified` |
+| `PA-OV-003` | `official` | Failed digital transactions must follow RBI TAT reversal and compensation timelines. | RBI TAT Harmonisation Circular, 2019 | `Annex Sl. 3–4` | Authorised payment systems | `verified` |
 | `PA-OV-004` | `atlas` | Run daily automated escrow-to-merchant-payable ledger reconciliation and segregate PG routing from escrow ops. | Atlas guidance | Analytical recommendation | Operational guidance | `verified` |
 
 ---

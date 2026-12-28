@@ -286,7 +286,9 @@ const copyPayload = JSON.stringify({
       if (aiBtn) {
         const provider = aiBtn.getAttribute('data-atlas-ai-target');
         const menu = aiBtn.closest('[data-atlas-ai-menu]');
-        const cleanUrl = window.location.origin + window.location.pathname;
+        const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+        const publicOrigin = isLocal ? 'https://eyeinthesky6.github.io' : window.location.origin;
+        const cleanUrl = publicOrigin + window.location.pathname;
         const pageTitle = document.querySelector('.atlas-page-title')?.textContent?.trim() || document.title;
         const prompt = `Read this India Fintech Risk Atlas page ("${pageTitle}") and help me apply its risks, controls, and cited RBI/NPCI sources to my product: ${cleanUrl}`;
 

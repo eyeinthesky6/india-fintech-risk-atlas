@@ -56,5 +56,5 @@ Indian digital lending separates licensed lenders (**Regulated Entities / REs** 
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0">RBI Notification 12854</a>. Consolidates Digital Lending Guidelines (2022) and Default Loss Guarantee Guidelines (2023); applies to commercial banks, UCBs, StCBs, DCCBs, AIFIs, and NBFCs.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848">RBI Master Direction 12848 (May 8, 2025)</a>. Consolidates Digital Lending Guidelines (2022) and Default Loss Guarantee Guidelines (2023); applies to commercial banks, UCBs, StCBs, DCCBs, AIFIs, and NBFCs.</li>
 </ol>

@@ -1,5 +1,5 @@
 # India Fintech Risk Atlas — Consolidated Knowledge Pack
-Generated: 2026-12-27T18:55:29.242Z
+Generated: 2026-12-28T02:35:14.917Z
 Source-checked records await independent review. Draft records may have blocked primary sources. Regulatory material can include proposals or future obligations. Verify the scope, effective date and primary text before relying on a claim.
 
 ---
@@ -96,7 +96,7 @@ Operational and security failures arise when merchants still cache raw PAN/CVV f
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Tokenisation – Card Transactions: Permitting Card-on-File Tokenisation (CoFT) Services</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0">RBI Notification 12152</a>. Applies to payment system participants and merchants in India.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Tokenisation – Card Transactions: Permitting Card-on-File Tokenisation (CoFT) Services</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0">RBI Notification 12159</a>. Applies to payment system participants and merchants in India.</li>
   <li id="ref-2">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code> (Sep 25, 2025), <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0">RBI Notification 12898</a>. Compliance deadline Apr 1, 2026 for domestic transactions.</li>
 </ol>
 
@@ -190,7 +190,7 @@ A Bank Identification Number (BIN) attack uses automated scripts to enumerate va
 
 <ol class="atlas-refs">
   <li id="ref-1">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code> (Sep 25, 2025), <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0">RBI Notification 12898</a>.</li>
-  <li id="ref-2">Reserve Bank of India, <em>Tokenisation – Card Transactions (CoFT)</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0">RBI Notification 12152</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Tokenisation – Card Transactions (CoFT)</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0">RBI Notification 12159</a>.</li>
 </ol>
 
 ---
@@ -448,7 +448,7 @@ Domestic transactions strictly enforce RBI AFA (2FA OTP/biometrics). However, fo
 ## References and review history
 
 1. <a id="ref-1"></a>**RBI Master Direction – Credit Card and Debit Card – Issuance and Conduct Directions, 2022** (`RBI/DoS/2022-23/92`, updated 2024/2026). [https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300).
-2. <a id="ref-2"></a>**Tokenisation – Card Transactions – Extending Scope of Permitted Devices** (`RBI/DPSS/2021-22/96`, Sep 7, 2021). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0).
+2. <a id="ref-2"></a>**Tokenisation – Card Transactions – Extending Scope of Permitted Devices** (`RBI/DPSS/2021-22/96`, Sep 7, 2021). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0).
 3. <a id="ref-3"></a>**RBI Authentication mechanisms for digital payment transactions Directions, 2025** (`RBI/2025-26/79`, Sep 25, 2025). [https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0](https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0).
 4. <a id="ref-4"></a>**RBI Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions** (`RBI/2019-20/67`, Sep 20, 2019). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0).
 
@@ -493,7 +493,7 @@ A Default Loss Guarantee (DLG, formerly called FLDG) is a contractual arrangemen
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0">RBI Notification 12854</a>. Incorporates and supersedes the June 2023 DLG Guidelines.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848">RBI Master Direction 12848 (May 8, 2025)</a>. Incorporates and supersedes the June 2023 DLG Guidelines.</li>
 </ol>
 
 ---
@@ -538,7 +538,7 @@ RBI's *Digital Lending Directions, 2025* strictly restrict DLAs from accessing m
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0">RBI Notification 12854</a>. Applies to REs and their outsourced LSPs/DLAs.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848">RBI Master Direction 12848 (May 8, 2025)</a>. Applies to REs and their outsourced LSPs/DLAs.</li>
 </ol>
 
 ---
@@ -583,7 +583,7 @@ Violations and operational failures occur when an LSP collects borrower EMIs int
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0">RBI Notification 12854</a>. Applies to REs and their outsourced LSPs/DLAs.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848">RBI Master Direction 12848 (May 8, 2025)</a>. Applies to REs and their outsourced LSPs/DLAs.</li>
 </ol>
 
 ---
@@ -628,7 +628,7 @@ APR deception and hidden-charge failures happen when a DLA advertises a low flat
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0">RBI Notification 12854</a>. Applies to REs and their outsourced LSPs/DLAs.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848">RBI Master Direction 12848 (May 8, 2025)</a>. Applies to REs and their outsourced LSPs/DLAs.</li>
 </ol>
 
 ---
@@ -673,7 +673,7 @@ Indian digital lending separates licensed lenders (**Regulated Entities / REs** 
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0">RBI Notification 12854</a>. Consolidates Digital Lending Guidelines (2022) and Default Loss Guarantee Guidelines (2023); applies to commercial banks, UCBs, StCBs, DCCBs, AIFIs, and NBFCs.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848">RBI Master Direction 12848 (May 8, 2025)</a>. Consolidates Digital Lending Guidelines (2022) and Default Loss Guarantee Guidelines (2023); applies to commercial banks, UCBs, StCBs, DCCBs, AIFIs, and NBFCs.</li>
 </ol>
 
 ---
@@ -717,7 +717,7 @@ Shell merchant onboarding happens when bad actors register a seemingly legitimat
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852">RBI Notification 12852</a>. Applies to authorised bank and non-bank PAs.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>. Applies to authorised bank and non-bank PAs.</li>
 </ol>
 
 ---
@@ -763,7 +763,7 @@ Because the checkout API is embedded via hidden redirects, iframes, or dynamic p
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852">RBI Notification 12852</a>. Applies to authorised bank and non-bank PAs.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>. Applies to authorised bank and non-bank PAs.</li>
 </ol>
 
 ---
@@ -807,7 +807,7 @@ Non-bank Payment Aggregators (PAs) hold customer funds in a dedicated escrow acc
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852">RBI Notification 12852</a>.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>.</li>
   <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0">RBI Notification 11693</a>.</li>
 </ol>
 
@@ -851,7 +851,7 @@ Cross-Border Payment Aggregators (PA-CB) facilitate online cross-border payments
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852">RBI Notification 12852</a>. Incorporates PA-CB framework requirements for cross-border PAs.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>. Incorporates PA-CB framework requirements for cross-border PAs.</li>
 </ol>
 
 ---
@@ -898,7 +898,7 @@ Unlike a Payment Gateway (PG), which only provides technology infrastructure wit
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852">RBI Notification 12852</a>. Applies to authorised bank and non-bank PAs.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>. Applies to authorised bank and non-bank PAs.</li>
   <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0">RBI Notification 11693</a>.</li>
 </ol>
 

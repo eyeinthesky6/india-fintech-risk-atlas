@@ -59,5 +59,5 @@ A Bank Identification Number (BIN) attack uses automated scripts to enumerate va
 
 <ol class="atlas-refs">
   <li id="ref-1">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code> (Sep 25, 2025), <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0">RBI Notification 12898</a>.</li>
-  <li id="ref-2">Reserve Bank of India, <em>Tokenisation – Card Transactions (CoFT)</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0">RBI Notification 12152</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Tokenisation – Card Transactions (CoFT)</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0">RBI Notification 12159</a>.</li>
 </ol>

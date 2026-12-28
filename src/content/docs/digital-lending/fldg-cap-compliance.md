@@ -53,5 +53,5 @@ A Default Loss Guarantee (DLG, formerly called FLDG) is a contractual arrangemen
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0">RBI Notification 12854</a>. Incorporates and supersedes the June 2023 DLG Guidelines.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848">RBI Master Direction 12848 (May 8, 2025)</a>. Incorporates and supersedes the June 2023 DLG Guidelines.</li>
 </ol>

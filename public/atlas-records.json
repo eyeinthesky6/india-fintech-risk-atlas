@@ -2,7 +2,7 @@
   "metadata": {
     "title": "India Fintech Risk Atlas",
     "version": "1.2.0",
-    "generatedAt": "2026-12-27T18:55:29.242Z",
+    "generatedAt": "2026-12-28T02:35:14.917Z",
     "baseUrl": "https://eyeinthesky6.github.io/india-fintech-risk-atlas/",
     "totalRecords": 35,
     "coveredProducts": [
@@ -584,7 +584,7 @@
       "blockerNote": "",
       "lastSourceCheck": "2026-12-28",
       "sourceLabels": [
-        "rbi.org.in/document/12152",
+        "rbi.org.in/document/12159",
         "rbi.org.in/document/12898"
       ],
       "sections": {
@@ -593,7 +593,7 @@
         "common_patterns": "- **Legacy PAN/CVV retention:** A merchant or sub-merchant logs raw PANs in application logs, support tickets, or checkout retry tables despite using CoFT on the primary path.\n- **Cryptogram expiry or reuse:** Delayed auth submission or faulty retry logic submits an expired or previously used cryptogram, triggering hard declines from the issuer.\n- **Unprocessed token lifecycle events:** Card replacement, closure, or customer-initiated token deletion is not propagated to the merchant's stored-token vault, causing repeated declined debits.\n- **Domain-binding mismatch:** Multi-brand merchants reuse a token requested for one MCC or domain under a different storefront ID.",
         "what_to_do": "| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Merchant / Payment Aggregator | Never store plain PAN or CVV after a card transaction; retain only the last four digits and issuer name for reference and use CoFT tokens for stored-card flows <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Issuer Bank / Card Network | Provide customers a clear option to view, manage, and revoke active CoFT tokens across merchants <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Issuer Bank / PSP | Pair non-card-present tokenised checkouts with two distinct authentication factors where required, including at least one dynamic factor <a href=\"#ref-2\">[2]</a>. |\n| Atlas guidance | Payment Aggregator | Validate token domain/merchant binding before auth, alert on spikes in cryptogram-validation declines per BIN/network, and run automated PAN-scanning on checkout logs and support exports. |",
         "watch_outs": "- **Legitimate lookalikes:** Guest checkouts where a customer types card details fresh (no token stored), issuer-side card-renewal re-tokenisation spikes, and low-value contactless/AFA-exempt flows.\n- **Signals needed:** Token status webhooks (active/suspended/deleted), cryptogram expiry timestamps, network decline response codes, and merchant-domain IDs.\n- **Staging validation:** Simulate an expired cryptogram, a suspended token, and a cross-merchant token replay in network sandbox; confirm hard decline and clean customer-facing re-entry prompt without logging PAN fields.",
-        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Tokenisation – Card Transactions: Permitting Card-on-File Tokenisation (CoFT) Services</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0\">RBI Notification 12152</a>. Applies to payment system participants and merchants in India.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code> (Sep 25, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0\">RBI Notification 12898</a>. Compliance deadline Apr 1, 2026 for domestic transactions.</li>\n</ol>"
+        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Tokenisation – Card Transactions: Permitting Card-on-File Tokenisation (CoFT) Services</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0\">RBI Notification 12159</a>. Applies to payment system participants and merchants in India.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code> (Sep 25, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0\">RBI Notification 12898</a>. Compliance deadline Apr 1, 2026 for domestic transactions.</li>\n</ol>"
       },
       "controls": [
         {
@@ -679,7 +679,7 @@
           "result": "`verified`"
         }
       ],
-      "fullMarkdown": "---\ntitle: Card-on-File Tokenisation (CoFT) & Cryptogram Validation\ndescription: CARD-001 — CoFT token lifecycle failures, cryptogram mismatches, and plain PAN storage risk.\nrecordId: CARD-001\nproducts:\n  - cards\nrecordType: operational-failure\ntheme: identity-auth\nlifecycle:\n  - initiation\n  - authentication\n  - authorization\nactors:\n  - cardholder\n  - merchant\n  - payment-aggregator\n  - acquirer-bank\n  - issuer-bank\n  - card-network\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nCard-on-File Tokenisation (CoFT) replaces a stored 16-digit Primary Account Number (PAN) with a merchant- and device/domain-scoped token issued by a card network or authorized issuer. During checkout, the Payment Aggregator (PA) or merchant sends the token plus a one-time transaction **cryptogram** (TAVV) to the issuer via the card network for validation.\n\nOperational and security failures arise when merchants still cache raw PAN/CVV fields, submit expired or mismatched cryptograms, fail to handle token suspension/deletion events, or cross-use a token generated for one merchant domain on another.\n\n## Impact\n\n- **Customer:** Increased exposure to bulk PAN compromise if raw card data leaks, or failed recurring/checkout payments when tokens fall out of sync with issuer state.\n- **Merchants & PAs:** Elevated decline rates on tokenised transactions, regulatory non-compliance penalties for prohibited PAN storage, and PCI-DSS audit findings.\n- **Issuer Banks & Networks:** Higher support volumes for stuck token updates, declined standing instructions, and fallback retries that degrade authorisation rates.\n\n## Common patterns\n\n- **Legacy PAN/CVV retention:** A merchant or sub-merchant logs raw PANs in application logs, support tickets, or checkout retry tables despite using CoFT on the primary path.\n- **Cryptogram expiry or reuse:** Delayed auth submission or faulty retry logic submits an expired or previously used cryptogram, triggering hard declines from the issuer.\n- **Unprocessed token lifecycle events:** Card replacement, closure, or customer-initiated token deletion is not propagated to the merchant's stored-token vault, causing repeated declined debits.\n- **Domain-binding mismatch:** Multi-brand merchants reuse a token requested for one MCC or domain under a different storefront ID.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Merchant / Payment Aggregator | Never store plain PAN or CVV after a card transaction; retain only the last four digits and issuer name for reference and use CoFT tokens for stored-card flows <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Issuer Bank / Card Network | Provide customers a clear option to view, manage, and revoke active CoFT tokens across merchants <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Issuer Bank / PSP | Pair non-card-present tokenised checkouts with two distinct authentication factors where required, including at least one dynamic factor <a href=\"#ref-2\">[2]</a>. |\n| Atlas guidance | Payment Aggregator | Validate token domain/merchant binding before auth, alert on spikes in cryptogram-validation declines per BIN/network, and run automated PAN-scanning on checkout logs and support exports. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Guest checkouts where a customer types card details fresh (no token stored), issuer-side card-renewal re-tokenisation spikes, and low-value contactless/AFA-exempt flows.\n- **Signals needed:** Token status webhooks (active/suspended/deleted), cryptogram expiry timestamps, network decline response codes, and merchant-domain IDs.\n- **Staging validation:** Simulate an expired cryptogram, a suspended token, and a cross-merchant token replay in network sandbox; confirm hard decline and clean customer-facing re-entry prompt without logging PAN fields.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Tokenisation – Card Transactions: Permitting Card-on-File Tokenisation (CoFT) Services</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0\">RBI Notification 12152</a>. Applies to payment system participants and merchants in India.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code> (Sep 25, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0\">RBI Notification 12898</a>. Compliance deadline Apr 1, 2026 for domestic transactions.</li>\n</ol>\n"
+      "fullMarkdown": "---\ntitle: Card-on-File Tokenisation (CoFT) & Cryptogram Validation\ndescription: CARD-001 — CoFT token lifecycle failures, cryptogram mismatches, and plain PAN storage risk.\nrecordId: CARD-001\nproducts:\n  - cards\nrecordType: operational-failure\ntheme: identity-auth\nlifecycle:\n  - initiation\n  - authentication\n  - authorization\nactors:\n  - cardholder\n  - merchant\n  - payment-aggregator\n  - acquirer-bank\n  - issuer-bank\n  - card-network\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nCard-on-File Tokenisation (CoFT) replaces a stored 16-digit Primary Account Number (PAN) with a merchant- and device/domain-scoped token issued by a card network or authorized issuer. During checkout, the Payment Aggregator (PA) or merchant sends the token plus a one-time transaction **cryptogram** (TAVV) to the issuer via the card network for validation.\n\nOperational and security failures arise when merchants still cache raw PAN/CVV fields, submit expired or mismatched cryptograms, fail to handle token suspension/deletion events, or cross-use a token generated for one merchant domain on another.\n\n## Impact\n\n- **Customer:** Increased exposure to bulk PAN compromise if raw card data leaks, or failed recurring/checkout payments when tokens fall out of sync with issuer state.\n- **Merchants & PAs:** Elevated decline rates on tokenised transactions, regulatory non-compliance penalties for prohibited PAN storage, and PCI-DSS audit findings.\n- **Issuer Banks & Networks:** Higher support volumes for stuck token updates, declined standing instructions, and fallback retries that degrade authorisation rates.\n\n## Common patterns\n\n- **Legacy PAN/CVV retention:** A merchant or sub-merchant logs raw PANs in application logs, support tickets, or checkout retry tables despite using CoFT on the primary path.\n- **Cryptogram expiry or reuse:** Delayed auth submission or faulty retry logic submits an expired or previously used cryptogram, triggering hard declines from the issuer.\n- **Unprocessed token lifecycle events:** Card replacement, closure, or customer-initiated token deletion is not propagated to the merchant's stored-token vault, causing repeated declined debits.\n- **Domain-binding mismatch:** Multi-brand merchants reuse a token requested for one MCC or domain under a different storefront ID.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Merchant / Payment Aggregator | Never store plain PAN or CVV after a card transaction; retain only the last four digits and issuer name for reference and use CoFT tokens for stored-card flows <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Issuer Bank / Card Network | Provide customers a clear option to view, manage, and revoke active CoFT tokens across merchants <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Issuer Bank / PSP | Pair non-card-present tokenised checkouts with two distinct authentication factors where required, including at least one dynamic factor <a href=\"#ref-2\">[2]</a>. |\n| Atlas guidance | Payment Aggregator | Validate token domain/merchant binding before auth, alert on spikes in cryptogram-validation declines per BIN/network, and run automated PAN-scanning on checkout logs and support exports. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Guest checkouts where a customer types card details fresh (no token stored), issuer-side card-renewal re-tokenisation spikes, and low-value contactless/AFA-exempt flows.\n- **Signals needed:** Token status webhooks (active/suspended/deleted), cryptogram expiry timestamps, network decline response codes, and merchant-domain IDs.\n- **Staging validation:** Simulate an expired cryptogram, a suspended token, and a cross-merchant token replay in network sandbox; confirm hard decline and clean customer-facing re-entry prompt without logging PAN fields.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Tokenisation – Card Transactions: Permitting Card-on-File Tokenisation (CoFT) Services</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0\">RBI Notification 12159</a>. Applies to payment system participants and merchants in India.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code> (Sep 25, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0\">RBI Notification 12898</a>. Compliance deadline Apr 1, 2026 for domestic transactions.</li>\n</ol>\n"
     },
     {
       "recordId": "CARD-002",
@@ -847,7 +847,7 @@
       "blockerNote": "",
       "lastSourceCheck": "2026-12-28",
       "sourceLabels": [
-        "rbi.org.in/document/12152",
+        "rbi.org.in/document/12159",
         "rbi.org.in/document/12898"
       ],
       "sections": {
@@ -856,7 +856,7 @@
         "common_patterns": "- **High-velocity sequential PAN probing:** Hundreds of auth requests per minute sharing the same 6–8 digit BIN, IP block, or user-agent with slight last-digit increments.\n- **Donation / digital-trial abuse:** Attackers target low-friction checkout pages lacking CAPTCHA, rate limiting, or CVV retry caps.\n- **Distributed botnet throttling:** Requests spread slowly across residential proxies and multiple low-risk merchants to stay beneath per-IP limits.",
         "what_to_do": "| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Issuer Bank | Enforce two-factor authentication with a dynamic factor for domestic CNP transactions and risk-based validation for non-recurring cross-border CNP transactions <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator / Merchant | Avoid storing raw PAN/CVV and migrate recurring/saved checkouts to CoFT tokens to reduce exposure <a href=\"#ref-2\">[2]</a>. |\n| Atlas guidance | Payment Aggregator / Acquirer | Add checkout bot challenges (e.g. invisible Turnstile/reCAPTCHA), rate-limit auth attempts per IP/device/BIN prefix, and auto-pause checkout endpoints on sudden decline-ratio spikes. |\n| Atlas guidance | Issuer Bank | Score sequential BIN/expiry/CVV failure clusters separately from single-card declines so legitimate cardholders on the same BIN are not blanket-blocked. |",
         "watch_outs": "- **Legitimate lookalikes:** Corporate card batches issued sequentially during bulk onboarding, flash sales causing high concurrent checkout volume, and recurring billing retries after salary day.\n- **Signals needed:** BIN prefix, auth decline reason code, IP/ASN reputation, device fingerprint, inter-arrival timing, and checkout form dwell time.\n- **Staging validation:** Replay sequential synthetic test cards against a staging checkout form and confirm rate-limiting and bot challenges trigger before switching requests reach the acquirer.",
-        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code> (Sep 25, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0\">RBI Notification 12898</a>.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Tokenisation – Card Transactions (CoFT)</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0\">RBI Notification 12152</a>.</li>\n</ol>"
+        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code> (Sep 25, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0\">RBI Notification 12898</a>.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Tokenisation – Card Transactions (CoFT)</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0\">RBI Notification 12159</a>.</li>\n</ol>"
       },
       "controls": [
         {
@@ -940,7 +940,7 @@
           "result": "`verified`"
         }
       ],
-      "fullMarkdown": "---\ntitle: Automated BIN Attacks & Card Velocity Bursts\ndescription: CARD-003 — Automated PAN guessing, expiry/CVV enumeration, and low-value card-testing bursts.\nrecordId: CARD-003\nproducts:\n  - cards\nrecordType: fraud-pattern\ntheme: monitoring-mules-merchants\nlifecycle:\n  - initiation\n  - authorization\n  - monitoring\nactors:\n  - cardholder\n  - merchant\n  - payment-aggregator\n  - acquirer-bank\n  - issuer-bank\n  - card-network\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nA Bank Identification Number (BIN) attack uses automated scripts to enumerate valid card numbers (passing Luhn checks), expiry dates, and CVV combinations against vulnerable merchant checkout forms or donation pages. Attackers probe with zero-value authorisations or low-value purchases to confirm live cards before monetising them through high-value CNP transactions or resale.\n\n## Impact\n\n- **Customer:** Unauthorised charges once a live card is guessed, unexpected SMS/OTP fatigue, and card replacement inconvenience.\n- **Merchants & PAs:** Inflated authorisation fees, gateway suspension risks from excessive decline ratios, and network excessive-testing penalties.\n- **Issuer Banks:** Switch load spikes, wasted SMS/AFA delivery spend, and false-positive declines on genuine cardholders under the same BIN.\n\n## Common patterns\n\n- **High-velocity sequential PAN probing:** Hundreds of auth requests per minute sharing the same 6–8 digit BIN, IP block, or user-agent with slight last-digit increments.\n- **Donation / digital-trial abuse:** Attackers target low-friction checkout pages lacking CAPTCHA, rate limiting, or CVV retry caps.\n- **Distributed botnet throttling:** Requests spread slowly across residential proxies and multiple low-risk merchants to stay beneath per-IP limits.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Issuer Bank | Enforce two-factor authentication with a dynamic factor for domestic CNP transactions and risk-based validation for non-recurring cross-border CNP transactions <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator / Merchant | Avoid storing raw PAN/CVV and migrate recurring/saved checkouts to CoFT tokens to reduce exposure <a href=\"#ref-2\">[2]</a>. |\n| Atlas guidance | Payment Aggregator / Acquirer | Add checkout bot challenges (e.g. invisible Turnstile/reCAPTCHA), rate-limit auth attempts per IP/device/BIN prefix, and auto-pause checkout endpoints on sudden decline-ratio spikes. |\n| Atlas guidance | Issuer Bank | Score sequential BIN/expiry/CVV failure clusters separately from single-card declines so legitimate cardholders on the same BIN are not blanket-blocked. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Corporate card batches issued sequentially during bulk onboarding, flash sales causing high concurrent checkout volume, and recurring billing retries after salary day.\n- **Signals needed:** BIN prefix, auth decline reason code, IP/ASN reputation, device fingerprint, inter-arrival timing, and checkout form dwell time.\n- **Staging validation:** Replay sequential synthetic test cards against a staging checkout form and confirm rate-limiting and bot challenges trigger before switching requests reach the acquirer.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code> (Sep 25, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0\">RBI Notification 12898</a>.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Tokenisation – Card Transactions (CoFT)</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0\">RBI Notification 12152</a>.</li>\n</ol>\n"
+      "fullMarkdown": "---\ntitle: Automated BIN Attacks & Card Velocity Bursts\ndescription: CARD-003 — Automated PAN guessing, expiry/CVV enumeration, and low-value card-testing bursts.\nrecordId: CARD-003\nproducts:\n  - cards\nrecordType: fraud-pattern\ntheme: monitoring-mules-merchants\nlifecycle:\n  - initiation\n  - authorization\n  - monitoring\nactors:\n  - cardholder\n  - merchant\n  - payment-aggregator\n  - acquirer-bank\n  - issuer-bank\n  - card-network\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nA Bank Identification Number (BIN) attack uses automated scripts to enumerate valid card numbers (passing Luhn checks), expiry dates, and CVV combinations against vulnerable merchant checkout forms or donation pages. Attackers probe with zero-value authorisations or low-value purchases to confirm live cards before monetising them through high-value CNP transactions or resale.\n\n## Impact\n\n- **Customer:** Unauthorised charges once a live card is guessed, unexpected SMS/OTP fatigue, and card replacement inconvenience.\n- **Merchants & PAs:** Inflated authorisation fees, gateway suspension risks from excessive decline ratios, and network excessive-testing penalties.\n- **Issuer Banks:** Switch load spikes, wasted SMS/AFA delivery spend, and false-positive declines on genuine cardholders under the same BIN.\n\n## Common patterns\n\n- **High-velocity sequential PAN probing:** Hundreds of auth requests per minute sharing the same 6–8 digit BIN, IP block, or user-agent with slight last-digit increments.\n- **Donation / digital-trial abuse:** Attackers target low-friction checkout pages lacking CAPTCHA, rate limiting, or CVV retry caps.\n- **Distributed botnet throttling:** Requests spread slowly across residential proxies and multiple low-risk merchants to stay beneath per-IP limits.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Issuer Bank | Enforce two-factor authentication with a dynamic factor for domestic CNP transactions and risk-based validation for non-recurring cross-border CNP transactions <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator / Merchant | Avoid storing raw PAN/CVV and migrate recurring/saved checkouts to CoFT tokens to reduce exposure <a href=\"#ref-2\">[2]</a>. |\n| Atlas guidance | Payment Aggregator / Acquirer | Add checkout bot challenges (e.g. invisible Turnstile/reCAPTCHA), rate-limit auth attempts per IP/device/BIN prefix, and auto-pause checkout endpoints on sudden decline-ratio spikes. |\n| Atlas guidance | Issuer Bank | Score sequential BIN/expiry/CVV failure clusters separately from single-card declines so legitimate cardholders on the same BIN are not blanket-blocked. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Corporate card batches issued sequentially during bulk onboarding, flash sales causing high concurrent checkout volume, and recurring billing retries after salary day.\n- **Signals needed:** BIN prefix, auth decline reason code, IP/ASN reputation, device fingerprint, inter-arrival timing, and checkout form dwell time.\n- **Staging validation:** Replay sequential synthetic test cards against a staging checkout form and confirm rate-limiting and bot challenges trigger before switching requests reach the acquirer.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code> (Sep 25, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0\">RBI Notification 12898</a>.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Tokenisation – Card Transactions (CoFT)</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0\">RBI Notification 12159</a>.</li>\n</ol>\n"
     },
     {
       "recordId": "CARD-004",
@@ -1429,7 +1429,7 @@
           "sourceName": "RBI Card Issuance & Conduct Master Direction, 2022",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`Ch. II / §6`",
+          "locator": "`Ch. II §6(a)`",
           "scope": "Scheduled commercial banks & NBFC card issuers",
           "result": "`verified`"
         },
@@ -1440,7 +1440,7 @@
           "sourceName": "RBI Card Issuance & Conduct Master Direction, 2022",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`Ch. II / §8–10`",
+          "locator": "`Ch. II §8(a)(iii)`",
           "scope": "Scheduled commercial banks & NBFC card issuers",
           "result": "`verified`"
         },
@@ -1494,7 +1494,7 @@
       "lastSourceCheck": "2026-11-25",
       "sourceLabels": [
         "rbi.org.in/document/11693",
-        "rbi.org.in/document/12152",
+        "rbi.org.in/document/12159",
         "rbi.org.in/document/12300",
         "rbi.org.in/document/12898"
       ],
@@ -1504,7 +1504,7 @@
         "common_patterns": "### Pattern 1: Dual-Message Authorization vs. Presentment Discrepancy\nIn e-commerce and hotel/fuel pre-authorizations, the issuer places a temporary hold on the cardholder's credit limit or available balance during authorization (`Auth`). If the merchant does not capture or submit the clearing presentment file within the validity window (typically 5 to 7 days), the hold expires, yet delayed presentment files may force settlement debits unexpectedly, triggering customer disputes.\n\n### Pattern 2: Card-on-File Tokenization (CoFT) De-tokenization Mismatch\nMerchants invoke tokenized checkouts where a cryptographic token replaces the PAN. The payment aggregator routes the token to the Card Network Token Service Provider (TSP). If the TSP cryptogram fails validation (e.g. timestamp skew, domain restriction mismatch), the transaction is rejected without exposing cardholder PANs.\n\n### Pattern 3: International Card-Not-Present (CNP) 2FA Bypass\nDomestic transactions strictly enforce RBI AFA (2FA OTP/biometrics). However, foreign merchants routing through offshore acquirers outside India may initiate transactions via 1-factor paths (card number + expiry + CVV), bypassing OTP and creating cross-border chargeback exposure unless international limits are disabled by default.\n\n---",
         "what_to_do": "| Basis | Owner | Action |\n|---|---|---|\n| **RBI Master Direction (2022)** <a href=\"#ref-1\">[1]</a> | **Issuer bank** | Implement mandate controls allowing cardholders to dynamically toggle and set custom limits for domestic/international, online (CNP), POS (CP), and contactless ATM transactions via mobile banking. |\n| **RBI CoFT Mandate** <a href=\"#ref-2\">[2]</a> | **Payment aggregator & Merchant** | Purge stored plain PAN/CVV records from merchant databases; use network-issued tokens for recurring and express checkout flows with explicit cardholder consent. |\n| **RBI AFA Directions (2025)** <a href=\"#ref-3\">[3]</a> | **Issuer bank** | Enforce a minimum of two distinct authentication factors for all domestic digital payment transactions, with at least one factor being dynamically generated. |\n| **RBI TAT & Compensation** <a href=\"#ref-4\">[4]</a> | **Acquirer & Issuer bank** | Auto-reverse failed POS/e-commerce transactions within `T+5` days; pay proactive compensation of ₹100/day for each day of delay beyond `T+5`. |\n| **Atlas Guidance** | **Risk ops & Fraud engines** | Monitor card velocity bursts (e.g. 5 transactions within 60 seconds across distinct merchant categories) to flag automated BIN brute-force probing. |\n\n---",
         "watch_outs": "- **Legitimate Pre-auth Holds vs. Unauthorized Debits:** Car rentals and hotels place large pre-authorizations. Customer service teams must verify whether a pending debit is an authorization hold or a settled presentment before filing unauthorized electronic transaction claims under RBI rules.\n- **Contactless Tap-and-Pay Limits:** Under RBI directions, offline contactless transactions up to ₹5,000 are exempt from AFA PIN entry, requiring issuers to maintain aggressive aggregate daily velocity thresholds to limit physical card theft exposure.\n- **Testing Method:** Validate CoFT failure handling in staging by injecting expired cryptograms, invalid token domain restrictions, and simulated issuer timeouts to verify that payment gateways fail closed without falling back to plain-text PAN storage.\n\n---",
-        "references": "1. <a id=\"ref-1\"></a>**RBI Master Direction – Credit Card and Debit Card – Issuance and Conduct Directions, 2022** (`RBI/DoS/2022-23/92`, updated 2024/2026). [https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300).\n2. <a id=\"ref-2\"></a>**Tokenisation – Card Transactions – Extending Scope of Permitted Devices** (`RBI/DPSS/2021-22/96`, Sep 7, 2021). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0).\n3. <a id=\"ref-3\"></a>**RBI Authentication mechanisms for digital payment transactions Directions, 2025** (`RBI/2025-26/79`, Sep 25, 2025). [https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0](https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0).\n4. <a id=\"ref-4\"></a>**RBI Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions** (`RBI/2019-20/67`, Sep 20, 2019). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0)."
+        "references": "1. <a id=\"ref-1\"></a>**RBI Master Direction – Credit Card and Debit Card – Issuance and Conduct Directions, 2022** (`RBI/DoS/2022-23/92`, updated 2024/2026). [https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300).\n2. <a id=\"ref-2\"></a>**Tokenisation – Card Transactions – Extending Scope of Permitted Devices** (`RBI/DPSS/2021-22/96`, Sep 7, 2021). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0).\n3. <a id=\"ref-3\"></a>**RBI Authentication mechanisms for digital payment transactions Directions, 2025** (`RBI/2025-26/79`, Sep 25, 2025). [https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0](https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0).\n4. <a id=\"ref-4\"></a>**RBI Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions** (`RBI/2019-20/67`, Sep 20, 2019). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0)."
       },
       "controls": [
         {
@@ -1578,9 +1578,9 @@
         },
         {
           "number": 2,
-          "raw": "<a id=\"ref-2\"></a>**Tokenisation – Card Transactions – Extending Scope of Permitted Devices** (`RBI/DPSS/2021-22/96`, Sep 7, 2021). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0).",
-          "title": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0",
-          "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0",
+          "raw": "<a id=\"ref-2\"></a>**Tokenisation – Card Transactions – Extending Scope of Permitted Devices** (`RBI/DPSS/2021-22/96`, Sep 7, 2021). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0).",
+          "title": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0",
+          "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0",
           "evidence": []
         },
         {
@@ -1666,7 +1666,7 @@
           "result": "`verified`"
         }
       ],
-      "fullMarkdown": "---\ntitle: Card Ecosystem & Clearing Architecture\ndescription: Overview of the 4-party card payment model in India, dual-message clearing flows, CoFT tokenization rails, and interchange risk boundaries.\nrecordId: CARD-OVERVIEW\nrecordType: explainer\nproducts:\n  - cards\ntheme: overview\nlifecycle:\n  - processing\n  - settlement\nactors:\n  - cardholder\n  - merchant\n  - acquirer-bank\n  - issuer-bank\n  - card-network\n  - payment-aggregator\nevidenceLayers:\n  - official\n  - industry\n  - atlas\nlastSourceCheck: \"2026-11-25\"\nreviewStage: source-checked\n---\n\n## What it is\n\nThe Indian card payment ecosystem operates predominantly on the international **4-Party Model** (Cardholder, Merchant, Acquirer Bank, and Issuer Bank) facilitated by authorised Card Networks (RuPay, Visa, Mastercard, American Express). Transactions route through two distinct operational messages: **Dual-Message System (DMS)**, separating real-time authorization holds from batch settlement, or **Single-Message System (SMS)**, common in ATM cash withdrawals and PIN-based debit POS.\n\nUnder Reserve Bank of India (RBI) mandates, all domestic Card-Not-Present (CNP) e-commerce transactions require **Card-on-File Tokenisation (CoFT)**, barring merchants and payment aggregators from storing 16-digit Primary Account Numbers (PAN), and **Additional Factor of Authentication (AFA)** with at least one dynamic authentication factor.\n\n```\n┌────────────┐               ┌────────────────────┐               ┌─────────────┐\n│ Cardholder │──(Presents)──►│ Merchant / Web / PA│──(Auth Req)──►│Acquirer Bank│\n└────────────┘               └────────────────────┘               └──────┬──────┘\n                                                                         │\n                                                                         ▼\n┌────────────┐               ┌────────────────────┐               ┌─────────────┐\n│Issuer Bank │◄──(Auth Req)──│    Card Network    │◄──(Routes)────│Payment Switch\n└─────┬──────┘               │(RuPay/Visa/MC/Amex)│               └─────────────┘\n      │                      └────────────────────┘\n      ▼\n(Verifies Balance, Limit, AFA & Token Cryptogram)\n```\n\n---\n\n## Impact\n\n- **Cardholders:** Subject to unauthorized billing, card-not-present fraud, hidden subscription recurring debits, and ATM cloning if chip-and-PIN fallbacks are misconfigured.\n- **Issuers & Acquirers:** Exposure to chargeback dispute liability, cross-border fraud losses, interchange settlement risk, and regulatory compensation penalties (₹100/day under RBI Harmonisation of TAT) for delayed dispute credits.\n- **Ecosystem:** Settlement gridlock when merchant acquirers or payment aggregators suffer escrow reconciliation breaks between batch clearing files and network net settlement statements.\n\n---\n\n## Common patterns\n\n### Pattern 1: Dual-Message Authorization vs. Presentment Discrepancy\nIn e-commerce and hotel/fuel pre-authorizations, the issuer places a temporary hold on the cardholder's credit limit or available balance during authorization (`Auth`). If the merchant does not capture or submit the clearing presentment file within the validity window (typically 5 to 7 days), the hold expires, yet delayed presentment files may force settlement debits unexpectedly, triggering customer disputes.\n\n### Pattern 2: Card-on-File Tokenization (CoFT) De-tokenization Mismatch\nMerchants invoke tokenized checkouts where a cryptographic token replaces the PAN. The payment aggregator routes the token to the Card Network Token Service Provider (TSP). If the TSP cryptogram fails validation (e.g. timestamp skew, domain restriction mismatch), the transaction is rejected without exposing cardholder PANs.\n\n### Pattern 3: International Card-Not-Present (CNP) 2FA Bypass\nDomestic transactions strictly enforce RBI AFA (2FA OTP/biometrics). However, foreign merchants routing through offshore acquirers outside India may initiate transactions via 1-factor paths (card number + expiry + CVV), bypassing OTP and creating cross-border chargeback exposure unless international limits are disabled by default.\n\n---\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| **RBI Master Direction (2022)** <a href=\"#ref-1\">[1]</a> | **Issuer bank** | Implement mandate controls allowing cardholders to dynamically toggle and set custom limits for domestic/international, online (CNP), POS (CP), and contactless ATM transactions via mobile banking. |\n| **RBI CoFT Mandate** <a href=\"#ref-2\">[2]</a> | **Payment aggregator & Merchant** | Purge stored plain PAN/CVV records from merchant databases; use network-issued tokens for recurring and express checkout flows with explicit cardholder consent. |\n| **RBI AFA Directions (2025)** <a href=\"#ref-3\">[3]</a> | **Issuer bank** | Enforce a minimum of two distinct authentication factors for all domestic digital payment transactions, with at least one factor being dynamically generated. |\n| **RBI TAT & Compensation** <a href=\"#ref-4\">[4]</a> | **Acquirer & Issuer bank** | Auto-reverse failed POS/e-commerce transactions within `T+5` days; pay proactive compensation of ₹100/day for each day of delay beyond `T+5`. |\n| **Atlas Guidance** | **Risk ops & Fraud engines** | Monitor card velocity bursts (e.g. 5 transactions within 60 seconds across distinct merchant categories) to flag automated BIN brute-force probing. |\n\n---\n\n## Watch-outs and validation\n\n- **Legitimate Pre-auth Holds vs. Unauthorized Debits:** Car rentals and hotels place large pre-authorizations. Customer service teams must verify whether a pending debit is an authorization hold or a settled presentment before filing unauthorized electronic transaction claims under RBI rules.\n- **Contactless Tap-and-Pay Limits:** Under RBI directions, offline contactless transactions up to ₹5,000 are exempt from AFA PIN entry, requiring issuers to maintain aggressive aggregate daily velocity thresholds to limit physical card theft exposure.\n- **Testing Method:** Validate CoFT failure handling in staging by injecting expired cryptograms, invalid token domain restrictions, and simulated issuer timeouts to verify that payment gateways fail closed without falling back to plain-text PAN storage.\n\n---\n\n## References and review history\n\n1. <a id=\"ref-1\"></a>**RBI Master Direction – Credit Card and Debit Card – Issuance and Conduct Directions, 2022** (`RBI/DoS/2022-23/92`, updated 2024/2026). [https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300).\n2. <a id=\"ref-2\"></a>**Tokenisation – Card Transactions – Extending Scope of Permitted Devices** (`RBI/DPSS/2021-22/96`, Sep 7, 2021). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0).\n3. <a id=\"ref-3\"></a>**RBI Authentication mechanisms for digital payment transactions Directions, 2025** (`RBI/2025-26/79`, Sep 25, 2025). [https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0](https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0).\n4. <a id=\"ref-4\"></a>**RBI Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions** (`RBI/2019-20/67`, Sep 20, 2019). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0).\n"
+      "fullMarkdown": "---\ntitle: Card Ecosystem & Clearing Architecture\ndescription: Overview of the 4-party card payment model in India, dual-message clearing flows, CoFT tokenization rails, and interchange risk boundaries.\nrecordId: CARD-OVERVIEW\nrecordType: explainer\nproducts:\n  - cards\ntheme: overview\nlifecycle:\n  - processing\n  - settlement\nactors:\n  - cardholder\n  - merchant\n  - acquirer-bank\n  - issuer-bank\n  - card-network\n  - payment-aggregator\nevidenceLayers:\n  - official\n  - industry\n  - atlas\nlastSourceCheck: \"2026-11-25\"\nreviewStage: source-checked\n---\n\n## What it is\n\nThe Indian card payment ecosystem operates predominantly on the international **4-Party Model** (Cardholder, Merchant, Acquirer Bank, and Issuer Bank) facilitated by authorised Card Networks (RuPay, Visa, Mastercard, American Express). Transactions route through two distinct operational messages: **Dual-Message System (DMS)**, separating real-time authorization holds from batch settlement, or **Single-Message System (SMS)**, common in ATM cash withdrawals and PIN-based debit POS.\n\nUnder Reserve Bank of India (RBI) mandates, all domestic Card-Not-Present (CNP) e-commerce transactions require **Card-on-File Tokenisation (CoFT)**, barring merchants and payment aggregators from storing 16-digit Primary Account Numbers (PAN), and **Additional Factor of Authentication (AFA)** with at least one dynamic authentication factor.\n\n```\n┌────────────┐               ┌────────────────────┐               ┌─────────────┐\n│ Cardholder │──(Presents)──►│ Merchant / Web / PA│──(Auth Req)──►│Acquirer Bank│\n└────────────┘               └────────────────────┘               └──────┬──────┘\n                                                                         │\n                                                                         ▼\n┌────────────┐               ┌────────────────────┐               ┌─────────────┐\n│Issuer Bank │◄──(Auth Req)──│    Card Network    │◄──(Routes)────│Payment Switch\n└─────┬──────┘               │(RuPay/Visa/MC/Amex)│               └─────────────┘\n      │                      └────────────────────┘\n      ▼\n(Verifies Balance, Limit, AFA & Token Cryptogram)\n```\n\n---\n\n## Impact\n\n- **Cardholders:** Subject to unauthorized billing, card-not-present fraud, hidden subscription recurring debits, and ATM cloning if chip-and-PIN fallbacks are misconfigured.\n- **Issuers & Acquirers:** Exposure to chargeback dispute liability, cross-border fraud losses, interchange settlement risk, and regulatory compensation penalties (₹100/day under RBI Harmonisation of TAT) for delayed dispute credits.\n- **Ecosystem:** Settlement gridlock when merchant acquirers or payment aggregators suffer escrow reconciliation breaks between batch clearing files and network net settlement statements.\n\n---\n\n## Common patterns\n\n### Pattern 1: Dual-Message Authorization vs. Presentment Discrepancy\nIn e-commerce and hotel/fuel pre-authorizations, the issuer places a temporary hold on the cardholder's credit limit or available balance during authorization (`Auth`). If the merchant does not capture or submit the clearing presentment file within the validity window (typically 5 to 7 days), the hold expires, yet delayed presentment files may force settlement debits unexpectedly, triggering customer disputes.\n\n### Pattern 2: Card-on-File Tokenization (CoFT) De-tokenization Mismatch\nMerchants invoke tokenized checkouts where a cryptographic token replaces the PAN. The payment aggregator routes the token to the Card Network Token Service Provider (TSP). If the TSP cryptogram fails validation (e.g. timestamp skew, domain restriction mismatch), the transaction is rejected without exposing cardholder PANs.\n\n### Pattern 3: International Card-Not-Present (CNP) 2FA Bypass\nDomestic transactions strictly enforce RBI AFA (2FA OTP/biometrics). However, foreign merchants routing through offshore acquirers outside India may initiate transactions via 1-factor paths (card number + expiry + CVV), bypassing OTP and creating cross-border chargeback exposure unless international limits are disabled by default.\n\n---\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| **RBI Master Direction (2022)** <a href=\"#ref-1\">[1]</a> | **Issuer bank** | Implement mandate controls allowing cardholders to dynamically toggle and set custom limits for domestic/international, online (CNP), POS (CP), and contactless ATM transactions via mobile banking. |\n| **RBI CoFT Mandate** <a href=\"#ref-2\">[2]</a> | **Payment aggregator & Merchant** | Purge stored plain PAN/CVV records from merchant databases; use network-issued tokens for recurring and express checkout flows with explicit cardholder consent. |\n| **RBI AFA Directions (2025)** <a href=\"#ref-3\">[3]</a> | **Issuer bank** | Enforce a minimum of two distinct authentication factors for all domestic digital payment transactions, with at least one factor being dynamically generated. |\n| **RBI TAT & Compensation** <a href=\"#ref-4\">[4]</a> | **Acquirer & Issuer bank** | Auto-reverse failed POS/e-commerce transactions within `T+5` days; pay proactive compensation of ₹100/day for each day of delay beyond `T+5`. |\n| **Atlas Guidance** | **Risk ops & Fraud engines** | Monitor card velocity bursts (e.g. 5 transactions within 60 seconds across distinct merchant categories) to flag automated BIN brute-force probing. |\n\n---\n\n## Watch-outs and validation\n\n- **Legitimate Pre-auth Holds vs. Unauthorized Debits:** Car rentals and hotels place large pre-authorizations. Customer service teams must verify whether a pending debit is an authorization hold or a settled presentment before filing unauthorized electronic transaction claims under RBI rules.\n- **Contactless Tap-and-Pay Limits:** Under RBI directions, offline contactless transactions up to ₹5,000 are exempt from AFA PIN entry, requiring issuers to maintain aggressive aggregate daily velocity thresholds to limit physical card theft exposure.\n- **Testing Method:** Validate CoFT failure handling in staging by injecting expired cryptograms, invalid token domain restrictions, and simulated issuer timeouts to verify that payment gateways fail closed without falling back to plain-text PAN storage.\n\n---\n\n## References and review history\n\n1. <a id=\"ref-1\"></a>**RBI Master Direction – Credit Card and Debit Card – Issuance and Conduct Directions, 2022** (`RBI/DoS/2022-23/92`, updated 2024/2026). [https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300).\n2. <a id=\"ref-2\"></a>**Tokenisation – Card Transactions – Extending Scope of Permitted Devices** (`RBI/DPSS/2021-22/96`, Sep 7, 2021). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0).\n3. <a id=\"ref-3\"></a>**RBI Authentication mechanisms for digital payment transactions Directions, 2025** (`RBI/2025-26/79`, Sep 25, 2025). [https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0](https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0).\n4. <a id=\"ref-4\"></a>**RBI Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions** (`RBI/2019-20/67`, Sep 20, 2019). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0).\n"
     },
     {
       "recordId": "LEND-001",
@@ -1699,7 +1699,7 @@
       "blockerNote": "",
       "lastSourceCheck": "2026-12-28",
       "sourceLabels": [
-        "rbi.org.in/document/12854"
+        "rbi.org.in/document/12848"
       ],
       "sections": {
         "what_it_is": "A Default Loss Guarantee (DLG, formerly called FLDG) is a contractual arrangement under which a Lending Service Provider (LSP) or another Regulated Entity (RE) guarantees to compensate an RE for losses due to default up to a specified percentage of a loan portfolio. Under RBI's *Digital Lending Directions, 2025*, DLG is permitted only when it stays strictly within a **5% cap**, uses approved collateral forms, covers fixed identifiable loan pools, and follows monthly public disclosure rules.",
@@ -1707,7 +1707,7 @@
         "common_patterns": "- **Side-letter over-guarantee:** Primary contract states 5% DLG, while a separate marketing fee, tech-service deduction, or escrow top-up effectively shifts >5% of default losses back to the LSP.\n- **Dynamic rolling pool:** Applying the 5% cap to a continuously replenishing pool instead of a fixed, identifiable disbursed portfolio.\n- **Delayed invocation:** Waiting past 120 days of default to invoke DLG to conceal portfolio NPA deterioration.",
         "what_to_do": "| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Regulated Entity (RE) | Cap total DLG cover at **5%** of the total disbursed amount of any specified, fixed, identifiable loan portfolio <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Accept DLG only from an eligible LSP (incorporated under the Companies Act, 2013) or another RE, strictly as **cash**, **fixed deposit with lien**, or **scheduled commercial bank guarantee** <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Invoke DLG within **120 days** of default (unless regularised/repaid) and publish portfolio-wise DLG disclosures on the RE website monthly (within 7 working days of month-end) <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Regulated Entity (RE) | Reconcile all LSP fee/deduction side-agreements quarterly to catch disguised loss-sharing, lock portfolio IDs at cohort close, and automate day-90 pre-invocation alerts. |",
         "watch_outs": "- **Legitimate lookalikes:** Genuine variable performance-linked origination commissions tied to verified compliance or servicing KPIs (not loan defaults).\n- **Signals needed:** Fixed cohort portfolio ID, total disbursed principal, DLG collateral type/lien status, DPD aging bucket, and website disclosure publication timestamp.\n- **Staging validation:** Verify cohort monitoring alerts if cumulative DLG claim + reserve exceeds 5.0% of cohort disbursed amount or any defaulted account nears 120 DPD uninvoked.",
-        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0\">RBI Notification 12854</a>. Incorporates and supersedes the June 2023 DLG Guidelines.</li>\n</ol>"
+        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848\">RBI Master Direction 12848 (May 8, 2025)</a>. Incorporates and supersedes the June 2023 DLG Guidelines.</li>\n</ol>"
       },
       "controls": [
         {
@@ -1766,7 +1766,7 @@
           "sourceName": "RBI Digital Lending Directions, 2025",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`Notification 12854`",
+          "locator": "`RBI/2025-26/36`",
           "scope": "REs & LSPs; in force",
           "result": "`verified`"
         },
@@ -1777,7 +1777,7 @@
           "sourceName": "RBI Digital Lending Directions, 2025",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`Notification 12854`",
+          "locator": "`RBI/2025-26/36`",
           "scope": "REs & LSPs",
           "result": "`verified`"
         },
@@ -1793,7 +1793,7 @@
           "result": "`verified`"
         }
       ],
-      "fullMarkdown": "---\ntitle: Default Loss Guarantee (DLG/FLDG) 5% Cap & Controls\ndescription: LEND-001 — Portfolio DLG cap breaches, ineligible guarantee forms, dynamic-pool loopholes, and disclosure gaps.\nrecordId: LEND-001\nproducts:\n  - digital-lending\nrecordType: preventive-control\ntheme: policy\nlifecycle:\n  - onboarding\n  - monitoring\n  - recovery\nactors:\n  - regulated-entity\n  - lsp\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nA Default Loss Guarantee (DLG, formerly called FLDG) is a contractual arrangement under which a Lending Service Provider (LSP) or another Regulated Entity (RE) guarantees to compensate an RE for losses due to default up to a specified percentage of a loan portfolio. Under RBI's *Digital Lending Directions, 2025*, DLG is permitted only when it stays strictly within a **5% cap**, uses approved collateral forms, covers fixed identifiable loan pools, and follows monthly public disclosure rules.\n\n## Impact\n\n- **Regulated Entity (RE):** Exceeding the 5% cap or using non-permitted structures triggers synthetic-securitisation/loan-participation reclassification, capital-adequacy penalties, and regulatory enforcement.\n- **LSP / Credit System:** Uncollateralised or excessive guarantees mask weak underwriting quality and concentrate systemic default risk on undercapitalised fintech balance sheets.\n\n## Common patterns\n\n- **Side-letter over-guarantee:** Primary contract states 5% DLG, while a separate marketing fee, tech-service deduction, or escrow top-up effectively shifts >5% of default losses back to the LSP.\n- **Dynamic rolling pool:** Applying the 5% cap to a continuously replenishing pool instead of a fixed, identifiable disbursed portfolio.\n- **Delayed invocation:** Waiting past 120 days of default to invoke DLG to conceal portfolio NPA deterioration.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Regulated Entity (RE) | Cap total DLG cover at **5%** of the total disbursed amount of any specified, fixed, identifiable loan portfolio <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Accept DLG only from an eligible LSP (incorporated under the Companies Act, 2013) or another RE, strictly as **cash**, **fixed deposit with lien**, or **scheduled commercial bank guarantee** <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Invoke DLG within **120 days** of default (unless regularised/repaid) and publish portfolio-wise DLG disclosures on the RE website monthly (within 7 working days of month-end) <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Regulated Entity (RE) | Reconcile all LSP fee/deduction side-agreements quarterly to catch disguised loss-sharing, lock portfolio IDs at cohort close, and automate day-90 pre-invocation alerts. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Genuine variable performance-linked origination commissions tied to verified compliance or servicing KPIs (not loan defaults).\n- **Signals needed:** Fixed cohort portfolio ID, total disbursed principal, DLG collateral type/lien status, DPD aging bucket, and website disclosure publication timestamp.\n- **Staging validation:** Verify cohort monitoring alerts if cumulative DLG claim + reserve exceeds 5.0% of cohort disbursed amount or any defaulted account nears 120 DPD uninvoked.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0\">RBI Notification 12854</a>. Incorporates and supersedes the June 2023 DLG Guidelines.</li>\n</ol>\n"
+      "fullMarkdown": "---\ntitle: Default Loss Guarantee (DLG/FLDG) 5% Cap & Controls\ndescription: LEND-001 — Portfolio DLG cap breaches, ineligible guarantee forms, dynamic-pool loopholes, and disclosure gaps.\nrecordId: LEND-001\nproducts:\n  - digital-lending\nrecordType: preventive-control\ntheme: policy\nlifecycle:\n  - onboarding\n  - monitoring\n  - recovery\nactors:\n  - regulated-entity\n  - lsp\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nA Default Loss Guarantee (DLG, formerly called FLDG) is a contractual arrangement under which a Lending Service Provider (LSP) or another Regulated Entity (RE) guarantees to compensate an RE for losses due to default up to a specified percentage of a loan portfolio. Under RBI's *Digital Lending Directions, 2025*, DLG is permitted only when it stays strictly within a **5% cap**, uses approved collateral forms, covers fixed identifiable loan pools, and follows monthly public disclosure rules.\n\n## Impact\n\n- **Regulated Entity (RE):** Exceeding the 5% cap or using non-permitted structures triggers synthetic-securitisation/loan-participation reclassification, capital-adequacy penalties, and regulatory enforcement.\n- **LSP / Credit System:** Uncollateralised or excessive guarantees mask weak underwriting quality and concentrate systemic default risk on undercapitalised fintech balance sheets.\n\n## Common patterns\n\n- **Side-letter over-guarantee:** Primary contract states 5% DLG, while a separate marketing fee, tech-service deduction, or escrow top-up effectively shifts >5% of default losses back to the LSP.\n- **Dynamic rolling pool:** Applying the 5% cap to a continuously replenishing pool instead of a fixed, identifiable disbursed portfolio.\n- **Delayed invocation:** Waiting past 120 days of default to invoke DLG to conceal portfolio NPA deterioration.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Regulated Entity (RE) | Cap total DLG cover at **5%** of the total disbursed amount of any specified, fixed, identifiable loan portfolio <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Accept DLG only from an eligible LSP (incorporated under the Companies Act, 2013) or another RE, strictly as **cash**, **fixed deposit with lien**, or **scheduled commercial bank guarantee** <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Invoke DLG within **120 days** of default (unless regularised/repaid) and publish portfolio-wise DLG disclosures on the RE website monthly (within 7 working days of month-end) <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Regulated Entity (RE) | Reconcile all LSP fee/deduction side-agreements quarterly to catch disguised loss-sharing, lock portfolio IDs at cohort close, and automate day-90 pre-invocation alerts. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Genuine variable performance-linked origination commissions tied to verified compliance or servicing KPIs (not loan defaults).\n- **Signals needed:** Fixed cohort portfolio ID, total disbursed principal, DLG collateral type/lien status, DPD aging bucket, and website disclosure publication timestamp.\n- **Staging validation:** Verify cohort monitoring alerts if cumulative DLG claim + reserve exceeds 5.0% of cohort disbursed amount or any defaulted account nears 120 DPD uninvoked.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848\">RBI Master Direction 12848 (May 8, 2025)</a>. Incorporates and supersedes the June 2023 DLG Guidelines.</li>\n</ol>\n"
     },
     {
       "recordId": "LEND-002",
@@ -1827,7 +1827,7 @@
       "blockerNote": "",
       "lastSourceCheck": "2026-12-28",
       "sourceLabels": [
-        "rbi.org.in/document/12854"
+        "rbi.org.in/document/12848"
       ],
       "sections": {
         "what_it_is": "Predatory digital lending apps abuse Android permissions to scrape borrowers' contact lists, photo galleries, call logs, and SMS history during onboarding. On missed or even upcoming repayments, abusive recovery agents or rogue apps weaponise that harvested data to call/message relatives, send doctored images, or threaten borrowers.\n\nRBI's *Digital Lending Directions, 2025* strictly restrict DLAs from accessing mobile phone resources such as files/media, contact lists, call logs, and telephony functions, limiting data collection to need-based, explicitly consented information.",
@@ -1835,7 +1835,7 @@
         "common_patterns": "- **Excessive permission prompts:** App refuses to advance the loan application unless the user grants Contacts, Storage/Photos, and Call Log permissions.\n- **One-time KYC bypass:** Camera/microphone/location accessed silently in the background instead of strictly once for onboarding/KYC with explicit consent.\n- **Rogue recovery harassment:** Third-party agents call borrower contacts outside permitted hours or impersonate law-enforcement/court officials.",
         "what_to_do": "| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Regulated Entity (RE) / LSP | Desist from accessing mobile resources such as files/media, contact lists, call logs, and telephony functions; allow only one-time access to camera, microphone, location, or necessary onboarding resources with explicit consent <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Obtain explicit, auditable borrower consent for data collection, provide a clear option to revoke consent and delete data (except statutory retention), and disclose recovery agent details before contacting borrowers <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Regulated Entity (RE) | Run automated Android APK manifest/permission scans on every partner DLA release before production rollout and monitor complaint text for harassment, contact-calling, or impersonation keywords. |",
         "watch_outs": "- **Legitimate lookalikes:** One-time camera/location access strictly during Video-KYC (V-KYC) or liveness verification, and OS-native file picker for manually uploading salary slips or bank statements.\n- **Signals needed:** APK manifest permission diff, consent-log timestamp and revocation state, recovery-call timestamps, and grievance complaint tags.\n- **Staging validation:** Inspect every candidate DLA APK build with automated permission linting; fail CI if `READ_CONTACTS`, `READ_CALL_LOG`, or broad media-read permissions are declared.",
-        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0\">RBI Notification 12854</a>. Applies to REs and their outsourced LSPs/DLAs.</li>\n</ol>"
+        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848\">RBI Master Direction 12848 (May 8, 2025)</a>. Applies to REs and their outsourced LSPs/DLAs.</li>\n</ol>"
       },
       "controls": [
         {
@@ -1882,7 +1882,7 @@
           "sourceName": "RBI Digital Lending Directions, 2025",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`Notification 12854`",
+          "locator": "`RBI/2025-26/36`",
           "scope": "REs & LSPs/DLAs",
           "result": "`verified`"
         },
@@ -1893,7 +1893,7 @@
           "sourceName": "RBI Digital Lending Directions, 2025",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`Notification 12854`",
+          "locator": "`RBI/2025-26/36`",
           "scope": "REs & LSPs/DLAs",
           "result": "`verified`"
         },
@@ -1909,7 +1909,7 @@
           "result": "`verified`"
         }
       ],
-      "fullMarkdown": "---\ntitle: Predatory Loan Apps, Data Scraping & Coercive Recovery\ndescription: LEND-002 — Prohibited contact/photo/media access, non-consensual data harvesting, and abusive recovery practices.\nrecordId: LEND-002\nproducts:\n  - digital-lending\nrecordType: fraud-pattern\ntheme: social-engineering\nlifecycle:\n  - onboarding\n  - monitoring\n  - recovery\nactors:\n  - borrower\n  - regulated-entity\n  - lsp\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nPredatory digital lending apps abuse Android permissions to scrape borrowers' contact lists, photo galleries, call logs, and SMS history during onboarding. On missed or even upcoming repayments, abusive recovery agents or rogue apps weaponise that harvested data to call/message relatives, send doctored images, or threaten borrowers.\n\nRBI's *Digital Lending Directions, 2025* strictly restrict DLAs from accessing mobile phone resources such as files/media, contact lists, call logs, and telephony functions, limiting data collection to need-based, explicitly consented information.\n\n## Impact\n\n- **Borrowers:** Severe privacy violation, harassment, defamation, mental distress, and coerced repayment of inflated or unauthorised charges.\n- **REs & Legitimate LSPs:** App-store takedowns, regulatory penalties, law-enforcement scrutiny, and reputational contagion across the entire digital lending sector.\n\n## Common patterns\n\n- **Excessive permission prompts:** App refuses to advance the loan application unless the user grants Contacts, Storage/Photos, and Call Log permissions.\n- **One-time KYC bypass:** Camera/microphone/location accessed silently in the background instead of strictly once for onboarding/KYC with explicit consent.\n- **Rogue recovery harassment:** Third-party agents call borrower contacts outside permitted hours or impersonate law-enforcement/court officials.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Regulated Entity (RE) / LSP | Desist from accessing mobile resources such as files/media, contact lists, call logs, and telephony functions; allow only one-time access to camera, microphone, location, or necessary onboarding resources with explicit consent <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Obtain explicit, auditable borrower consent for data collection, provide a clear option to revoke consent and delete data (except statutory retention), and disclose recovery agent details before contacting borrowers <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Regulated Entity (RE) | Run automated Android APK manifest/permission scans on every partner DLA release before production rollout and monitor complaint text for harassment, contact-calling, or impersonation keywords. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** One-time camera/location access strictly during Video-KYC (V-KYC) or liveness verification, and OS-native file picker for manually uploading salary slips or bank statements.\n- **Signals needed:** APK manifest permission diff, consent-log timestamp and revocation state, recovery-call timestamps, and grievance complaint tags.\n- **Staging validation:** Inspect every candidate DLA APK build with automated permission linting; fail CI if `READ_CONTACTS`, `READ_CALL_LOG`, or broad media-read permissions are declared.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0\">RBI Notification 12854</a>. Applies to REs and their outsourced LSPs/DLAs.</li>\n</ol>\n"
+      "fullMarkdown": "---\ntitle: Predatory Loan Apps, Data Scraping & Coercive Recovery\ndescription: LEND-002 — Prohibited contact/photo/media access, non-consensual data harvesting, and abusive recovery practices.\nrecordId: LEND-002\nproducts:\n  - digital-lending\nrecordType: fraud-pattern\ntheme: social-engineering\nlifecycle:\n  - onboarding\n  - monitoring\n  - recovery\nactors:\n  - borrower\n  - regulated-entity\n  - lsp\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nPredatory digital lending apps abuse Android permissions to scrape borrowers' contact lists, photo galleries, call logs, and SMS history during onboarding. On missed or even upcoming repayments, abusive recovery agents or rogue apps weaponise that harvested data to call/message relatives, send doctored images, or threaten borrowers.\n\nRBI's *Digital Lending Directions, 2025* strictly restrict DLAs from accessing mobile phone resources such as files/media, contact lists, call logs, and telephony functions, limiting data collection to need-based, explicitly consented information.\n\n## Impact\n\n- **Borrowers:** Severe privacy violation, harassment, defamation, mental distress, and coerced repayment of inflated or unauthorised charges.\n- **REs & Legitimate LSPs:** App-store takedowns, regulatory penalties, law-enforcement scrutiny, and reputational contagion across the entire digital lending sector.\n\n## Common patterns\n\n- **Excessive permission prompts:** App refuses to advance the loan application unless the user grants Contacts, Storage/Photos, and Call Log permissions.\n- **One-time KYC bypass:** Camera/microphone/location accessed silently in the background instead of strictly once for onboarding/KYC with explicit consent.\n- **Rogue recovery harassment:** Third-party agents call borrower contacts outside permitted hours or impersonate law-enforcement/court officials.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Regulated Entity (RE) / LSP | Desist from accessing mobile resources such as files/media, contact lists, call logs, and telephony functions; allow only one-time access to camera, microphone, location, or necessary onboarding resources with explicit consent <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Obtain explicit, auditable borrower consent for data collection, provide a clear option to revoke consent and delete data (except statutory retention), and disclose recovery agent details before contacting borrowers <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Regulated Entity (RE) | Run automated Android APK manifest/permission scans on every partner DLA release before production rollout and monitor complaint text for harassment, contact-calling, or impersonation keywords. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** One-time camera/location access strictly during Video-KYC (V-KYC) or liveness verification, and OS-native file picker for manually uploading salary slips or bank statements.\n- **Signals needed:** APK manifest permission diff, consent-log timestamp and revocation state, recovery-call timestamps, and grievance complaint tags.\n- **Staging validation:** Inspect every candidate DLA APK build with automated permission linting; fail CI if `READ_CONTACTS`, `READ_CALL_LOG`, or broad media-read permissions are declared.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848\">RBI Master Direction 12848 (May 8, 2025)</a>. Applies to REs and their outsourced LSPs/DLAs.</li>\n</ol>\n"
     },
     {
       "recordId": "LEND-003",
@@ -1943,7 +1943,7 @@
       "blockerNote": "",
       "lastSourceCheck": "2026-12-28",
       "sourceLabels": [
-        "rbi.org.in/document/12854"
+        "rbi.org.in/document/12848"
       ],
       "sections": {
         "what_it_is": "Under RBI's *Digital Lending Directions, 2025*, all loan disbursements and repayments must move **directly** between the bank account of the Regulated Entity (RE) and the bank account of the borrower—never through a pass-through or pool account controlled by an LSP or third party (except narrowly permitted statutory or co-lending cases).\n\nViolations and operational failures occur when an LSP collects borrower EMIs into its own operating/nodal account, deducts undisclosed fees before forwarding loan proceeds, or disburses funds into a wallet/merchant account that is not the borrower's verified bank account.",
@@ -1951,7 +1951,7 @@
         "common_patterns": "- **Hidden fee netting:** Disbursal amount sent to the borrower is reduced by an LSP-level processing fee routed separately, diverging from the principal disclosed on the loan contract.\n- **LSP-controlled repayment wallet:** Borrowers repay into an LSP virtual account or wallet that sweeps to the RE in delayed batches, triggering false DPD/overdue flags.\n- **Non-borrower beneficiary payout:** Consumer-loan proceeds routed straight to an unrelated third-party account or unverified wallet without explicit end-use exception.",
         "what_to_do": "| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Regulated Entity (RE) | Route all disbursements and repayments directly between the borrower's bank account and the RE's bank account without third-party/LSP pool accounts, save explicitly exempted cases <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Ensure any fee or charge payable to an LSP is paid directly by the RE—never deducted from the borrower or collected into an LSP account <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Regulated Entity (RE) | Verify penny-drop/account-holder name match on the borrower's destination bank account before disbursement, and run automated daily checks ensuring 100% of repayment credits settle directly into RE-owned accounts. |",
         "watch_outs": "- **Legitimate lookalikes:** Specific RBI-permitted exceptions such as disbursals exclusively for statutory/regulatory mandates or direct merchant-settlement cases explicitly covered by the Directions (e.g. genuine education/health-purpose loans with documented controls).\n- **Signals needed:** Beneficiary IFSC/account hash, penny-drop name match score, disbursement UTR origin account, repayment credit account ID, and fee-invoice payer entity.\n- **Staging validation:** Attempt a disbursement to a pool/non-borrower account ID in staging and confirm automatic hard block prior to NEFT/IMPS/UPI dispatch.",
-        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0\">RBI Notification 12854</a>. Applies to REs and their outsourced LSPs/DLAs.</li>\n</ol>"
+        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848\">RBI Master Direction 12848 (May 8, 2025)</a>. Applies to REs and their outsourced LSPs/DLAs.</li>\n</ol>"
       },
       "controls": [
         {
@@ -1998,7 +1998,7 @@
           "sourceName": "RBI Digital Lending Directions, 2025",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`Notification 12854`",
+          "locator": "`Ch. III §9`",
           "scope": "REs & LSPs; in force",
           "result": "`verified`"
         },
@@ -2009,7 +2009,7 @@
           "sourceName": "RBI Digital Lending Directions, 2025",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`Notification 12854`",
+          "locator": "`Ch. III §9`",
           "scope": "REs & LSPs",
           "result": "`verified`"
         },
@@ -2025,7 +2025,7 @@
           "result": "`verified`"
         }
       ],
-      "fullMarkdown": "---\ntitle: Direct Disbursement Bypass & Pool Account Risk\ndescription: LEND-003 — Prohibited pass-through/pool accounts between REs and borrowers, misrouted repayments, and fee-netting errors.\nrecordId: LEND-003\nproducts:\n  - digital-lending\nrecordType: operational-failure\ntheme: reconciliation-disputes-protection\nlifecycle:\n  - settlement\n  - reconciliation\n  - dispute\nactors:\n  - regulated-entity\n  - lsp\n  - borrower\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nUnder RBI's *Digital Lending Directions, 2025*, all loan disbursements and repayments must move **directly** between the bank account of the Regulated Entity (RE) and the bank account of the borrower—never through a pass-through or pool account controlled by an LSP or third party (except narrowly permitted statutory or co-lending cases).\n\nViolations and operational failures occur when an LSP collects borrower EMIs into its own operating/nodal account, deducts undisclosed fees before forwarding loan proceeds, or disburses funds into a wallet/merchant account that is not the borrower's verified bank account.\n\n## Impact\n\n- **Borrowers:** Delayed EMI credit causing wrongful late fees/adverse bureau marks, missing loan proceeds, and disputed deductions.\n- **REs & LSPs:** Direct breach of RBI Digital Lending Directions, reconciliation breakdowns, and risk of fund misappropriation if the LSP faces insolvency or fraud.\n\n## Common patterns\n\n- **Hidden fee netting:** Disbursal amount sent to the borrower is reduced by an LSP-level processing fee routed separately, diverging from the principal disclosed on the loan contract.\n- **LSP-controlled repayment wallet:** Borrowers repay into an LSP virtual account or wallet that sweeps to the RE in delayed batches, triggering false DPD/overdue flags.\n- **Non-borrower beneficiary payout:** Consumer-loan proceeds routed straight to an unrelated third-party account or unverified wallet without explicit end-use exception.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Regulated Entity (RE) | Route all disbursements and repayments directly between the borrower's bank account and the RE's bank account without third-party/LSP pool accounts, save explicitly exempted cases <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Ensure any fee or charge payable to an LSP is paid directly by the RE—never deducted from the borrower or collected into an LSP account <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Regulated Entity (RE) | Verify penny-drop/account-holder name match on the borrower's destination bank account before disbursement, and run automated daily checks ensuring 100% of repayment credits settle directly into RE-owned accounts. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Specific RBI-permitted exceptions such as disbursals exclusively for statutory/regulatory mandates or direct merchant-settlement cases explicitly covered by the Directions (e.g. genuine education/health-purpose loans with documented controls).\n- **Signals needed:** Beneficiary IFSC/account hash, penny-drop name match score, disbursement UTR origin account, repayment credit account ID, and fee-invoice payer entity.\n- **Staging validation:** Attempt a disbursement to a pool/non-borrower account ID in staging and confirm automatic hard block prior to NEFT/IMPS/UPI dispatch.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0\">RBI Notification 12854</a>. Applies to REs and their outsourced LSPs/DLAs.</li>\n</ol>\n"
+      "fullMarkdown": "---\ntitle: Direct Disbursement Bypass & Pool Account Risk\ndescription: LEND-003 — Prohibited pass-through/pool accounts between REs and borrowers, misrouted repayments, and fee-netting errors.\nrecordId: LEND-003\nproducts:\n  - digital-lending\nrecordType: operational-failure\ntheme: reconciliation-disputes-protection\nlifecycle:\n  - settlement\n  - reconciliation\n  - dispute\nactors:\n  - regulated-entity\n  - lsp\n  - borrower\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nUnder RBI's *Digital Lending Directions, 2025*, all loan disbursements and repayments must move **directly** between the bank account of the Regulated Entity (RE) and the bank account of the borrower—never through a pass-through or pool account controlled by an LSP or third party (except narrowly permitted statutory or co-lending cases).\n\nViolations and operational failures occur when an LSP collects borrower EMIs into its own operating/nodal account, deducts undisclosed fees before forwarding loan proceeds, or disburses funds into a wallet/merchant account that is not the borrower's verified bank account.\n\n## Impact\n\n- **Borrowers:** Delayed EMI credit causing wrongful late fees/adverse bureau marks, missing loan proceeds, and disputed deductions.\n- **REs & LSPs:** Direct breach of RBI Digital Lending Directions, reconciliation breakdowns, and risk of fund misappropriation if the LSP faces insolvency or fraud.\n\n## Common patterns\n\n- **Hidden fee netting:** Disbursal amount sent to the borrower is reduced by an LSP-level processing fee routed separately, diverging from the principal disclosed on the loan contract.\n- **LSP-controlled repayment wallet:** Borrowers repay into an LSP virtual account or wallet that sweeps to the RE in delayed batches, triggering false DPD/overdue flags.\n- **Non-borrower beneficiary payout:** Consumer-loan proceeds routed straight to an unrelated third-party account or unverified wallet without explicit end-use exception.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Regulated Entity (RE) | Route all disbursements and repayments directly between the borrower's bank account and the RE's bank account without third-party/LSP pool accounts, save explicitly exempted cases <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Ensure any fee or charge payable to an LSP is paid directly by the RE—never deducted from the borrower or collected into an LSP account <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Regulated Entity (RE) | Verify penny-drop/account-holder name match on the borrower's destination bank account before disbursement, and run automated daily checks ensuring 100% of repayment credits settle directly into RE-owned accounts. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Specific RBI-permitted exceptions such as disbursals exclusively for statutory/regulatory mandates or direct merchant-settlement cases explicitly covered by the Directions (e.g. genuine education/health-purpose loans with documented controls).\n- **Signals needed:** Beneficiary IFSC/account hash, penny-drop name match score, disbursement UTR origin account, repayment credit account ID, and fee-invoice payer entity.\n- **Staging validation:** Attempt a disbursement to a pool/non-borrower account ID in staging and confirm automatic hard block prior to NEFT/IMPS/UPI dispatch.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848\">RBI Master Direction 12848 (May 8, 2025)</a>. Applies to REs and their outsourced LSPs/DLAs.</li>\n</ol>\n"
     },
     {
       "recordId": "LEND-004",
@@ -2059,7 +2059,7 @@
       "blockerNote": "",
       "lastSourceCheck": "2026-12-28",
       "sourceLabels": [
-        "rbi.org.in/document/12854"
+        "rbi.org.in/document/12848"
       ],
       "sections": {
         "what_it_is": "A Key Fact Statement (KFS) summarises the true, all-inclusive cost of a digital loan in standardised plain language before the borrower signs—including the **Annual Percentage Rate (APR)**, repayment schedule, penal charges, cooling-off/look-up period, and grievance officer details.\n\nAPR deception and hidden-charge failures happen when a DLA advertises a low flat monthly rate, omits mandatory third-party/insurance/platform fees from the APR calculation, buries the KFS behind post-disbursal screens, or blocks borrowers from exercising the penalty-free cooling-off window.",
@@ -2067,7 +2067,7 @@
         "common_patterns": "- **Flat-rate vs. APR headline:** App markets \"1.5% per month\" prominently while omitting processing fees, broken-period interest, and GST that push true APR far higher.\n- **Pre-checked add-ons:** Credit-shield insurance, legal-help packages, or credit-report subscriptions bundled silently into the disbursed principal.\n- **Missing cooling-off exit:** Borrower tries to cancel within the look-up period but is charged foreclosure penalties instead of only proportionate APR plus principal.",
         "what_to_do": "| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Regulated Entity (RE) | Deliver a standardised Key Fact Statement (KFS) to the borrower **before** executing the loan contract, including all-inclusive APR, recovery mechanism, grievance officer, and cooling-off period <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Ensure no fee or charge not disclosed in the KFS is levied at any stage of the loan, and allow borrowers a penalty-free cooling-off/look-up period (paying only principal and proportionate APR) <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Regulated Entity (RE) | Generate KFS PDFs deterministically from the core LMS (never hardcoded in LSP UI), prohibit pre-checked add-on checkboxes, and archive signed KFS delivery hashes before triggering disbursal. |",
         "watch_outs": "- **Legitimate lookalikes:** Optional borrower-selected insurance or value-added services where consent is explicitly opt-in, separately priced, and transparently included in the KFS.\n- **Signals needed:** KFS generation timestamp, KFS hash, borrower acknowledgement timestamp, disbursal timestamp (must be strictly *after* KFS ack), APR formula inputs, and cooling-off request flag.\n- **Staging validation:** Confirm the loan engine blocks disbursal if KFS acknowledgement timestamp is missing, and verify an automated APR unit test includes processing fees and insurance add-ons accurately.",
-        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0\">RBI Notification 12854</a>. Applies to REs and their outsourced LSPs/DLAs.</li>\n</ol>"
+        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848\">RBI Master Direction 12848 (May 8, 2025)</a>. Applies to REs and their outsourced LSPs/DLAs.</li>\n</ol>"
       },
       "controls": [
         {
@@ -2114,7 +2114,7 @@
           "sourceName": "RBI Digital Lending Directions, 2025",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`Notification 12854`",
+          "locator": "`RBI/2025-26/36`",
           "scope": "REs & LSPs/DLAs",
           "result": "`verified`"
         },
@@ -2125,7 +2125,7 @@
           "sourceName": "RBI Digital Lending Directions, 2025",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`Notification 12854`",
+          "locator": "`RBI/2025-26/36`",
           "scope": "REs & LSPs/DLAs",
           "result": "`verified`"
         },
@@ -2141,7 +2141,7 @@
           "result": "`verified`"
         }
       ],
-      "fullMarkdown": "---\ntitle: Key Fact Statement (KFS), APR Deception & Hidden Charges\ndescription: LEND-004 — Missing or misleading KFS, understated APR, undisclosed penal/third-party fees, and cooling-off violations.\nrecordId: LEND-004\nproducts:\n  - digital-lending\nrecordType: operational-failure\ntheme: social-engineering\nlifecycle:\n  - onboarding\n  - servicing\n  - dispute\nactors:\n  - borrower\n  - regulated-entity\n  - lsp\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nA Key Fact Statement (KFS) summarises the true, all-inclusive cost of a digital loan in standardised plain language before the borrower signs—including the **Annual Percentage Rate (APR)**, repayment schedule, penal charges, cooling-off/look-up period, and grievance officer details.\n\nAPR deception and hidden-charge failures happen when a DLA advertises a low flat monthly rate, omits mandatory third-party/insurance/platform fees from the APR calculation, buries the KFS behind post-disbursal screens, or blocks borrowers from exercising the penalty-free cooling-off window.\n\n## Impact\n\n- **Borrowers:** Significantly higher effective borrowing cost than advertised, surprise deductions at disbursal, and unexpected exit penalties.\n- **REs & LSPs:** Regulatory enforcement for unfair lending practices, forced fee refunds, Ombudsman escalations, and loss of borrower trust.\n\n## Common patterns\n\n- **Flat-rate vs. APR headline:** App markets \"1.5% per month\" prominently while omitting processing fees, broken-period interest, and GST that push true APR far higher.\n- **Pre-checked add-ons:** Credit-shield insurance, legal-help packages, or credit-report subscriptions bundled silently into the disbursed principal.\n- **Missing cooling-off exit:** Borrower tries to cancel within the look-up period but is charged foreclosure penalties instead of only proportionate APR plus principal.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Regulated Entity (RE) | Deliver a standardised Key Fact Statement (KFS) to the borrower **before** executing the loan contract, including all-inclusive APR, recovery mechanism, grievance officer, and cooling-off period <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Ensure no fee or charge not disclosed in the KFS is levied at any stage of the loan, and allow borrowers a penalty-free cooling-off/look-up period (paying only principal and proportionate APR) <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Regulated Entity (RE) | Generate KFS PDFs deterministically from the core LMS (never hardcoded in LSP UI), prohibit pre-checked add-on checkboxes, and archive signed KFS delivery hashes before triggering disbursal. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Optional borrower-selected insurance or value-added services where consent is explicitly opt-in, separately priced, and transparently included in the KFS.\n- **Signals needed:** KFS generation timestamp, KFS hash, borrower acknowledgement timestamp, disbursal timestamp (must be strictly *after* KFS ack), APR formula inputs, and cooling-off request flag.\n- **Staging validation:** Confirm the loan engine blocks disbursal if KFS acknowledgement timestamp is missing, and verify an automated APR unit test includes processing fees and insurance add-ons accurately.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0\">RBI Notification 12854</a>. Applies to REs and their outsourced LSPs/DLAs.</li>\n</ol>\n"
+      "fullMarkdown": "---\ntitle: Key Fact Statement (KFS), APR Deception & Hidden Charges\ndescription: LEND-004 — Missing or misleading KFS, understated APR, undisclosed penal/third-party fees, and cooling-off violations.\nrecordId: LEND-004\nproducts:\n  - digital-lending\nrecordType: operational-failure\ntheme: social-engineering\nlifecycle:\n  - onboarding\n  - servicing\n  - dispute\nactors:\n  - borrower\n  - regulated-entity\n  - lsp\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nA Key Fact Statement (KFS) summarises the true, all-inclusive cost of a digital loan in standardised plain language before the borrower signs—including the **Annual Percentage Rate (APR)**, repayment schedule, penal charges, cooling-off/look-up period, and grievance officer details.\n\nAPR deception and hidden-charge failures happen when a DLA advertises a low flat monthly rate, omits mandatory third-party/insurance/platform fees from the APR calculation, buries the KFS behind post-disbursal screens, or blocks borrowers from exercising the penalty-free cooling-off window.\n\n## Impact\n\n- **Borrowers:** Significantly higher effective borrowing cost than advertised, surprise deductions at disbursal, and unexpected exit penalties.\n- **REs & LSPs:** Regulatory enforcement for unfair lending practices, forced fee refunds, Ombudsman escalations, and loss of borrower trust.\n\n## Common patterns\n\n- **Flat-rate vs. APR headline:** App markets \"1.5% per month\" prominently while omitting processing fees, broken-period interest, and GST that push true APR far higher.\n- **Pre-checked add-ons:** Credit-shield insurance, legal-help packages, or credit-report subscriptions bundled silently into the disbursed principal.\n- **Missing cooling-off exit:** Borrower tries to cancel within the look-up period but is charged foreclosure penalties instead of only proportionate APR plus principal.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Regulated Entity (RE) | Deliver a standardised Key Fact Statement (KFS) to the borrower **before** executing the loan contract, including all-inclusive APR, recovery mechanism, grievance officer, and cooling-off period <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Ensure no fee or charge not disclosed in the KFS is levied at any stage of the loan, and allow borrowers a penalty-free cooling-off/look-up period (paying only principal and proportionate APR) <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Regulated Entity (RE) | Generate KFS PDFs deterministically from the core LMS (never hardcoded in LSP UI), prohibit pre-checked add-on checkboxes, and archive signed KFS delivery hashes before triggering disbursal. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Optional borrower-selected insurance or value-added services where consent is explicitly opt-in, separately priced, and transparently included in the KFS.\n- **Signals needed:** KFS generation timestamp, KFS hash, borrower acknowledgement timestamp, disbursal timestamp (must be strictly *after* KFS ack), APR formula inputs, and cooling-off request flag.\n- **Staging validation:** Confirm the loan engine blocks disbursal if KFS acknowledgement timestamp is missing, and verify an automated APR unit test includes processing fees and insurance add-ons accurately.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848\">RBI Master Direction 12848 (May 8, 2025)</a>. Applies to REs and their outsourced LSPs/DLAs.</li>\n</ol>\n"
     },
     {
       "recordId": "LEND-OVERVIEW",
@@ -2176,7 +2176,7 @@
       "blockerNote": "",
       "lastSourceCheck": "2026-12-28",
       "sourceLabels": [
-        "rbi.org.in/document/12854"
+        "rbi.org.in/document/12848"
       ],
       "sections": {
         "what_it_is": "Indian digital lending separates licensed lenders (**Regulated Entities / REs** — banks and NBFCs) from technology and distribution partners (**Lending Service Providers / LSPs**) and customer-facing apps (**Digital Lending Apps / DLAs**). Under RBI's *Digital Lending Directions, 2025* (which consolidated earlier 2022 guidelines and 2023 DLG rules), all loan disbursements and repayments must flow **directly** between the borrower's bank account and the RE's bank account—without passing through an LSP's pool account.",
@@ -2184,7 +2184,7 @@
         "common_patterns": "- **Blurred lender accountability:** Borrower sees only the DLA brand and does not know which RBI-regulated bank or NBFC actually holds the loan.\n- **Multi-lender marketplace steering:** An LSP aggregates multiple RE offers without showing all matching offers neutrally or disclosing which lender pays higher commissions.\n- **Unregistered / shadow DLAs:** Unauthorized apps impersonate licensed NBFCs using copied names or stale NOC letters.",
         "what_to_do": "| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Regulated Entity (RE) | Retain full compliance and supervisory responsibility for all activities outsourced to LSPs/DLAs and disclose active LSPs/DLAs publicly on the RE website <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) / LSP | Route all disbursements and repayments directly between the borrower's and RE's bank accounts without third-party pool/pass-through accounts <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Provide a dedicated grievance redressal officer for both RE and LSP channels and ensure loan-disbursal disclosures include a Key Fact Statement (KFS) <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Regulated Entity (RE) | Maintain a live inventory of every LSP/DLA package name, APK signing hash, and approved store listing; audit partner UI flows quarterly against approved KFS and consent templates. |",
         "watch_outs": "- **Legitimate lookalikes:** Co-lending arrangements between two REs using regulated escrow mechanisms, and statutory-only exceptions explicitly permitted by RBI Directions.\n- **Signals needed:** RE-LSP contract ID, DLA package name/URL, disbursement UTR destination check, KFS delivery timestamp, and nodal grievance officer link.\n- **Staging validation:** Confirm every loan flow displays the RE name prominently prior to acceptance and verifies disbursement account ownership before payout.",
-        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0\">RBI Notification 12854</a>. Consolidates Digital Lending Guidelines (2022) and Default Loss Guarantee Guidelines (2023); applies to commercial banks, UCBs, StCBs, DCCBs, AIFIs, and NBFCs.</li>\n</ol>"
+        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848\">RBI Master Direction 12848 (May 8, 2025)</a>. Consolidates Digital Lending Guidelines (2022) and Default Loss Guarantee Guidelines (2023); applies to commercial banks, UCBs, StCBs, DCCBs, AIFIs, and NBFCs.</li>\n</ol>"
       },
       "controls": [
         {
@@ -2243,7 +2243,7 @@
           "sourceName": "RBI Digital Lending Directions, 2025",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`Notification 12854`",
+          "locator": "`RBI/2025-26/36`",
           "scope": "Banks, NBFCs, AIFIs, and their LSPs/DLAs; in force",
           "result": "`verified`"
         },
@@ -2254,7 +2254,7 @@
           "sourceName": "RBI Digital Lending Directions, 2025",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`Notification 12854`",
+          "locator": "`RBI/2025-26/36`",
           "scope": "REs & LSPs",
           "result": "`verified`"
         },
@@ -2270,7 +2270,7 @@
           "result": "`verified`"
         }
       ],
-      "fullMarkdown": "---\ntitle: Digital Lending Ecosystem — REs, LSPs & DLAs\ndescription: LEND-OVERVIEW — Architecture and risk boundaries across Regulated Entities, Lending Service Providers, and Digital Lending Apps.\nrecordId: LEND-OVERVIEW\nproducts:\n  - digital-lending\nrecordType: explainer\ntheme: overview\nlifecycle:\n  - onboarding\n  - processing\n  - settlement\n  - servicing\nactors:\n  - regulated-entity\n  - lsp\n  - borrower\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nIndian digital lending separates licensed lenders (**Regulated Entities / REs** — banks and NBFCs) from technology and distribution partners (**Lending Service Providers / LSPs**) and customer-facing apps (**Digital Lending Apps / DLAs**). Under RBI's *Digital Lending Directions, 2025* (which consolidated earlier 2022 guidelines and 2023 DLG rules), all loan disbursements and repayments must flow **directly** between the borrower's bank account and the RE's bank account—without passing through an LSP's pool account.\n\n## Impact\n\n- **Borrowers:** Rely on clear lender identity, transparent Annual Percentage Rate (APR) disclosures, strict data privacy, and fair recovery practices.\n- **REs (Banks/NBFCs):** Remain fully responsible for every outsourced function performed by an LSP/DLA, including KYC, underwriting, data security, and collections conduct.\n- **LSPs:** Face immediate partnership termination and enforcement risk for undisclosed charges, excessive mobile-data scraping, or pool-account handling.\n\n## Common patterns\n\n- **Blurred lender accountability:** Borrower sees only the DLA brand and does not know which RBI-regulated bank or NBFC actually holds the loan.\n- **Multi-lender marketplace steering:** An LSP aggregates multiple RE offers without showing all matching offers neutrally or disclosing which lender pays higher commissions.\n- **Unregistered / shadow DLAs:** Unauthorized apps impersonate licensed NBFCs using copied names or stale NOC letters.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Regulated Entity (RE) | Retain full compliance and supervisory responsibility for all activities outsourced to LSPs/DLAs and disclose active LSPs/DLAs publicly on the RE website <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) / LSP | Route all disbursements and repayments directly between the borrower's and RE's bank accounts without third-party pool/pass-through accounts <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Provide a dedicated grievance redressal officer for both RE and LSP channels and ensure loan-disbursal disclosures include a Key Fact Statement (KFS) <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Regulated Entity (RE) | Maintain a live inventory of every LSP/DLA package name, APK signing hash, and approved store listing; audit partner UI flows quarterly against approved KFS and consent templates. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Co-lending arrangements between two REs using regulated escrow mechanisms, and statutory-only exceptions explicitly permitted by RBI Directions.\n- **Signals needed:** RE-LSP contract ID, DLA package name/URL, disbursement UTR destination check, KFS delivery timestamp, and nodal grievance officer link.\n- **Staging validation:** Confirm every loan flow displays the RE name prominently prior to acceptance and verifies disbursement account ownership before payout.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12854&Mode=0\">RBI Notification 12854</a>. Consolidates Digital Lending Guidelines (2022) and Default Loss Guarantee Guidelines (2023); applies to commercial banks, UCBs, StCBs, DCCBs, AIFIs, and NBFCs.</li>\n</ol>\n"
+      "fullMarkdown": "---\ntitle: Digital Lending Ecosystem — REs, LSPs & DLAs\ndescription: LEND-OVERVIEW — Architecture and risk boundaries across Regulated Entities, Lending Service Providers, and Digital Lending Apps.\nrecordId: LEND-OVERVIEW\nproducts:\n  - digital-lending\nrecordType: explainer\ntheme: overview\nlifecycle:\n  - onboarding\n  - processing\n  - settlement\n  - servicing\nactors:\n  - regulated-entity\n  - lsp\n  - borrower\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nIndian digital lending separates licensed lenders (**Regulated Entities / REs** — banks and NBFCs) from technology and distribution partners (**Lending Service Providers / LSPs**) and customer-facing apps (**Digital Lending Apps / DLAs**). Under RBI's *Digital Lending Directions, 2025* (which consolidated earlier 2022 guidelines and 2023 DLG rules), all loan disbursements and repayments must flow **directly** between the borrower's bank account and the RE's bank account—without passing through an LSP's pool account.\n\n## Impact\n\n- **Borrowers:** Rely on clear lender identity, transparent Annual Percentage Rate (APR) disclosures, strict data privacy, and fair recovery practices.\n- **REs (Banks/NBFCs):** Remain fully responsible for every outsourced function performed by an LSP/DLA, including KYC, underwriting, data security, and collections conduct.\n- **LSPs:** Face immediate partnership termination and enforcement risk for undisclosed charges, excessive mobile-data scraping, or pool-account handling.\n\n## Common patterns\n\n- **Blurred lender accountability:** Borrower sees only the DLA brand and does not know which RBI-regulated bank or NBFC actually holds the loan.\n- **Multi-lender marketplace steering:** An LSP aggregates multiple RE offers without showing all matching offers neutrally or disclosing which lender pays higher commissions.\n- **Unregistered / shadow DLAs:** Unauthorized apps impersonate licensed NBFCs using copied names or stale NOC letters.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Regulated Entity (RE) | Retain full compliance and supervisory responsibility for all activities outsourced to LSPs/DLAs and disclose active LSPs/DLAs publicly on the RE website <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) / LSP | Route all disbursements and repayments directly between the borrower's and RE's bank accounts without third-party pool/pass-through accounts <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Regulated Entity (RE) | Provide a dedicated grievance redressal officer for both RE and LSP channels and ensure loan-disbursal disclosures include a Key Fact Statement (KFS) <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Regulated Entity (RE) | Maintain a live inventory of every LSP/DLA package name, APK signing hash, and approved store listing; audit partner UI flows quarterly against approved KFS and consent templates. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Co-lending arrangements between two REs using regulated escrow mechanisms, and statutory-only exceptions explicitly permitted by RBI Directions.\n- **Signals needed:** RE-LSP contract ID, DLA package name/URL, disbursement UTR destination check, KFS delivery timestamp, and nodal grievance officer link.\n- **Staging validation:** Confirm every loan flow displays the RE name prominently prior to acceptance and verifies disbursement account ownership before payout.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Reserve Bank of India (Digital Lending) Directions, 2025</em> (May 8, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848\">RBI Master Direction 12848 (May 8, 2025)</a>. Consolidates Digital Lending Guidelines (2022) and Default Loss Guarantee Guidelines (2023); applies to commercial banks, UCBs, StCBs, DCCBs, AIFIs, and NBFCs.</li>\n</ol>\n"
     },
     {
       "recordId": "PA-001",
@@ -2303,7 +2303,7 @@
       "blockerNote": "",
       "lastSourceCheck": "2026-12-28",
       "sourceLabels": [
-        "rbi.org.in/document/12852"
+        "rbi.org.in/document/12896"
       ],
       "sections": {
         "what_it_is": "Shell merchant onboarding happens when bad actors register a seemingly legitimate storefront or services firm with a Payment Aggregator (PA) to obtain live checkout APIs or payment links. They pass weak KYC checks using rented/stolen documents, template websites, or bypassed Contact Point Verification (CPV), then funnel proceeds from phishing, fake investments, or prohibited activities through the merchant ID (MID).",
@@ -2311,7 +2311,7 @@
         "common_patterns": "- **Template storefront swap:** Merchant presents a clean e-commerce template during underwriting (with dummy products and copied policies), then swaps content or redirects payment links after approval.\n- **Rented / nominee directors:** Freshly incorporated private limited companies or sole proprietorships with zero digital footprint and shared registered addresses/phone numbers.\n- **Missing or spoofed CPV:** Onboarding skips physical/video Contact Point Verification for higher-risk tiers or accepts static photographs without geo-tag verification.",
         "what_to_do": "| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Payment Aggregator | Complete Customer Due Diligence (CDD), PAN/CKYCR verification, and background checks before activating live collection and settlement <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Verify that the merchant's website/app accurately reflects the declared business, pricing, refund, and privacy policies, and prohibits banned/illegal goods <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Payment Aggregator | Perform automated domain-age checks, graph-link new applicants by bank account/phone/address/IP, and re-crawl active checkout domains periodically after go-live. |\n| Atlas guidance | Payment Aggregator | Place newly onboarded MIDs under initial velocity caps and delayed settlement reserves until genuine transaction history builds. |",
         "watch_outs": "- **Legitimate lookalikes:** Early-stage startups with fresh domains, D2C brands launching via Shopify/WooCommerce templates, and shared coworking-space addresses.\n- **Signals needed:** Domain WHOIS age, beneficial-owner graph links, CPV geo-tag timestamp, initial ticket-size distribution, and post-approval website diff scores.\n- **Staging validation:** Test onboarding with a mismatched MCC/website description and duplicate director phone/bank account; verify escalation to manual underwriting before live keys issue.",
-        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852\">RBI Notification 12852</a>. Applies to authorised bank and non-bank PAs.</li>\n</ol>"
+        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896\">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>. Applies to authorised bank and non-bank PAs.</li>\n</ol>"
       },
       "controls": [
         {
@@ -2368,7 +2368,7 @@
           "sourceName": "RBI Master Direction – Regulation of Payment Aggregators (2025)",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`RBI/DPSS/2025-26/141`",
+          "locator": "`Ch. IV §§13, 15`",
           "scope": "Bank & non-bank PAs",
           "result": "`verified`"
         },
@@ -2384,7 +2384,7 @@
           "result": "`verified`"
         }
       ],
-      "fullMarkdown": "---\ntitle: Shell Merchant Onboarding & CDD Failures\ndescription: PA-001 — Dummy websites, incomplete KYB/CDD, Contact Point Verification gaps, and impersonated merchant entities.\nrecordId: PA-001\nproducts:\n  - payment-aggregator\nrecordType: fraud-pattern\ntheme: monitoring-mules-merchants\nlifecycle:\n  - onboarding\n  - monitoring\nactors:\n  - payment-aggregator\n  - merchant\n  - acquirer-bank\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nShell merchant onboarding happens when bad actors register a seemingly legitimate storefront or services firm with a Payment Aggregator (PA) to obtain live checkout APIs or payment links. They pass weak KYC checks using rented/stolen documents, template websites, or bypassed Contact Point Verification (CPV), then funnel proceeds from phishing, fake investments, or prohibited activities through the merchant ID (MID).\n\n## Impact\n\n- **PAs & Sponsor Banks:** Regulatory penalties, enforcement actions on onboarding freezes, reputational damage, and unrecovered chargeback liabilities after the shell disappears.\n- **Customers:** Direct loss to scam storefronts displaying trusted bank/PA checkout seals.\n\n## Common patterns\n\n- **Template storefront swap:** Merchant presents a clean e-commerce template during underwriting (with dummy products and copied policies), then swaps content or redirects payment links after approval.\n- **Rented / nominee directors:** Freshly incorporated private limited companies or sole proprietorships with zero digital footprint and shared registered addresses/phone numbers.\n- **Missing or spoofed CPV:** Onboarding skips physical/video Contact Point Verification for higher-risk tiers or accepts static photographs without geo-tag verification.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Payment Aggregator | Complete Customer Due Diligence (CDD), PAN/CKYCR verification, and background checks before activating live collection and settlement <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Verify that the merchant's website/app accurately reflects the declared business, pricing, refund, and privacy policies, and prohibits banned/illegal goods <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Payment Aggregator | Perform automated domain-age checks, graph-link new applicants by bank account/phone/address/IP, and re-crawl active checkout domains periodically after go-live. |\n| Atlas guidance | Payment Aggregator | Place newly onboarded MIDs under initial velocity caps and delayed settlement reserves until genuine transaction history builds. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Early-stage startups with fresh domains, D2C brands launching via Shopify/WooCommerce templates, and shared coworking-space addresses.\n- **Signals needed:** Domain WHOIS age, beneficial-owner graph links, CPV geo-tag timestamp, initial ticket-size distribution, and post-approval website diff scores.\n- **Staging validation:** Test onboarding with a mismatched MCC/website description and duplicate director phone/bank account; verify escalation to manual underwriting before live keys issue.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852\">RBI Notification 12852</a>. Applies to authorised bank and non-bank PAs.</li>\n</ol>\n"
+      "fullMarkdown": "---\ntitle: Shell Merchant Onboarding & CDD Failures\ndescription: PA-001 — Dummy websites, incomplete KYB/CDD, Contact Point Verification gaps, and impersonated merchant entities.\nrecordId: PA-001\nproducts:\n  - payment-aggregator\nrecordType: fraud-pattern\ntheme: monitoring-mules-merchants\nlifecycle:\n  - onboarding\n  - monitoring\nactors:\n  - payment-aggregator\n  - merchant\n  - acquirer-bank\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nShell merchant onboarding happens when bad actors register a seemingly legitimate storefront or services firm with a Payment Aggregator (PA) to obtain live checkout APIs or payment links. They pass weak KYC checks using rented/stolen documents, template websites, or bypassed Contact Point Verification (CPV), then funnel proceeds from phishing, fake investments, or prohibited activities through the merchant ID (MID).\n\n## Impact\n\n- **PAs & Sponsor Banks:** Regulatory penalties, enforcement actions on onboarding freezes, reputational damage, and unrecovered chargeback liabilities after the shell disappears.\n- **Customers:** Direct loss to scam storefronts displaying trusted bank/PA checkout seals.\n\n## Common patterns\n\n- **Template storefront swap:** Merchant presents a clean e-commerce template during underwriting (with dummy products and copied policies), then swaps content or redirects payment links after approval.\n- **Rented / nominee directors:** Freshly incorporated private limited companies or sole proprietorships with zero digital footprint and shared registered addresses/phone numbers.\n- **Missing or spoofed CPV:** Onboarding skips physical/video Contact Point Verification for higher-risk tiers or accepts static photographs without geo-tag verification.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Payment Aggregator | Complete Customer Due Diligence (CDD), PAN/CKYCR verification, and background checks before activating live collection and settlement <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Verify that the merchant's website/app accurately reflects the declared business, pricing, refund, and privacy policies, and prohibits banned/illegal goods <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Payment Aggregator | Perform automated domain-age checks, graph-link new applicants by bank account/phone/address/IP, and re-crawl active checkout domains periodically after go-live. |\n| Atlas guidance | Payment Aggregator | Place newly onboarded MIDs under initial velocity caps and delayed settlement reserves until genuine transaction history builds. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Early-stage startups with fresh domains, D2C brands launching via Shopify/WooCommerce templates, and shared coworking-space addresses.\n- **Signals needed:** Domain WHOIS age, beneficial-owner graph links, CPV geo-tag timestamp, initial ticket-size distribution, and post-approval website diff scores.\n- **Staging validation:** Test onboarding with a mismatched MCC/website description and duplicate director phone/bank account; verify escalation to manual underwriting before live keys issue.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896\">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>. Applies to authorised bank and non-bank PAs.</li>\n</ol>\n"
     },
     {
       "recordId": "PA-002",
@@ -2418,7 +2418,7 @@
       "blockerNote": "",
       "lastSourceCheck": "2026-12-28",
       "sourceLabels": [
-        "rbi.org.in/document/12852"
+        "rbi.org.in/document/12896"
       ],
       "sections": {
         "what_it_is": "Transaction laundering occurs when an undisclosed or prohibited business (such as illegal real-money betting, unlicensed lending, or adult/counterfeit goods) funnels its customer collections through a Payment Aggregator (PA) account approved for a benign Merchant Category Code (MCC) such as education, IT consulting, or apparel e-commerce.\n\nBecause the checkout API is embedded via hidden redirects, iframes, or dynamic payment links, the true source of traffic is obscured unless the PA inspects HTTP referrers, behavioral volume patterns, and recurring post-onboarding site content.",
@@ -2426,7 +2426,7 @@
         "common_patterns": "- **Payment-link cloaking:** Clean e-commerce site approved during onboarding; real collections happen via standalone payment links sent inside Telegram/WhatsApp groups.\n- **Round-amount gaming bursts:** Declared apparel/edtech merchant suddenly processes 24×7 round-value transactions (₹100, ₹500, ₹1,000, ₹5,000) with high night-time volume and near-zero refund rates.\n- **Sub-merchant pass-through:** Approved reseller aggregates payments on behalf of dozens of undisclosed third-party websites using a single MID.",
         "what_to_do": "| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Payment Aggregator | Ensure onboarded merchants do not transact outside approved business scope or prohibited/illegal categories, and perform ongoing merchant monitoring <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Maintain transaction-level audit trails and report suspicious activity as required under applicable AML/PMLA obligations <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Payment Aggregator | Alert on MCC mismatches: sudden volume spikes, round-amount concentration, abnormal 24×7/late-night activity, unusual HTTP referrers, and high payer-diversity with near-zero cart metadata. |\n| Atlas guidance | Payment Aggregator | Perform periodic test purchases and automated referrer/domain-drift checks to verify checkout traffic originates from the approved domain. |",
         "watch_outs": "- **Legitimate lookalikes:** Festival flash sales, digital donation drives with fixed tiers (₹500/₹1,000), and ticketing/event portals with bursty off-hours traffic.\n- **Signals needed:** HTTP referrer URL, declared MCC vs. actual SKU/amount distribution, hour-of-day histogram, unique payer-to-ticket ratio, and refund/dispute ratio.\n- **Staging validation:** Inject a synthetic sudden shift from daytime varied retail tickets to round-number late-night bursts from an unregistered referrer domain; confirm risk alert and settlement-hold trigger.",
-        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852\">RBI Notification 12852</a>. Applies to authorised bank and non-bank PAs.</li>\n</ol>"
+        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896\">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>. Applies to authorised bank and non-bank PAs.</li>\n</ol>"
       },
       "controls": [
         {
@@ -2483,7 +2483,7 @@
           "sourceName": "RBI Master Direction – Regulation of Payment Aggregators (2025)",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`RBI/DPSS/2025-26/141`",
+          "locator": "`Ch. IV §§13–14`",
           "scope": "Bank & non-bank PAs",
           "result": "`verified`"
         },
@@ -2499,7 +2499,7 @@
           "result": "`verified`"
         }
       ],
-      "fullMarkdown": "---\ntitle: Merchant Transaction Laundering & MCC Misuse\ndescription: PA-002 — Routing high-risk or prohibited payments (betting, illegal lending, crypto) through approved e-commerce MIDs.\nrecordId: PA-002\nproducts:\n  - payment-aggregator\nrecordType: fraud-pattern\ntheme: monitoring-mules-merchants\nlifecycle:\n  - onboarding\n  - processing\n  - monitoring\nactors:\n  - payment-aggregator\n  - merchant\n  - acquirer-bank\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nTransaction laundering occurs when an undisclosed or prohibited business (such as illegal real-money betting, unlicensed lending, or adult/counterfeit goods) funnels its customer collections through a Payment Aggregator (PA) account approved for a benign Merchant Category Code (MCC) such as education, IT consulting, or apparel e-commerce.\n\nBecause the checkout API is embedded via hidden redirects, iframes, or dynamic payment links, the true source of traffic is obscured unless the PA inspects HTTP referrers, behavioral volume patterns, and recurring post-onboarding site content.\n\n## Impact\n\n- **PAs & Acquirers:** Severe PMLA/regulatory penalties, loss of PA authorisation or card-network fines, cybercell freeze notices on escrow/nodal pools, and reputational fallout.\n- **Customers:** Unprotected payments routed to illegal or predatory platforms with high fraud rates and no legitimate refund path.\n\n## Common patterns\n\n- **Payment-link cloaking:** Clean e-commerce site approved during onboarding; real collections happen via standalone payment links sent inside Telegram/WhatsApp groups.\n- **Round-amount gaming bursts:** Declared apparel/edtech merchant suddenly processes 24×7 round-value transactions (₹100, ₹500, ₹1,000, ₹5,000) with high night-time volume and near-zero refund rates.\n- **Sub-merchant pass-through:** Approved reseller aggregates payments on behalf of dozens of undisclosed third-party websites using a single MID.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Payment Aggregator | Ensure onboarded merchants do not transact outside approved business scope or prohibited/illegal categories, and perform ongoing merchant monitoring <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Maintain transaction-level audit trails and report suspicious activity as required under applicable AML/PMLA obligations <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Payment Aggregator | Alert on MCC mismatches: sudden volume spikes, round-amount concentration, abnormal 24×7/late-night activity, unusual HTTP referrers, and high payer-diversity with near-zero cart metadata. |\n| Atlas guidance | Payment Aggregator | Perform periodic test purchases and automated referrer/domain-drift checks to verify checkout traffic originates from the approved domain. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Festival flash sales, digital donation drives with fixed tiers (₹500/₹1,000), and ticketing/event portals with bursty off-hours traffic.\n- **Signals needed:** HTTP referrer URL, declared MCC vs. actual SKU/amount distribution, hour-of-day histogram, unique payer-to-ticket ratio, and refund/dispute ratio.\n- **Staging validation:** Inject a synthetic sudden shift from daytime varied retail tickets to round-number late-night bursts from an unregistered referrer domain; confirm risk alert and settlement-hold trigger.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852\">RBI Notification 12852</a>. Applies to authorised bank and non-bank PAs.</li>\n</ol>\n"
+      "fullMarkdown": "---\ntitle: Merchant Transaction Laundering & MCC Misuse\ndescription: PA-002 — Routing high-risk or prohibited payments (betting, illegal lending, crypto) through approved e-commerce MIDs.\nrecordId: PA-002\nproducts:\n  - payment-aggregator\nrecordType: fraud-pattern\ntheme: monitoring-mules-merchants\nlifecycle:\n  - onboarding\n  - processing\n  - monitoring\nactors:\n  - payment-aggregator\n  - merchant\n  - acquirer-bank\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nTransaction laundering occurs when an undisclosed or prohibited business (such as illegal real-money betting, unlicensed lending, or adult/counterfeit goods) funnels its customer collections through a Payment Aggregator (PA) account approved for a benign Merchant Category Code (MCC) such as education, IT consulting, or apparel e-commerce.\n\nBecause the checkout API is embedded via hidden redirects, iframes, or dynamic payment links, the true source of traffic is obscured unless the PA inspects HTTP referrers, behavioral volume patterns, and recurring post-onboarding site content.\n\n## Impact\n\n- **PAs & Acquirers:** Severe PMLA/regulatory penalties, loss of PA authorisation or card-network fines, cybercell freeze notices on escrow/nodal pools, and reputational fallout.\n- **Customers:** Unprotected payments routed to illegal or predatory platforms with high fraud rates and no legitimate refund path.\n\n## Common patterns\n\n- **Payment-link cloaking:** Clean e-commerce site approved during onboarding; real collections happen via standalone payment links sent inside Telegram/WhatsApp groups.\n- **Round-amount gaming bursts:** Declared apparel/edtech merchant suddenly processes 24×7 round-value transactions (₹100, ₹500, ₹1,000, ₹5,000) with high night-time volume and near-zero refund rates.\n- **Sub-merchant pass-through:** Approved reseller aggregates payments on behalf of dozens of undisclosed third-party websites using a single MID.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Payment Aggregator | Ensure onboarded merchants do not transact outside approved business scope or prohibited/illegal categories, and perform ongoing merchant monitoring <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Maintain transaction-level audit trails and report suspicious activity as required under applicable AML/PMLA obligations <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | Payment Aggregator | Alert on MCC mismatches: sudden volume spikes, round-amount concentration, abnormal 24×7/late-night activity, unusual HTTP referrers, and high payer-diversity with near-zero cart metadata. |\n| Atlas guidance | Payment Aggregator | Perform periodic test purchases and automated referrer/domain-drift checks to verify checkout traffic originates from the approved domain. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Festival flash sales, digital donation drives with fixed tiers (₹500/₹1,000), and ticketing/event portals with bursty off-hours traffic.\n- **Signals needed:** HTTP referrer URL, declared MCC vs. actual SKU/amount distribution, hour-of-day histogram, unique payer-to-ticket ratio, and refund/dispute ratio.\n- **Staging validation:** Inject a synthetic sudden shift from daytime varied retail tickets to round-number late-night bursts from an unregistered referrer domain; confirm risk alert and settlement-hold trigger.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896\">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>. Applies to authorised bank and non-bank PAs.</li>\n</ol>\n"
     },
     {
       "recordId": "PA-003",
@@ -2534,7 +2534,7 @@
       "lastSourceCheck": "2026-12-28",
       "sourceLabels": [
         "rbi.org.in/document/11693",
-        "rbi.org.in/document/12852"
+        "rbi.org.in/document/12896"
       ],
       "sections": {
         "what_it_is": "Non-bank Payment Aggregators (PAs) hold customer funds in a dedicated escrow account with a scheduled commercial bank until final settlement to merchants. Reconciliation breaks happen when the PA's internal merchant-payable ledger drifts out of sync with the bank's actual escrow statement—due to delayed acquirer settlement files, duplicate payout retries, unapplied refunds/chargebacks, or unpermitted transfers out of escrow.",
@@ -2542,7 +2542,7 @@
         "common_patterns": "- **Duplicate payout batch retry:** A timeout during bank NEFT/IMPS/RTGS payout dispatch triggers a retry without an idempotency key, paying a merchant twice from escrow.\n- **Unadjusted chargeback/refund:** Merchant payout runs before a pending refund or chargeback debit posts against the escrow ledger, creating a negative merchant balance.\n- **File cut-off mismatch:** Bank settlement file arrives after midnight/holiday cut-off, causing T+1 settlement SLA breaches and manual spreadsheet overrides.",
         "what_to_do": "| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Payment Aggregator | Maintain the escrow balance at or above total merchant payables collected and ensure only RBI-permitted credits and debits occur <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Settle funds to merchants within agreed/prescribed timelines and undergo periodic statutory auditor certification of escrow balances <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Process failed-transaction reversals within prescribed RBI TATs <a href=\"#ref-2\">[2]</a>. |\n| Atlas guidance | Payment Aggregator | Enforce strict idempotency keys on every payout/refund API, run automated three-way reconciliation (`acquirer file ↔ internal ledger ↔ bank escrow statement`) daily, and freeze payouts automatically on any unexplained variance. |",
         "watch_outs": "- **Legitimate lookalikes:** Timing differences from pending bank holidays, rolling chargeback reserves withheld under merchant agreements, and delayed network settlement files.\n- **Signals needed:** Escrow closing balance, unsettled payable totals, pending refund/chargeback holds, payout UTR status, and batch idempotency IDs.\n- **Staging validation:** Inject a duplicate payout trigger and a missing bank-settlement line into staging reconciliation; confirm automatic halt and exception ticket creation.",
-        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852\">RBI Notification 12852</a>.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0\">RBI Notification 11693</a>.</li>\n</ol>"
+        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896\">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0\">RBI Notification 11693</a>.</li>\n</ol>"
       },
       "controls": [
         {
@@ -2601,7 +2601,7 @@
           "sourceName": "RBI Master Direction – Regulation of Payment Aggregators (2025)",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`RBI/DPSS/2025-26/141`",
+          "locator": "`Ch. V §§16–18`",
           "scope": "Non-bank PAs",
           "result": "`verified`"
         },
@@ -2628,7 +2628,7 @@
           "result": "`verified`"
         }
       ],
-      "fullMarkdown": "---\ntitle: Escrow & Nodal Settlement Delays & Reconciliation Breaks\ndescription: PA-003 — Escrow balance shortfalls, unpermitted debits, refund/payout double-posting, and settlement TAT breaches.\nrecordId: PA-003\nproducts:\n  - payment-aggregator\nrecordType: operational-failure\ntheme: reconciliation-disputes-protection\nlifecycle:\n  - settlement\n  - reconciliation\n  - dispute\nactors:\n  - payment-aggregator\n  - merchant\n  - acquirer-bank\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nNon-bank Payment Aggregators (PAs) hold customer funds in a dedicated escrow account with a scheduled commercial bank until final settlement to merchants. Reconciliation breaks happen when the PA's internal merchant-payable ledger drifts out of sync with the bank's actual escrow statement—due to delayed acquirer settlement files, duplicate payout retries, unapplied refunds/chargebacks, or unpermitted transfers out of escrow.\n\n## Impact\n\n- **Merchants:** Delayed working-capital payouts, cash-flow disruption, and disputed deduction statements.\n- **PAs & Escrow Banks:** Regulatory violations of escrow rules, audit qualifications, shortfall liabilities, and interest/compensation claims on delayed settlements.\n\n## Common patterns\n\n- **Duplicate payout batch retry:** A timeout during bank NEFT/IMPS/RTGS payout dispatch triggers a retry without an idempotency key, paying a merchant twice from escrow.\n- **Unadjusted chargeback/refund:** Merchant payout runs before a pending refund or chargeback debit posts against the escrow ledger, creating a negative merchant balance.\n- **File cut-off mismatch:** Bank settlement file arrives after midnight/holiday cut-off, causing T+1 settlement SLA breaches and manual spreadsheet overrides.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Payment Aggregator | Maintain the escrow balance at or above total merchant payables collected and ensure only RBI-permitted credits and debits occur <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Settle funds to merchants within agreed/prescribed timelines and undergo periodic statutory auditor certification of escrow balances <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Process failed-transaction reversals within prescribed RBI TATs <a href=\"#ref-2\">[2]</a>. |\n| Atlas guidance | Payment Aggregator | Enforce strict idempotency keys on every payout/refund API, run automated three-way reconciliation (`acquirer file ↔ internal ledger ↔ bank escrow statement`) daily, and freeze payouts automatically on any unexplained variance. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Timing differences from pending bank holidays, rolling chargeback reserves withheld under merchant agreements, and delayed network settlement files.\n- **Signals needed:** Escrow closing balance, unsettled payable totals, pending refund/chargeback holds, payout UTR status, and batch idempotency IDs.\n- **Staging validation:** Inject a duplicate payout trigger and a missing bank-settlement line into staging reconciliation; confirm automatic halt and exception ticket creation.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852\">RBI Notification 12852</a>.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0\">RBI Notification 11693</a>.</li>\n</ol>\n"
+      "fullMarkdown": "---\ntitle: Escrow & Nodal Settlement Delays & Reconciliation Breaks\ndescription: PA-003 — Escrow balance shortfalls, unpermitted debits, refund/payout double-posting, and settlement TAT breaches.\nrecordId: PA-003\nproducts:\n  - payment-aggregator\nrecordType: operational-failure\ntheme: reconciliation-disputes-protection\nlifecycle:\n  - settlement\n  - reconciliation\n  - dispute\nactors:\n  - payment-aggregator\n  - merchant\n  - acquirer-bank\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nNon-bank Payment Aggregators (PAs) hold customer funds in a dedicated escrow account with a scheduled commercial bank until final settlement to merchants. Reconciliation breaks happen when the PA's internal merchant-payable ledger drifts out of sync with the bank's actual escrow statement—due to delayed acquirer settlement files, duplicate payout retries, unapplied refunds/chargebacks, or unpermitted transfers out of escrow.\n\n## Impact\n\n- **Merchants:** Delayed working-capital payouts, cash-flow disruption, and disputed deduction statements.\n- **PAs & Escrow Banks:** Regulatory violations of escrow rules, audit qualifications, shortfall liabilities, and interest/compensation claims on delayed settlements.\n\n## Common patterns\n\n- **Duplicate payout batch retry:** A timeout during bank NEFT/IMPS/RTGS payout dispatch triggers a retry without an idempotency key, paying a merchant twice from escrow.\n- **Unadjusted chargeback/refund:** Merchant payout runs before a pending refund or chargeback debit posts against the escrow ledger, creating a negative merchant balance.\n- **File cut-off mismatch:** Bank settlement file arrives after midnight/holiday cut-off, causing T+1 settlement SLA breaches and manual spreadsheet overrides.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Payment Aggregator | Maintain the escrow balance at or above total merchant payables collected and ensure only RBI-permitted credits and debits occur <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Settle funds to merchants within agreed/prescribed timelines and undergo periodic statutory auditor certification of escrow balances <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Process failed-transaction reversals within prescribed RBI TATs <a href=\"#ref-2\">[2]</a>. |\n| Atlas guidance | Payment Aggregator | Enforce strict idempotency keys on every payout/refund API, run automated three-way reconciliation (`acquirer file ↔ internal ledger ↔ bank escrow statement`) daily, and freeze payouts automatically on any unexplained variance. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Timing differences from pending bank holidays, rolling chargeback reserves withheld under merchant agreements, and delayed network settlement files.\n- **Signals needed:** Escrow closing balance, unsettled payable totals, pending refund/chargeback holds, payout UTR status, and batch idempotency IDs.\n- **Staging validation:** Inject a duplicate payout trigger and a missing bank-settlement line into staging reconciliation; confirm automatic halt and exception ticket creation.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896\">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0\">RBI Notification 11693</a>.</li>\n</ol>\n"
     },
     {
       "recordId": "PA-004",
@@ -2664,7 +2664,7 @@
       "blockerNote": "",
       "lastSourceCheck": "2026-12-28",
       "sourceLabels": [
-        "rbi.org.in/document/12852"
+        "rbi.org.in/document/12896"
       ],
       "sections": {
         "what_it_is": "Cross-Border Payment Aggregators (PA-CB) facilitate online cross-border payments for permitted **import** and **export** of goods and services under RBI's PA framework and FEMA rules. Risks arise when import and export fund flows are commingled, invoice/purpose-code documents are missing or fabricated, per-transaction limits are breached via split payments, or non-permissible categories (such as unapproved capital-account transfers or prohibited goods) slip through.",
@@ -2672,7 +2672,7 @@
         "common_patterns": "- **Split-invoice limit evasion:** High-value order broken into multiple smaller invoices to stay under per-transaction regulatory thresholds or avoid enhanced due diligence.\n- **Missing or recycled invoices:** Generic PDF invoices reused across unrelated payouts or mismatched between payer name, currency, and shipped goods/services.\n- **Import/Export account commingling:** Routing export receivables through the Import Collection Account (or vice versa) instead of maintaining segregated designated accounts.",
         "what_to_do": "| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | PA-CB | Maintain strictly segregated Import Collection Accounts and Export Collection Accounts with Authorised Dealer (AD) Category-I banks and comply with FEMA/purpose-code rules <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | PA-CB | Conduct enhanced CDD on merchants, obtain valid invoices/shipping/service proofs, and enforce prohibited-goods and per-transaction limits <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | PA-CB | Hash and deduplicate uploaded invoice PDFs, cross-check payer/beneficiary countries and sanctions lists automatically, and flag split-order patterns across short time windows. |",
         "watch_outs": "- **Legitimate lookalikes:** Milestone-based SaaS/consulting export invoices paid in tranches, and repeat B2B orders with similar line items from the same overseas client.\n- **Signals needed:** Purpose code, invoice number/hash, shipment/service proof, AD bank reference, currency, and beneficiary country code.\n- **Staging validation:** Test uploading a duplicate invoice hash and attempting an export settlement through an import account route; confirm immediate rejection.",
-        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852\">RBI Notification 12852</a>. Incorporates PA-CB framework requirements for cross-border PAs.</li>\n</ol>"
+        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896\">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>. Incorporates PA-CB framework requirements for cross-border PAs.</li>\n</ol>"
       },
       "controls": [
         {
@@ -2719,7 +2719,7 @@
           "sourceName": "RBI Master Direction – Regulation of Payment Aggregators (2025)",
           "sourceUrl": "",
           "sources": [],
-          "locator": "`RBI/DPSS/2025-26/141`",
+          "locator": "`Ch. III §11`",
           "scope": "Cross-border PAs (PA-CB)",
           "result": "`verified`"
         },
@@ -2735,7 +2735,7 @@
           "result": "`verified`"
         }
       ],
-      "fullMarkdown": "---\ntitle: Cross-Border Payment Aggregator (PA-CB) Invoicing & FEMA Controls\ndescription: PA-004 — Import/export collection account separation, invoice-matching failures, transaction-limit breaches, and prohibited FX flows.\nrecordId: PA-004\nproducts:\n  - payment-aggregator\nrecordType: preventive-control\ntheme: policy\nlifecycle:\n  - onboarding\n  - processing\n  - settlement\n  - reconciliation\nactors:\n  - payment-aggregator\n  - merchant\n  - acquirer-bank\n  - issuer-bank\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nCross-Border Payment Aggregators (PA-CB) facilitate online cross-border payments for permitted **import** and **export** of goods and services under RBI's PA framework and FEMA rules. Risks arise when import and export fund flows are commingled, invoice/purpose-code documents are missing or fabricated, per-transaction limits are breached via split payments, or non-permissible categories (such as unapproved capital-account transfers or prohibited goods) slip through.\n\n## Impact\n\n- **PA-CB & AD Category-I Bank:** FEMA/regulatory breaches, suspension of cross-border authorisation, frozen settlement corridors, and heavy audit remediation costs.\n- **Merchants & Customers:** Blocked customs/e-FIRA clearances, delayed cross-border settlements, and FX reversal losses.\n\n## Common patterns\n\n- **Split-invoice limit evasion:** High-value order broken into multiple smaller invoices to stay under per-transaction regulatory thresholds or avoid enhanced due diligence.\n- **Missing or recycled invoices:** Generic PDF invoices reused across unrelated payouts or mismatched between payer name, currency, and shipped goods/services.\n- **Import/Export account commingling:** Routing export receivables through the Import Collection Account (or vice versa) instead of maintaining segregated designated accounts.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | PA-CB | Maintain strictly segregated Import Collection Accounts and Export Collection Accounts with Authorised Dealer (AD) Category-I banks and comply with FEMA/purpose-code rules <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | PA-CB | Conduct enhanced CDD on merchants, obtain valid invoices/shipping/service proofs, and enforce prohibited-goods and per-transaction limits <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | PA-CB | Hash and deduplicate uploaded invoice PDFs, cross-check payer/beneficiary countries and sanctions lists automatically, and flag split-order patterns across short time windows. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Milestone-based SaaS/consulting export invoices paid in tranches, and repeat B2B orders with similar line items from the same overseas client.\n- **Signals needed:** Purpose code, invoice number/hash, shipment/service proof, AD bank reference, currency, and beneficiary country code.\n- **Staging validation:** Test uploading a duplicate invoice hash and attempting an export settlement through an import account route; confirm immediate rejection.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852\">RBI Notification 12852</a>. Incorporates PA-CB framework requirements for cross-border PAs.</li>\n</ol>\n"
+      "fullMarkdown": "---\ntitle: Cross-Border Payment Aggregator (PA-CB) Invoicing & FEMA Controls\ndescription: PA-004 — Import/export collection account separation, invoice-matching failures, transaction-limit breaches, and prohibited FX flows.\nrecordId: PA-004\nproducts:\n  - payment-aggregator\nrecordType: preventive-control\ntheme: policy\nlifecycle:\n  - onboarding\n  - processing\n  - settlement\n  - reconciliation\nactors:\n  - payment-aggregator\n  - merchant\n  - acquirer-bank\n  - issuer-bank\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nCross-Border Payment Aggregators (PA-CB) facilitate online cross-border payments for permitted **import** and **export** of goods and services under RBI's PA framework and FEMA rules. Risks arise when import and export fund flows are commingled, invoice/purpose-code documents are missing or fabricated, per-transaction limits are breached via split payments, or non-permissible categories (such as unapproved capital-account transfers or prohibited goods) slip through.\n\n## Impact\n\n- **PA-CB & AD Category-I Bank:** FEMA/regulatory breaches, suspension of cross-border authorisation, frozen settlement corridors, and heavy audit remediation costs.\n- **Merchants & Customers:** Blocked customs/e-FIRA clearances, delayed cross-border settlements, and FX reversal losses.\n\n## Common patterns\n\n- **Split-invoice limit evasion:** High-value order broken into multiple smaller invoices to stay under per-transaction regulatory thresholds or avoid enhanced due diligence.\n- **Missing or recycled invoices:** Generic PDF invoices reused across unrelated payouts or mismatched between payer name, currency, and shipped goods/services.\n- **Import/Export account commingling:** Routing export receivables through the Import Collection Account (or vice versa) instead of maintaining segregated designated accounts.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | PA-CB | Maintain strictly segregated Import Collection Accounts and Export Collection Accounts with Authorised Dealer (AD) Category-I banks and comply with FEMA/purpose-code rules <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | PA-CB | Conduct enhanced CDD on merchants, obtain valid invoices/shipping/service proofs, and enforce prohibited-goods and per-transaction limits <a href=\"#ref-1\">[1]</a>. |\n| Atlas guidance | PA-CB | Hash and deduplicate uploaded invoice PDFs, cross-check payer/beneficiary countries and sanctions lists automatically, and flag split-order patterns across short time windows. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Milestone-based SaaS/consulting export invoices paid in tranches, and repeat B2B orders with similar line items from the same overseas client.\n- **Signals needed:** Purpose code, invoice number/hash, shipment/service proof, AD bank reference, currency, and beneficiary country code.\n- **Staging validation:** Test uploading a duplicate invoice hash and attempting an export settlement through an import account route; confirm immediate rejection.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896\">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>. Incorporates PA-CB framework requirements for cross-border PAs.</li>\n</ol>\n"
     },
     {
       "recordId": "PA-OVERVIEW",
@@ -2773,7 +2773,7 @@
       "lastSourceCheck": "2026-12-28",
       "sourceLabels": [
         "rbi.org.in/document/11693",
-        "rbi.org.in/document/12852"
+        "rbi.org.in/document/12896"
       ],
       "sections": {
         "what_it_is": "A Payment Aggregator (PA) facilitates e-commerce sites and merchants to accept diverse payment instruments (UPI, cards, net banking, wallets) without each merchant integrating directly with banks. The PA collects customer funds into a dedicated **escrow account** (for non-bank PAs) with a scheduled commercial bank, holds them through the clearing window, and settles net proceeds to verified merchants within RBI timelines.\n\nUnlike a Payment Gateway (PG), which only provides technology infrastructure without handling funds, a PA sits directly inside the fund flow and carries strict obligations for merchant due diligence, escrow maintenance, transaction monitoring, and settlement integrity.",
@@ -2781,7 +2781,7 @@
         "common_patterns": "- **Fund-flow boundary confusion:** Treating a non-bank PA as a pure technology PG to avoid escrow or CDD obligations.\n- **Commingling risk:** Mixing PA corporate operating funds with merchant settlement funds inside a single bank account.\n- **Unmonitored sub-merchant aggregation:** Onboarding marketplaces or resellers that route payments for undisclosed downstream sellers without KYC.",
         "what_to_do": "| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Payment Aggregator | Maintain collected customer funds in a dedicated escrow account with a scheduled commercial bank strictly for permitted credits and debits <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Perform Customer Due Diligence (CDD), background verification, and website/business checks before enabling live merchant settlements <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Reverse failed transactions and process customer compensation within RBI-prescribed TATs <a href=\"#ref-2\">[2]</a>. |\n| Atlas guidance | Payment Aggregator | Separate checkout PG routing, escrow ledger accounting, and merchant risk-monitoring teams with automated daily escrow-to-merchant-payable reconciliation. |",
         "watch_outs": "- **Legitimate lookalikes:** Multi-vendor marketplaces holding legitimate split-settlement allocations and B2B SaaS platforms acting as authorised technical PGs without touching funds.\n- **Signals needed:** Escrow balance snapshot, unsettled merchant payables ledger, pending refund queue, chargeback reserve balance, and merchant KYB status.\n- **Staging validation:** Confirm escrow ledger invariants (`opening + collections - settlements - refunds - fees = closing`) on synthetic batch settlement files before live deployment.",
-        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852\">RBI Notification 12852</a>. Applies to authorised bank and non-bank PAs.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0\">RBI Notification 11693</a>.</li>\n</ol>"
+        "references": "<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896\">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>. Applies to authorised bank and non-bank PAs.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0\">RBI Notification 11693</a>.</li>\n</ol>"
       },
       "controls": [
         {
@@ -2878,7 +2878,7 @@
           "result": "`verified`"
         }
       ],
-      "fullMarkdown": "---\ntitle: Payment Aggregator Escrow & Clearing Architecture\ndescription: PA-OVERVIEW — PA licensing boundaries, escrow/nodal flows, merchant onboarding, and settlement responsibilities.\nrecordId: PA-OVERVIEW\nproducts:\n  - payment-aggregator\nrecordType: explainer\ntheme: overview\nlifecycle:\n  - onboarding\n  - processing\n  - settlement\n  - reconciliation\nactors:\n  - payment-aggregator\n  - merchant\n  - acquirer-bank\n  - issuer-bank\n  - payer\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nA Payment Aggregator (PA) facilitates e-commerce sites and merchants to accept diverse payment instruments (UPI, cards, net banking, wallets) without each merchant integrating directly with banks. The PA collects customer funds into a dedicated **escrow account** (for non-bank PAs) with a scheduled commercial bank, holds them through the clearing window, and settles net proceeds to verified merchants within RBI timelines.\n\nUnlike a Payment Gateway (PG), which only provides technology infrastructure without handling funds, a PA sits directly inside the fund flow and carries strict obligations for merchant due diligence, escrow maintenance, transaction monitoring, and settlement integrity.\n\n## Impact\n\n- **Merchants:** Rely on PAs for checkout uptime, timely T+1/T+2 payouts, and clear dispute/refund accounting.\n- **PAs & Sponsor Banks:** Carry direct regulatory exposure for escrow shortfalls, shell-merchant laundering, prohibited category onboarding, and delayed merchant settlements.\n- **Customers:** Depend on PAs to safeguard collected funds during the pre-settlement window and process timely refunds/reversals.\n\n## Common patterns\n\n- **Fund-flow boundary confusion:** Treating a non-bank PA as a pure technology PG to avoid escrow or CDD obligations.\n- **Commingling risk:** Mixing PA corporate operating funds with merchant settlement funds inside a single bank account.\n- **Unmonitored sub-merchant aggregation:** Onboarding marketplaces or resellers that route payments for undisclosed downstream sellers without KYC.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Payment Aggregator | Maintain collected customer funds in a dedicated escrow account with a scheduled commercial bank strictly for permitted credits and debits <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Perform Customer Due Diligence (CDD), background verification, and website/business checks before enabling live merchant settlements <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Reverse failed transactions and process customer compensation within RBI-prescribed TATs <a href=\"#ref-2\">[2]</a>. |\n| Atlas guidance | Payment Aggregator | Separate checkout PG routing, escrow ledger accounting, and merchant risk-monitoring teams with automated daily escrow-to-merchant-payable reconciliation. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Multi-vendor marketplaces holding legitimate split-settlement allocations and B2B SaaS platforms acting as authorised technical PGs without touching funds.\n- **Signals needed:** Escrow balance snapshot, unsettled merchant payables ledger, pending refund queue, chargeback reserve balance, and merchant KYB status.\n- **Staging validation:** Confirm escrow ledger invariants (`opening + collections - settlements - refunds - fees = closing`) on synthetic batch settlement files before live deployment.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852\">RBI Notification 12852</a>. Applies to authorised bank and non-bank PAs.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0\">RBI Notification 11693</a>.</li>\n</ol>\n"
+      "fullMarkdown": "---\ntitle: Payment Aggregator Escrow & Clearing Architecture\ndescription: PA-OVERVIEW — PA licensing boundaries, escrow/nodal flows, merchant onboarding, and settlement responsibilities.\nrecordId: PA-OVERVIEW\nproducts:\n  - payment-aggregator\nrecordType: explainer\ntheme: overview\nlifecycle:\n  - onboarding\n  - processing\n  - settlement\n  - reconciliation\nactors:\n  - payment-aggregator\n  - merchant\n  - acquirer-bank\n  - issuer-bank\n  - payer\nevidenceLayers:\n  - official\n  - atlas\nreviewStage: source-checked\nlastSourceCheck: \"2026-12-28\"\n---\n\n## What it is\n\nA Payment Aggregator (PA) facilitates e-commerce sites and merchants to accept diverse payment instruments (UPI, cards, net banking, wallets) without each merchant integrating directly with banks. The PA collects customer funds into a dedicated **escrow account** (for non-bank PAs) with a scheduled commercial bank, holds them through the clearing window, and settles net proceeds to verified merchants within RBI timelines.\n\nUnlike a Payment Gateway (PG), which only provides technology infrastructure without handling funds, a PA sits directly inside the fund flow and carries strict obligations for merchant due diligence, escrow maintenance, transaction monitoring, and settlement integrity.\n\n## Impact\n\n- **Merchants:** Rely on PAs for checkout uptime, timely T+1/T+2 payouts, and clear dispute/refund accounting.\n- **PAs & Sponsor Banks:** Carry direct regulatory exposure for escrow shortfalls, shell-merchant laundering, prohibited category onboarding, and delayed merchant settlements.\n- **Customers:** Depend on PAs to safeguard collected funds during the pre-settlement window and process timely refunds/reversals.\n\n## Common patterns\n\n- **Fund-flow boundary confusion:** Treating a non-bank PA as a pure technology PG to avoid escrow or CDD obligations.\n- **Commingling risk:** Mixing PA corporate operating funds with merchant settlement funds inside a single bank account.\n- **Unmonitored sub-merchant aggregation:** Onboarding marketplaces or resellers that route payments for undisclosed downstream sellers without KYC.\n\n## What to do\n\n| Basis | Owner | Action |\n|---|---|---|\n| Regulatory | Payment Aggregator | Maintain collected customer funds in a dedicated escrow account with a scheduled commercial bank strictly for permitted credits and debits <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Perform Customer Due Diligence (CDD), background verification, and website/business checks before enabling live merchant settlements <a href=\"#ref-1\">[1]</a>. |\n| Regulatory | Payment Aggregator | Reverse failed transactions and process customer compensation within RBI-prescribed TATs <a href=\"#ref-2\">[2]</a>. |\n| Atlas guidance | Payment Aggregator | Separate checkout PG routing, escrow ledger accounting, and merchant risk-monitoring teams with automated daily escrow-to-merchant-payable reconciliation. |\n\n## Watch-outs and validation\n\n- **Legitimate lookalikes:** Multi-vendor marketplaces holding legitimate split-settlement allocations and B2B SaaS platforms acting as authorised technical PGs without touching funds.\n- **Signals needed:** Escrow balance snapshot, unsettled merchant payables ledger, pending refund queue, chargeback reserve balance, and merchant KYB status.\n- **Staging validation:** Confirm escrow ledger invariants (`opening + collections - settlements - refunds - fees = closing`) on synthetic batch settlement files before live deployment.\n\n## References and review history\n\n<ol class=\"atlas-refs\">\n  <li id=\"ref-1\">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href=\"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896\">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>. Applies to authorised bank and non-bank PAs.</li>\n  <li id=\"ref-2\">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href=\"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0\">RBI Notification 11693</a>.</li>\n</ol>\n"
     },
     {
       "recordId": "UPI-001",
@@ -7581,7 +7581,7 @@
           "card-network"
         ],
         "sourceLabels": [
-          "rbi.org.in/document/12152",
+          "rbi.org.in/document/12159",
           "rbi.org.in/document/12898"
         ]
       },
@@ -7619,7 +7619,7 @@
           "card-network"
         ],
         "sourceLabels": [
-          "rbi.org.in/document/12152",
+          "rbi.org.in/document/12159",
           "rbi.org.in/document/12898"
         ]
       },
@@ -7711,7 +7711,7 @@
         ],
         "sourceLabels": [
           "rbi.org.in/document/11693",
-          "rbi.org.in/document/12152",
+          "rbi.org.in/document/12159",
           "rbi.org.in/document/12300",
           "rbi.org.in/document/12898"
         ]
@@ -7728,7 +7728,7 @@
           "lsp"
         ],
         "sourceLabels": [
-          "rbi.org.in/document/12854"
+          "rbi.org.in/document/12848"
         ]
       },
       {
@@ -7744,7 +7744,7 @@
           "lsp"
         ],
         "sourceLabels": [
-          "rbi.org.in/document/12854"
+          "rbi.org.in/document/12848"
         ]
       },
       {
@@ -7760,7 +7760,7 @@
           "borrower"
         ],
         "sourceLabels": [
-          "rbi.org.in/document/12854"
+          "rbi.org.in/document/12848"
         ]
       },
       {
@@ -7776,7 +7776,7 @@
           "lsp"
         ],
         "sourceLabels": [
-          "rbi.org.in/document/12854"
+          "rbi.org.in/document/12848"
         ]
       },
       {
@@ -7792,7 +7792,7 @@
           "borrower"
         ],
         "sourceLabels": [
-          "rbi.org.in/document/12854"
+          "rbi.org.in/document/12848"
         ]
       },
       {
@@ -7808,7 +7808,7 @@
           "acquirer-bank"
         ],
         "sourceLabels": [
-          "rbi.org.in/document/12852"
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -7824,7 +7824,7 @@
           "acquirer-bank"
         ],
         "sourceLabels": [
-          "rbi.org.in/document/12852"
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -7841,7 +7841,7 @@
         ],
         "sourceLabels": [
           "rbi.org.in/document/11693",
-          "rbi.org.in/document/12852"
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -7858,7 +7858,7 @@
           "issuer-bank"
         ],
         "sourceLabels": [
-          "rbi.org.in/document/12852"
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -7877,7 +7877,7 @@
         ],
         "sourceLabels": [
           "rbi.org.in/document/11693",
-          "rbi.org.in/document/12852"
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -8240,6 +8240,11 @@
           "CARD-003",
           "CARD-006",
           "CARD-OVERVIEW",
+          "PA-001",
+          "PA-002",
+          "PA-003",
+          "PA-004",
+          "PA-OVERVIEW",
           "UPI-001",
           "UPI-002",
           "UPI-003",
@@ -8266,6 +8271,11 @@
           "CARD-003",
           "CARD-006",
           "CARD-OVERVIEW",
+          "PA-001",
+          "PA-002",
+          "PA-003",
+          "PA-004",
+          "PA-OVERVIEW",
           "UPI-001",
           "UPI-002",
           "UPI-003",
@@ -8279,8 +8289,7 @@
           "UPI-012",
           "UPI-013",
           "UPI-014",
-          "LEND-OVERVIEW",
-          "PA-OVERVIEW"
+          "LEND-OVERVIEW"
         ]
       },
       "CARD-001": {
@@ -8695,10 +8704,15 @@
       },
       "PA-001": {
         "sharedSources": [
+          "UPI-OVERVIEW",
           "PA-002",
           "PA-003",
           "PA-004",
-          "PA-OVERVIEW"
+          "PA-OVERVIEW",
+          "UPI-005",
+          "UPI-012",
+          "UPI-013",
+          "UPI-014"
         ],
         "sameTheme": [
           "CARD-003",
@@ -8711,24 +8725,33 @@
         ],
         "directLinks": [],
         "allNeighbors": [
+          "UPI-OVERVIEW",
           "PA-002",
           "PA-003",
           "PA-004",
           "PA-OVERVIEW",
+          "UPI-005",
+          "UPI-012",
+          "UPI-013",
+          "UPI-014",
           "CARD-003",
           "CARD-006",
           "UPI-001",
           "UPI-002",
-          "UPI-010",
-          "UPI-012"
+          "UPI-010"
         ]
       },
       "PA-002": {
         "sharedSources": [
+          "UPI-OVERVIEW",
           "PA-001",
           "PA-003",
           "PA-004",
-          "PA-OVERVIEW"
+          "PA-OVERVIEW",
+          "UPI-005",
+          "UPI-012",
+          "UPI-013",
+          "UPI-014"
         ],
         "sameTheme": [
           "CARD-003",
@@ -8741,20 +8764,25 @@
         ],
         "directLinks": [],
         "allNeighbors": [
+          "UPI-OVERVIEW",
           "PA-001",
           "PA-003",
           "PA-004",
           "PA-OVERVIEW",
+          "UPI-005",
+          "UPI-012",
+          "UPI-013",
+          "UPI-014",
           "CARD-003",
           "CARD-006",
           "UPI-001",
           "UPI-002",
-          "UPI-010",
-          "UPI-012"
+          "UPI-010"
         ]
       },
       "PA-003": {
         "sharedSources": [
+          "UPI-OVERVIEW",
           "CARD-004",
           "CARD-005",
           "CARD-OVERVIEW",
@@ -8763,6 +8791,8 @@
           "PA-004",
           "PA-OVERVIEW",
           "UPI-005",
+          "UPI-012",
+          "UPI-013",
           "UPI-014"
         ],
         "sameTheme": [
@@ -8776,6 +8806,7 @@
         ],
         "directLinks": [],
         "allNeighbors": [
+          "UPI-OVERVIEW",
           "CARD-004",
           "CARD-005",
           "CARD-OVERVIEW",
@@ -8784,19 +8815,25 @@
           "PA-004",
           "PA-OVERVIEW",
           "UPI-005",
+          "UPI-012",
+          "UPI-013",
           "UPI-014",
           "CARD-007",
           "LEND-003",
-          "UPI-013",
           "UPI-015"
         ]
       },
       "PA-004": {
         "sharedSources": [
+          "UPI-OVERVIEW",
           "PA-001",
           "PA-002",
           "PA-003",
-          "PA-OVERVIEW"
+          "PA-OVERVIEW",
+          "UPI-005",
+          "UPI-012",
+          "UPI-013",
+          "UPI-014"
         ],
         "sameTheme": [
           "LEND-001",
@@ -8804,16 +8841,22 @@
         ],
         "directLinks": [],
         "allNeighbors": [
+          "UPI-OVERVIEW",
           "PA-001",
           "PA-002",
           "PA-003",
           "PA-OVERVIEW",
+          "UPI-005",
+          "UPI-012",
+          "UPI-013",
+          "UPI-014",
           "LEND-001",
           "UPI-016"
         ]
       },
       "PA-OVERVIEW": {
         "sharedSources": [
+          "UPI-OVERVIEW",
           "CARD-004",
           "CARD-005",
           "CARD-OVERVIEW",
@@ -8822,6 +8865,8 @@
           "PA-003",
           "PA-004",
           "UPI-005",
+          "UPI-012",
+          "UPI-013",
           "UPI-014"
         ],
         "sameTheme": [
@@ -8831,6 +8876,7 @@
         ],
         "directLinks": [],
         "allNeighbors": [
+          "UPI-OVERVIEW",
           "CARD-004",
           "CARD-005",
           "CARD-OVERVIEW",
@@ -8839,8 +8885,9 @@
           "PA-003",
           "PA-004",
           "UPI-005",
+          "UPI-012",
+          "UPI-013",
           "UPI-014",
-          "UPI-OVERVIEW",
           "LEND-OVERVIEW"
         ]
       },
@@ -9013,7 +9060,10 @@
           "CARD-004",
           "CARD-005",
           "CARD-OVERVIEW",
+          "PA-001",
+          "PA-002",
           "PA-003",
+          "PA-004",
           "PA-OVERVIEW",
           "UPI-012",
           "UPI-013",
@@ -9036,7 +9086,10 @@
           "CARD-004",
           "CARD-005",
           "CARD-OVERVIEW",
+          "PA-001",
+          "PA-002",
           "PA-003",
+          "PA-004",
           "PA-OVERVIEW",
           "UPI-012",
           "UPI-013",
@@ -9321,6 +9374,11 @@
       "UPI-012": {
         "sharedSources": [
           "UPI-OVERVIEW",
+          "PA-001",
+          "PA-002",
+          "PA-003",
+          "PA-004",
+          "PA-OVERVIEW",
           "UPI-001",
           "UPI-002",
           "UPI-003",
@@ -9346,6 +9404,11 @@
         "directLinks": [],
         "allNeighbors": [
           "UPI-OVERVIEW",
+          "PA-001",
+          "PA-002",
+          "PA-003",
+          "PA-004",
+          "PA-OVERVIEW",
           "UPI-001",
           "UPI-002",
           "UPI-003",
@@ -9359,14 +9422,17 @@
           "UPI-013",
           "UPI-014",
           "CARD-003",
-          "CARD-006",
-          "PA-001",
-          "PA-002"
+          "CARD-006"
         ]
       },
       "UPI-013": {
         "sharedSources": [
           "UPI-OVERVIEW",
+          "PA-001",
+          "PA-002",
+          "PA-003",
+          "PA-004",
+          "PA-OVERVIEW",
           "UPI-001",
           "UPI-002",
           "UPI-003",
@@ -9394,6 +9460,11 @@
         "directLinks": [],
         "allNeighbors": [
           "UPI-OVERVIEW",
+          "PA-001",
+          "PA-002",
+          "PA-003",
+          "PA-004",
+          "PA-OVERVIEW",
           "UPI-001",
           "UPI-002",
           "UPI-003",
@@ -9410,8 +9481,7 @@
           "UPI-015",
           "CARD-005",
           "CARD-007",
-          "LEND-003",
-          "PA-003"
+          "LEND-003"
         ]
       },
       "UPI-014": {
@@ -9420,7 +9490,10 @@
           "CARD-004",
           "CARD-005",
           "CARD-OVERVIEW",
+          "PA-001",
+          "PA-002",
           "PA-003",
+          "PA-004",
           "PA-OVERVIEW",
           "UPI-001",
           "UPI-002",
@@ -9453,7 +9526,10 @@
           "CARD-004",
           "CARD-005",
           "CARD-OVERVIEW",
+          "PA-001",
+          "PA-002",
           "PA-003",
+          "PA-004",
           "PA-OVERVIEW",
           "UPI-001",
           "UPI-002",
@@ -9564,6 +9640,46 @@
         "kind": "shared-source",
         "labels": [
           "rbi.org.in/document/12898"
+        ]
+      },
+      {
+        "source": "upi/upi-ecosystem",
+        "target": "payment-aggregator/shell-merchant-cdd",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "upi/upi-ecosystem",
+        "target": "payment-aggregator/transaction-laundering",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "upi/upi-ecosystem",
+        "target": "payment-aggregator/escrow-reconciliation",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "upi/upi-ecosystem",
+        "target": "payment-aggregator/cross-border-invoicing",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "upi/upi-ecosystem",
+        "target": "payment-aggregator/pa-ecosystem",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -9708,7 +9824,7 @@
         "target": "cards/bin-attack-velocity",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12152",
+          "rbi.org.in/document/12159",
           "rbi.org.in/document/12898"
         ]
       },
@@ -9725,7 +9841,7 @@
         "target": "cards/card-ecosystem",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12152",
+          "rbi.org.in/document/12159",
           "rbi.org.in/document/12898"
         ]
       },
@@ -9808,7 +9924,7 @@
         "target": "cards/card-ecosystem",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12152",
+          "rbi.org.in/document/12159",
           "rbi.org.in/document/12898"
         ]
       },
@@ -10021,7 +10137,7 @@
         "target": "digital-lending/predatory-loan-apps",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12854"
+          "rbi.org.in/document/12848"
         ]
       },
       {
@@ -10029,7 +10145,7 @@
         "target": "digital-lending/direct-disbursement-bypass",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12854"
+          "rbi.org.in/document/12848"
         ]
       },
       {
@@ -10037,7 +10153,7 @@
         "target": "digital-lending/kfs-apr-deception",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12854"
+          "rbi.org.in/document/12848"
         ]
       },
       {
@@ -10045,7 +10161,7 @@
         "target": "digital-lending/lending-ecosystem",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12854"
+          "rbi.org.in/document/12848"
         ]
       },
       {
@@ -10053,7 +10169,7 @@
         "target": "digital-lending/direct-disbursement-bypass",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12854"
+          "rbi.org.in/document/12848"
         ]
       },
       {
@@ -10061,7 +10177,7 @@
         "target": "digital-lending/kfs-apr-deception",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12854"
+          "rbi.org.in/document/12848"
         ]
       },
       {
@@ -10069,7 +10185,7 @@
         "target": "digital-lending/lending-ecosystem",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12854"
+          "rbi.org.in/document/12848"
         ]
       },
       {
@@ -10077,7 +10193,7 @@
         "target": "digital-lending/kfs-apr-deception",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12854"
+          "rbi.org.in/document/12848"
         ]
       },
       {
@@ -10085,7 +10201,7 @@
         "target": "digital-lending/lending-ecosystem",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12854"
+          "rbi.org.in/document/12848"
         ]
       },
       {
@@ -10093,7 +10209,7 @@
         "target": "digital-lending/lending-ecosystem",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12854"
+          "rbi.org.in/document/12848"
         ]
       },
       {
@@ -10101,7 +10217,7 @@
         "target": "payment-aggregator/transaction-laundering",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12852"
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -10109,7 +10225,7 @@
         "target": "payment-aggregator/escrow-reconciliation",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12852"
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -10117,7 +10233,7 @@
         "target": "payment-aggregator/cross-border-invoicing",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12852"
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -10125,7 +10241,39 @@
         "target": "payment-aggregator/pa-ecosystem",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12852"
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/shell-merchant-cdd",
+        "target": "upi/payment-status-reconciliation",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/shell-merchant-cdd",
+        "target": "upi/merchant-onboarding",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/shell-merchant-cdd",
+        "target": "upi/dispute-routing",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/shell-merchant-cdd",
+        "target": "upi/settlement-exceptions",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -10133,7 +10281,7 @@
         "target": "payment-aggregator/escrow-reconciliation",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12852"
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -10141,7 +10289,7 @@
         "target": "payment-aggregator/cross-border-invoicing",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12852"
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -10149,7 +10297,39 @@
         "target": "payment-aggregator/pa-ecosystem",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12852"
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/transaction-laundering",
+        "target": "upi/payment-status-reconciliation",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/transaction-laundering",
+        "target": "upi/merchant-onboarding",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/transaction-laundering",
+        "target": "upi/dispute-routing",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/transaction-laundering",
+        "target": "upi/settlement-exceptions",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -10157,7 +10337,7 @@
         "target": "payment-aggregator/cross-border-invoicing",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12852"
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -10166,7 +10346,7 @@
         "kind": "shared-source",
         "labels": [
           "rbi.org.in/document/11693",
-          "rbi.org.in/document/12852"
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -10174,7 +10354,24 @@
         "target": "upi/payment-status-reconciliation",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/11693"
+          "rbi.org.in/document/11693",
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/escrow-reconciliation",
+        "target": "upi/merchant-onboarding",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/escrow-reconciliation",
+        "target": "upi/dispute-routing",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -10182,7 +10379,8 @@
         "target": "upi/settlement-exceptions",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/11693"
+          "rbi.org.in/document/11693",
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -10190,7 +10388,39 @@
         "target": "payment-aggregator/pa-ecosystem",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/12852"
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/cross-border-invoicing",
+        "target": "upi/payment-status-reconciliation",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/cross-border-invoicing",
+        "target": "upi/merchant-onboarding",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/cross-border-invoicing",
+        "target": "upi/dispute-routing",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/cross-border-invoicing",
+        "target": "upi/settlement-exceptions",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -10198,7 +10428,24 @@
         "target": "upi/payment-status-reconciliation",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/11693"
+          "rbi.org.in/document/11693",
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/pa-ecosystem",
+        "target": "upi/merchant-onboarding",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
+        ]
+      },
+      {
+        "source": "payment-aggregator/pa-ecosystem",
+        "target": "upi/dispute-routing",
+        "kind": "shared-source",
+        "labels": [
+          "rbi.org.in/document/12896"
         ]
       },
       {
@@ -10206,7 +10453,8 @@
         "target": "upi/settlement-exceptions",
         "kind": "shared-source",
         "labels": [
-          "rbi.org.in/document/11693"
+          "rbi.org.in/document/11693",
+          "rbi.org.in/document/12896"
         ]
       },
       {

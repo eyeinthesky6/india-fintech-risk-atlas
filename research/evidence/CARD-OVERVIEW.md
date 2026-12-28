@@ -23,6 +23,6 @@
 
 ## Referenced URLs Register
 - `https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300`
-- `https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0`
+- `https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0`
 - `https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0`
 - `https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0`

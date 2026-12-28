@@ -61,6 +61,6 @@ Operational and security failures arise when merchants still cache raw PAN/CVV f
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Tokenisation – Card Transactions: Permitting Card-on-File Tokenisation (CoFT) Services</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0">RBI Notification 12152</a>. Applies to payment system participants and merchants in India.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Tokenisation – Card Transactions: Permitting Card-on-File Tokenisation (CoFT) Services</em>, <code>CO.DPSS.POLC.No.S-516/02-14-003/2021-22</code> (2021), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0">RBI Notification 12159</a>. Applies to payment system participants and merchants in India.</li>
   <li id="ref-2">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code> (Sep 25, 2025), <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0">RBI Notification 12898</a>. Compliance deadline Apr 1, 2026 for domestic transactions.</li>
 </ol>

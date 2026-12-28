@@ -55,5 +55,5 @@ Cross-Border Payment Aggregators (PA-CB) facilitate online cross-border payments
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12852">RBI Notification 12852</a>. Incorporates PA-CB framework requirements for cross-border PAs.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>. Incorporates PA-CB framework requirements for cross-border PAs.</li>
 </ol>

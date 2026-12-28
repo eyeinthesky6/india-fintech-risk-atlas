@@ -19,5 +19,5 @@
 ---
 
 ## Referenced URLs Register
-- `https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12152&Mode=0`
+- `https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0`
 - `https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0`

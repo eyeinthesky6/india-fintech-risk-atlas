@@ -1,5 +1,5 @@
 # India Fintech Risk Atlas — Consolidated Knowledge Pack
-Generated: 2026-12-28T05:05:47.118Z
+Generated: 2026-12-28T12:14:11.323Z
 Source-checked records await independent review. Draft records may have blocked primary sources. Regulatory material can include proposals or future obligations. Verify the scope, effective date and primary text before relying on a claim.
 
 ---
@@ -50,6 +50,384 @@ Unified Payments Interface (UPI) runs across separate banks, TPAP apps, Payment 
 10. <a id="ref-10"></a> NPCI, [UPI FAQs](https://www.npci.org.in/faqs/upi) (`upihelp.npci.org.in` grievance guidance across participants), browser-checked Nov 23, 2026.
 
 **Review status:** RBI entity boundaries and browser-accessible NPCI scheme sources checked 2026-11-23; independent reviewer: `PENDING`.
+
+---
+
+# AA-001: Consent Harvesting, Scope Creep & Revocation Failures
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/account-aggregator/consent-harvesting-and-scope/
+Description: AA-001 - Over-broad consent artefacts, missing attributes, dark-pattern UX, and broken partial/full consent revocation.
+Product: account-aggregator | Type: fraud-pattern | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: account-aggregator, fiu, bank, borrower | Evidence Layers: official, atlas
+
+## What it is
+
+In the Account Aggregator flow, the **consent artefact** is the single enforceable contract defining what financial information is fetched, from which accounts, for what purpose, how often, and for how long. Fraudulent or aggressive FIUs attempt to abuse this layer through dark-pattern consent screens: bundling unrelated accounts, requesting multi-year recurring fetches for a one-time loan underwriting check, or obscuring the customer's right to revoke consent.
+
+Under RBI's Directions, the AA must present every mandatory attribute of the consent artefact clearly before approval, provide a working revocation mechanism (including partial revocation), and ensure every electronic consent artefact is logged, audited, and verifiable.
+
+## Impact
+
+- **Customers:** Unknowingly expose multi-year bank statement histories or recurring balance snapshots long after a single service request ends.
+- **NBFC-AAs:** Face regulatory censure and loss of user trust if consent UX obscures scope or revocation fails to stop downstream FIP pulls.
+- **FIUs:** Risk audit failures and legal liability under RBI Directions and data-protection rules for fetching beyond stated purpose.
+
+## Common patterns
+
+- **Duration/frequency inflation:** Requesting a 3-year periodic fetch when a one-time 6-month snapshot suffices for credit evaluation.
+- **Buried revocation controls:** Making consent approval a single tap while hiding revocation deep inside account settings.
+- **Silent recurring fetches:** Failing to trigger notification callbacks to the customer URL whenever a consent artefact is exercised.
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | Account Aggregator | Obtain consent via a standardised consent artefact containing all mandatory attributes (including the notification URL for every access event) and disclose the customer's right to complain <a href="#ref-1">[1]</a>. |
+| Regulatory | Account Aggregator | Provide customers a working functionality to revoke consent, including partial revocation for specific accounts or data ranges <a href="#ref-1">[1]</a>. |
+| Regulatory | Account Aggregator | Ensure every electronic consent artefact is capable of being logged, audited, and verified, and enable customers to inspect their history of consents and FIUs <a href="#ref-1">[1]</a>. |
+| Atlas guidance | FIU / Account Aggregator | Enforce purpose-bound preset templates (e.g. "one-time 6-month underwriting fetch") and block recurring consent pulls immediately upon revocation with a confirmed timestamp receipt. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Ongoing wealth management or cash-flow monitoring services that legitimately require periodic fetches with explicit customer opt-in and clear renewal dates.
+- **Signals needed:** Consent fetch mode (one-time vs. periodic), date range window, frequency, data-life expiry, notification callback delivery status, and revocation propagation latency.
+- **Staging validation:** Create a periodic consent artefact, revoke one of two linked accounts (partial revocation), and verify subsequent FIP fetch requests succeed only for the remaining active account.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction - Non-Banking Financial Company - Account Aggregator (Reserve Bank) Directions, 2016</em>, <code>RBI/DNBR/2016-17/46</code> (Sep 2, 2016; updated Sep 6, 2024), §§6.2–6.7, 10, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10598">RBI Master Direction 10598</a>.</li>
+</ol>
+
+---
+
+# AA-002: AA Data Blindness, Credential Prohibition & IT Security
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/account-aggregator/no-storage-and-credential-rules/
+Description: AA-002 - Preventing credential storage, plaintext exposure, unauthorised data access, and non-compliant use of customer data.
+Product: account-aggregator | Type: preventive-control | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: account-aggregator, fip, fiu | Evidence Layers: official, atlas
+
+## What it is
+
+The Account Aggregator security model assumes the AA is a **pass-through, blind conduit**: it coordinates authentication and consent but must never request or store customer credentials (passwords, PINs, private keys) used to access accounts at FIPs, nor use or access customer financial information for any purpose outside account aggregation.
+
+If an AA or its technology vendor violates this boundary (for example, by logging decrypted payloads in APM traces, caching private keys, or reusing customer metadata for marketing/cross-sell), a single breach exposes raw financial histories across multiple banks simultaneously.
+
+## Impact
+
+- **Customers:** Face catastrophic multi-bank privacy exposure if credentials or decrypted statements leak through an intermediary.
+- **NBFC-AAs:** Face systemic breach liability, immediate supervisory intervention, and revocation of Certificate of Registration.
+- **FIPs:** Must protect customer accounts against credential theft and unauthorised automated scraping disguised as aggregation.
+
+## Common patterns
+
+- **Credential-capture fallback:** Prompting users for net-banking passwords when an FIP API experiences temporary downtime.
+- **Debug/observability leakage:** Accidentally writing encrypted payloads, OTPs, or session keys into application logs or third-party analytics SDKs.
+- **Secondary data monetisation:** Mining consent metadata (which lenders a user applied to, or how often they check balances) for ads or profiling.
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | Account Aggregator | Never request or store customer credentials (passwords, PINs, private keys) used for authenticating with FIPs <a href="#ref-1">[1]</a>. |
+| Regulatory | Account Aggregator | Adopt IT security safeguards protecting systems against unauthorised access, alteration, destruction, disclosure, or dissemination of records <a href="#ref-1">[1]</a>. |
+| Regulatory | Account Aggregator | Do not use or access any customer information other than for performing the regulated business of account aggregation <a href="#ref-1">[1]</a>. |
+| Atlas guidance | Account Aggregator | Use automated log-scrubbing/DLP rules on edge gateways and microservices, isolate cryptographic key material in HSMs, and run periodic red-team checks verifying zero credential or payload persistence. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Ephemeral encrypted transit buffers required to stream FIP payloads asynchronously to FIUs before immediate purge.
+- **Signals needed:** HSM key-usage logs, API gateway DLP alerts, database schema scans for prohibited credential/payload columns, and outbound egress allowlists.
+- **Staging validation:** Inject synthetic canary account numbers and dummy passwords in staging test flows, then grep logs, caches, databases, and telemetry exports to confirm zero persistence.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction - Non-Banking Financial Company - Account Aggregator (Reserve Bank) Directions, 2016</em>, <code>RBI/DNBR/2016-17/46</code> (Sep 2, 2016; updated Sep 6, 2024), §§8, 10, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10598">RBI Master Direction 10598</a>.</li>
+</ol>
+
+---
+
+# AA-003: FIP Consent Verification & Digital Signature Integrity
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/account-aggregator/fip-verification-and-fiu-misuse/
+Description: AA-003 - Validating consent artefacts at the FIP, mutual authentication, digitally signed responses, and FIU misuse risks.
+Product: account-aggregator | Type: operational-failure | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: fip, fiu, account-aggregator, bank | Evidence Layers: official, atlas
+
+## What it is
+
+In a federated consent network, **Financial Information Providers (FIPs)** are the final gatekeepers of customer data. When an AA presents a consent artefact to an FIP, the FIP cannot blindly trust the caller: it must independently verify the consent artefact's validity, mutual authentication, and digital signatures before releasing **digitally signed financial information** back through the secure channel.
+
+Weak verification at the FIP creates a high-severity vulnerability where forged, expired, or revoked consent artefacts could still extract live bank statements or investment holdings.
+
+## Impact
+
+- **FIPs (Banks/Depositories):** Bear direct liability for unauthorised disclosure of customer financial records if they serve stale, tampered, or revoked consent fetches.
+- **FIUs:** Risk making credit or underwriting decisions on tampered or unsigned data if they skip verifying FIP digital signatures.
+- **Customers:** Lose control over data sharing if revocation at the AA is not honoured synchronously by every connected FIP.
+
+## Common patterns
+
+- **Skipped signature verification:** Accepting consent JSON payloads without cryptographically verifying the AA's digital signature against the trusted registry certificate.
+- **Expired or replayed consent pulls:** Failing to reject consent artefacts whose validity window has elapsed or whose one-time nonce was already redeemed.
+- **Unsigned/stale FIP responses:** Returning cached or unsigned statements that break downstream FIU tamper detection.
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | FIP | Verify the validity and digital signatures of every consent artefact presented by an Account Aggregator before releasing any financial data <a href="#ref-1">[1]</a>. |
+| Regulatory | FIP | Implement interfaces that mutually authenticate with the Account Aggregator and transmit digitally signed financial information securely <a href="#ref-1">[1]</a>. |
+| Regulatory | FIP / FIU / AA | Adhere to standardised ReBIT API specifications for authentication, signing, and payload transport <a href="#ref-1">[1]</a>. |
+| Atlas guidance | FIP / FIU | Maintain automated certificate rotation monitoring, enforce strict clock-skew/expiry rejection on consent timestamps, and reject any one-time consent replay using an idempotent consent-consumption ledger. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Retry calls for legitimate asynchronous FIP fetches after a network timeout, which must reference the original session ID without bypassing one-time consent semantics.
+- **Signals needed:** Signature verification pass/fail rate, certificate expiry countdown, rejected replay/expired consent counts, and FIP-to-AA mutual TLS status.
+- **Staging validation:** Submit a tampered consent artefact (altered date range), an expired consent, and a replayed one-time consent to the FIP staging endpoint; confirm HTTP 4xx rejection and zero data release in all three cases.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction - Non-Banking Financial Company - Account Aggregator (Reserve Bank) Directions, 2016</em>, <code>RBI/DNBR/2016-17/46</code> (Sep 2, 2016; updated Sep 6, 2024), §§7.1–7.3, 9, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10598">RBI Master Direction 10598</a>.</li>
+</ol>
+
+---
+
+# AA-OVERVIEW: Account Aggregator (NBFC-AA) Architecture
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/account-aggregator/aa-ecosystem/
+Description: AA-OVERVIEW - Consent-manager role, FIP/AA/FIU boundaries, ReBIT API standardisation, and Scale-Based Regulation placement.
+Product: account-aggregator | Type: explainer | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: account-aggregator, fip, fiu, bank, regulated-entity | Evidence Layers: official, atlas
+
+## What it is
+
+An **Account Aggregator (NBFC-AA)** is an RBI-regulated consent manager that retrieves, consolidates, and presents a customer's financial information from **Financial Information Providers (FIPs)** (banks, NBFCs, depositories, insurers, pension funds) to **Financial Information Users (FIUs)** (lenders, wealth advisors, insurers) strictly on the basis of an explicit, standardised **consent artefact**.
+
+Crucially, an NBFC-AA is blind to the underlying data: FIPs digitally sign and encrypt financial records before sending them through the AA, and the AA is prohibited from supporting financial transactions. Under RBI's Technical Specification framework, all ecosystem participants must follow API standards published by **Reserve Bank Information Technology Private Limited (ReBIT)**.
+
+## Impact
+
+- **Customers:** Gain granular, revocable, machine-readable control over financial data sharing instead of handing over internet banking passwords or unverified PDFs.
+- **NBFC-AAs:** Operate under strict data-blindness, security, and non-transactional boundaries; violations trigger direct supervisory action.
+- **FIPs & FIUs:** Bear legal responsibility for verifying consent artefacts, encrypting payloads, and enforcing stated purpose limits.
+
+## Common patterns
+
+- **Screen-scraping shadow flows:** Asking users for banking credentials instead of routing through regulated AA/ReBIT APIs.
+- **Role-boundary drift:** Treating an AA like a data broker, credit bureau, or payment initiator.
+- **Unilateral API drift:** Implementing custom payload fields outside ReBIT's published API specification, breaking interoperability and auditability.
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | Account Aggregator | Provide services strictly on the customer's explicit consent backed by appropriate agreements and proper customer identification; never support transactions <a href="#ref-1">[1]</a>. |
+| Regulatory | Account Aggregator / FIP / FIU | Comply with standardised API technical specifications published by ReBIT for all ecosystem data exchanges <a href="#ref-1">[1]</a>. |
+| Regulatory | Account Aggregator | Maintain a Board-approved customer grievance redressal policy and integrate with the Reserve Bank - Integrated Ombudsman Scheme, 2021 <a href="#ref-1">[1]</a>. |
+| Atlas guidance | FIP / FIU | Log every consent handle, ReBIT API schema version, and participant digital signature to maintain an immutable end-to-end audit trail for disputes. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Direct customer-facing Personal Financial Management (PFM) dashboards that ingest data via an authorised AA consent artefact without storing banking credentials.
+- **Signals needed:** Consent artefact ID, FIP/FIU entity IDs, ReBIT schema version, digital signature validation outcome, and revocation status.
+- **Staging validation:** Validate end-to-end consent creation, signed FIP fetch, FIU decryption, and revocation against ReBIT sandbox schemas before onboarding live institutions.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction - Non-Banking Financial Company - Account Aggregator (Reserve Bank) Directions, 2016</em>, <code>RBI/DNBR/2016-17/46</code> (Sep 2, 2016; updated Sep 6, 2024), §§5, 9, 11, 12, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10598">RBI Master Direction 10598</a>.</li>
+</ol>
+
+---
+
+# BBPS-001: Biller Onboarding, Fetch Validation & TSP Fund-Flow Boundaries
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/bbps/biller-onboarding-and-validation/
+Description: BBPS-001 - Preventing fake billers, bypassed bill-fetch checks, prepaid recharge spoofing, and TSP fund-flow violations.
+Product: bbps | Type: preventive-control | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: bbpou, bbpcu, payer, bank | Evidence Layers: official, atlas
+
+## What it is
+
+In BBPS, **Biller Operating Units (BOUs)** onboard billers directly or via integrators, while **Customer Operating Units (COUs)** and **Agent Institutions** expose bill-pay screens to end users. Because **prepaid service recharges** also qualify as "bills" under the 2024 Directions, the ecosystem faces high-volume risks from misconfigured biller profiles, unvalidated payment amounts, fake utility/loan-repayment billers, and over-privileged **Technology Service Providers (TSPs)**.
+
+The core structural safeguards are ensuring every biller is properly verified under NBBL rules, keeping bill initiation strictly anchored to a BBPS reference number, and enforcing absolute separation so **TSPs never handle funds**.
+
+## Impact
+
+- **Customers:** Risk paying fraudulent lookalike billers, overpaying due to stale/unvalidated fetch responses, or sending irreversible prepaid recharges to the wrong account.
+- **BOUs & COUs:** Face NBBL penalties, settlement disputes, and regulatory enforcement if onboarded billers engage in fraud or TSPs touch customer money.
+- **TSPs:** Operate strictly as certified software integrators; holding or netting funds violates the 2024 Master Direction.
+
+## Common patterns
+
+- **Impersonated biller categories:** Onboarding shell entities under misleading biller names (e.g. fake "credit card" or "electricity" billers) to collect scam proceeds.
+- **Bypassing bill fetch/validation:** Letting a customer submit an arbitrary amount without linking the payment to a validated bill fetch or registered customer-biller identifier.
+- **TSP pooling account:** Allowing a certified TSP to collect bill payments temporarily in its own current account before forwarding net totals to the BOU or biller.
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | BBPCU (NBBL) | Enforce participation rules, technical standards, and strict prohibition preventing any funds from flowing through a TSP <a href="#ref-1">[1]</a>. |
+| Regulatory | BBPCU / BBPOU | Ensure every BBPS transaction (including prepaid service recharges classified as bills) carries a unique BBPS reference number from the payment initiation stage <a href="#ref-1">[1]</a>. |
+| Atlas guidance | BOU | Run periodic KYB re-verification and sudden-volume anomaly alerts on newly onboarded billers and sub-categories, especially loan-repayment and telecom/recharge SKUs. |
+| Atlas guidance | COU / Agent Institution | Display the validated biller legal name, masked customer identifier, and fetched bill amount/due date before collecting payment authorization. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Seasonal surges in utility, education fee, or municipal tax bill payments right before statutory due dates.
+- **Signals needed:** Biller onboarding KYC status, bill-fetch success/amount delta, BBPS reference ID presence, and TSP bank-account separation attestation.
+- **Staging validation:** Attempt a payment request missing a valid BBPS reference number or pointing to an unverified biller ID, and confirm immediate rejection at the COU/BOU gateway.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction - Reserve Bank of India (Bharat Bill Payment System) Directions, 2024</em>, <code>RBI/DPSS/2023-24/111</code> (Feb 29, 2024; effective Apr 1, 2024), §§4, 6, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12616">RBI Master Direction 12616</a>.</li>
+</ol>
+
+---
+
+# BBPS-002: Non-Bank BBPOU Escrow Account & Settlement Controls
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/bbps/non-bank-bbpou-escrow/
+Description: BBPS-002 - Exclusive BBPS escrow accounts for non-bank BBPOUs, PA equivalence, permitted credits/debits, and sponsor banks.
+Product: bbps | Type: preventive-control | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: bbpou, bbpcu, payment-aggregator, bank | Evidence Layers: official, atlas
+
+## What it is
+
+Under Section 7 of RBI's 2024 BBPS Directions, a **non-bank BBPOU** acts as a Payment Aggregator (PA) when collecting funds from customers or settling funds with billers. Therefore, it must open and maintain a dedicated **escrow account with a Scheduled Commercial Bank exclusively for BBPS transactions**, separate from general operating accounts or non-BBPS merchant collections.
+
+Settlement with NBBL is facilitated via a **Sponsor Bank** (a Scheduled Commercial Bank). Eligible credits and debits into a COU's BBPS escrow account are tightly restricted—principally credit of funds collected from customers and debit towards settlement of BBPS transactions.
+
+## Impact
+
+- **Non-bank BBPOUs:** Face immediate compliance breaches and PA/BBPS authorisation risk if non-BBPS funds commingle inside the BBPS escrow account or payouts stall.
+- **Billers & Customers:** Depend on ring-fenced escrow balances and NBBL's guaranteed settlement to prevent credit disruption during a BBPOU outage or insolvency.
+- **Sponsor Banks:** Carry operational monitoring duties over settlement timing and funding adequacy.
+
+## Common patterns
+
+- **Commingled PA + BBPS escrow:** Using a single general PA escrow account for both e-commerce checkouts and BBPS bill collections without RBI-mandated segregation.
+- **Unauthorised debits:** Routing vendor invoices, agent commissions, or promotional marketing costs directly out of the BBPS escrow balance.
+- **Late sponsor-bank funding:** Missing NBBL clearing cut-off windows and triggering settlement exception alerts.
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | Non-bank BBPOU | Open and maintain an escrow account with a Scheduled Commercial Bank exclusively for BBPS transactions <a href="#ref-1">[1]</a>. |
+| Regulatory | Non-bank BBPOU (COU) | Restrict escrow inflows and outflows strictly to eligible credits (funds collected from customers) and eligible debits (settlement of BBPS transactions) <a href="#ref-1">[1]</a>. |
+| Regulatory | Sponsor Bank / BBPCU | Facilitate timely settlement between non-bank BBPOUs and NBBL so all routed transactions retain guaranteed settlement <a href="#ref-1">[1]</a>. |
+| Atlas guidance | Non-bank BBPOU | Reconcile COU collection totals, BBPS escrow balance, NBBL settlement advice, and refund/reversal queues daily, blocking non-whitelisted debit beneficiaries automatically via bank API rules. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Temporary positive buffers held strictly for in-flight T+1 reversals or weekend clearing cycles with scheduled commercial banks.
+- **Signals needed:** Escrow bank statement feed, eligible credit/debit code tags, NBBL clearing report, sponsor-bank payout status, and unsettled bill-pay liability.
+- **Staging validation:** Replay a synthetic clearing file containing an ineligible vendor-payout debit line and confirm reconciliation flags and blocks the movement before bank execution.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction - Reserve Bank of India (Bharat Bill Payment System) Directions, 2024</em>, <code>RBI/DPSS/2023-24/111</code> (Feb 29, 2024; effective Apr 1, 2024), §§4.h, 6.a, 7, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12616">RBI Master Direction 12616</a>.</li>
+</ol>
+
+---
+
+# BBPS-003: BBPS Centralised Disputes & Failed Bill-Payment Reversals
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/bbps/disputes-and-failed-bill-payments/
+Description: BBPS-003 - NBBL centralised dispute framework, COU/BOU integration, failed-txn TAT timelines, and penalty prevention.
+Product: bbps | Type: recovery-process | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: bbpcu, bbpou, bank, payer | Evidence Layers: official, atlas
+
+## What it is
+
+Bill payments often carry hard external consequences: missed electricity, gas, broadband, or loan-EMI due dates can trigger late fees or service disconnection if a debit succeeds at the customer's bank but fails to post at the biller. Under Section 8 of the 2024 BBPS Directions, **NBBL must operate a centralised end-to-end complaint management and dispute resolution framework**, and **all participating COUs and BOUs must integrate with it**.
+
+When a BBPS transaction fails, COUs and BOUs must resolve and reverse it strictly within the timelines prescribed in RBI's harmonised TAT circular (with ₹100/day compensation where reversals slip beyond statutory limits on applicable rails).
+
+## Impact
+
+- **Customers:** Face duplicate payments, service disconnections, or late fees when failed debits remain stuck in "pending" without clear status or rapid reversal.
+- **COUs & BOUs:** Incur manual back-office load, Ombudsman complaints, and automatic ₹100/day delay compensation when tickets are bounced bilaterally instead of logged on NBBL's centralised system.
+- **Billers:** Deal with reconciliation noise and angry customer calls when BBPS reference numbers are missing from settlement feeds.
+
+## Common patterns
+
+- **Bilateral email ping-pong:** Support teams asking customers to "contact the biller directly" instead of raising a centralised BBPS complaint linked to the BBPS reference number.
+- **Stuck "in-progress" state:** Failing to trigger status-check polling against NBBL/BOU after a timeout, leaving the customer unaware whether to retry.
+- **Duplicate payment risk:** Customers retrying a pending bill immediately and getting debited twice for the same invoice.
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | BBPCU (NBBL) | Operate a centralised end-to-end dispute resolution and complaint management framework compliant with RBI timelines <a href="#ref-1">[1]</a>. |
+| Regulatory | BBPOU (COU / BOU) | Integrate directly with NBBL's centralised complaint system so customers and billers can raise and track disputes end-to-end <a href="#ref-1">[1]</a>. |
+| Regulatory | BBPOU (COU / BOU) | Process failed transactions and auto-reversals strictly within RBI's TAT harmonisation framework timelines and ₹100/day delay compensation rules <a href="#ref-1">[1]</a> <a href="#ref-2">[2]</a>. |
+| Atlas guidance | COU | Warn users before allowing a duplicate retry on an identical biller + consumer ID + amount within the active status-check window, and attach the BBPS reference number automatically to every dispute ticket. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Genuine advance top-ups or paying two consecutive bills for the same household account in quick succession.
+- **Signals needed:** BBPS reference number, transaction status (`SUCCESS`, `FAILED`, `PENDING`), NBBL complaint ticket ID, debit timestamp (`T`), and reversal credit timestamp.
+- **Staging validation:** Force a timeout between COU debit and BOU confirmation in staging; confirm automated status-check polling transitions the order cleanly, logs the NBBL dispute ID, and prevents an accidental unwarned duplicate retry.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction - Reserve Bank of India (Bharat Bill Payment System) Directions, 2024</em>, <code>RBI/DPSS/2023-24/111</code> (Feb 29, 2024; effective Apr 1, 2024), §8, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12616">RBI Master Direction 12616</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex, <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>.</li>
+</ol>
+
+---
+
+# BBPS-OVERVIEW: Bharat Bill Payment System (BBPS) Architecture
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/bbps/bbps-ecosystem/
+Description: BBPS-OVERVIEW - BBPCU (NBBL), BOU/COU roles, Agent Institutions, TSP boundaries, and mandatory authorisation rules.
+Product: bbps | Type: explainer | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: bbpcu, bbpou, bank, payment-aggregator, payer | Evidence Layers: official, atlas
+
+## What it is
+
+The **Bharat Bill Payment System (BBPS)** is India's integrated, interoperable bill payment platform operated by **NPCI Bharat BillPay Limited (NBBL)** as the **Bharat Bill Pay Central Unit (BBPCU)**. Effective April 1, 2024, RBI's revised BBPS Directions govern a tiered network connecting customers and billers through **Customer Operating Units (COUs)**, **Biller Operating Units (BOUs)**, certified **Agent Institutions**, **Sponsor Banks** (for non-bank settlement), and certified **Technology Service Providers (TSPs)**.
+
+BBPS covers both recurring and non-recurring bill notices, as well as **prepaid service recharges**. Every transaction routed through BBPS must carry a unique **BBPS reference number** from the payment initiation stage, and **no funds in the system are permitted to flow through any TSP**.
+
+## Impact
+
+- **Customers:** Gain standardised bill fetch, guaranteed clearing, unique reference tracking, and centralised dispute redressal across apps and physical outlets.
+- **BBPOUs (Banks & Non-banks):** Carry strict obligations for escrow isolation, biller/agent oversight, and SLA compliance under NBBL operating rules.
+- **Ecosystem:** Eliminates fragmented, unmonitored bilateral bill-collection pipes that lacked uniform reversal timelines or fraud accountability.
+
+## Common patterns
+
+- **Unauthorised off-BBPS collection:** Operating a multi-biller payment aggregation system outside BBPS without explicit PSS Act, 2007 authorisation.
+- **TSP touching funds:** Routing customer bill-payment collections or biller payouts through a TSP's bank account instead of strictly through NBBL and authorised BBPOU escrow/settlement accounts.
+- **Missing reference linkage:** Failing to propagate the BBPS reference number end-to-end across customer receipts, support tickets, and reconciliation files.
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | BBPCU (NBBL) | Set participation rules and technical standards, guarantee settlement of all routed transactions, ensure every transaction carries a BBPS reference number from initiation, and ensure no funds flow through any TSP <a href="#ref-1">[1]</a>. |
+| Regulatory | BBPOU (COU / BOU) | Restrict bill payment system participation strictly to authorised entities under the PSS Act, 2007 and adhere to BBPCU operating rules <a href="#ref-1">[1]</a>. |
+| Regulatory | BBPOU (COU / BOU) | Handle failed bill-payment transactions within the auto-reversal timelines prescribed under RBI's TAT harmonisation framework <a href="#ref-2">[2]</a>. |
+| Atlas guidance | BBPOU / Agent Institution | Surface the BBPS reference number prominently on payment confirmation screens, SMS/email receipts, and automated support lookup APIs. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Direct payment pages operated solely by a single utility or merchant collecting its own bills (explicitly exempt from third-party bill-system authorisation).
+- **Signals needed:** BBPS reference number, COU/BOU participant IDs, Agent Institution ID, sponsor bank settlement status, and TSP API integration logs.
+- **Staging validation:** Execute synthetic bill-fetch and bill-pay flows in NBBL sandbox; confirm the BBPS reference number is persisted unchanged across COU, BOU, receipt UI, and clearing logs, and verify zero funds route through TSP accounts.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction - Reserve Bank of India (Bharat Bill Payment System) Directions, 2024</em>, <code>RBI/DPSS/2023-24/111</code> (Feb 29, 2024; effective Apr 1, 2024), §§1, 3, 4, 5, 6, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12616">RBI Master Direction 12616</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex, <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>.</li>
+</ol>
 
 ---
 
@@ -900,6 +1278,391 @@ Unlike a Payment Gateway (PG), which only provides technology infrastructure wit
 <ol class="atlas-refs">
   <li id="ref-1">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>. Applies to authorised bank and non-bank PAs.</li>
   <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0">RBI Notification 11693</a>.</li>
+</ol>
+
+---
+
+# PPI-001: Small vs. Full-KYC PPI Abuse & Limit Bypass
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/wallets-ppi/small-vs-full-kyc-abuse/
+Description: PPI-001 - Smurfing, mule wallet clusters, load-cap evasion, and pre-registered beneficiary controls across PPI tiers.
+Product: wallets-ppi | Type: fraud-pattern | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: ppi-issuer, payer, merchant | Evidence Layers: official, atlas
+
+## What it is
+
+Fraudsters and mule operators exploit low-friction PPI onboarding by opening clusters of Small PPIs (up to ₹10,000 monthly load, ₹1,20,000 financial-year load, ₹10,000 outstanding balance) or abusing Full-KYC wallets (up to ₹2,00,000 outstanding balance) to layer illicit funds, cash out proceeds of scams, or bypass beneficiary transfer limits.
+
+Because Small PPIs with no cash-loading facility restrict usage and monthly debit caps, attacks commonly target account rotation (dozens of wallets under shared devices or IPs) or race conditions on concurrent load requests that try to exceed the statutory ceilings.
+
+## Impact
+
+- **PPI Issuers:** Face AML/PMLA compliance violations, FIU-IND suspicious transaction reporting spikes, and potential RBI supervisory restrictions on new onboarding.
+- **Victims & Banks:** Experience rapid dispersal of stolen funds through stacked wallet hops that complicate recovery and tracing.
+- **Ecosystem:** Suffers degraded trust in low-value digital wallets used for transit, gifting, and everyday merchant payments.
+
+## Common patterns
+
+- **Wallet-farm smurfing:** Creating multiple Small PPIs across recycled SIMs or devices to split proceeds below the ₹10,000 monthly ceiling.
+- **Concurrent load races:** Firing parallel load requests across card/UPI channels to push outstanding balance above ₹10,000 (Small PPI) or ₹2,00,000 (Full-KYC PPI).
+- **Beneficiary cap circumvention:** Rotating unverified recipients to bypass the ₹10,000/month non-pre-registered transfer limit on Full-KYC PPIs (versus ₹2,00,000/month per pre-registered beneficiary).
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | PPI Issuer | Enforce statutory caps on Small PPIs: maximum ₹10,000 loaded per month, ₹1,20,000 per financial year, ₹10,000 outstanding balance, and ₹10,000 monthly debit (for cash-load tier) <a href="#ref-1">[1]</a>. |
+| Regulatory | PPI Issuer | Enforce Full-KYC PPI caps: maximum ₹2,00,000 outstanding balance, ₹2,00,000/month per pre-registered beneficiary, and ₹10,000/month for all other funds transfers <a href="#ref-1">[1]</a>. |
+| Regulatory | PPI Issuer | Comply with RBI's Master Direction on KYC/AML safeguards and suspicious activity monitoring across all PPI tiers <a href="#ref-1">[1]</a>. |
+| Atlas guidance | PPI Issuer | Serialize load/credit mutations with atomic ledger locks, link velocity checks across device ID / IP / funding source, and require cool-off windows before raising limits on newly registered beneficiaries. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Corporate meal/gift card distributions to many employees from the same corporate funding source, and shared family devices loading separate verified wallets.
+- **Signals needed:** Atomic wallet balance, rolling 30-day and FY load aggregates, device fingerprint, funding instrument hash, and beneficiary registration timestamp.
+- **Staging validation:** Send 10 concurrent ₹2,000 load calls against a ₹10,000-capped Small PPI and confirm total credited value never exceeds ₹10,000.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Prepaid Payment Instruments (PPIs)</em>, <code>RBI/DPSS/2021-22/82</code> (Aug 27, 2021; updated Sep 30, 2026), §§6, 9, 14, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12156">RBI Master Direction 12156</a>.</li>
+</ol>
+
+---
+
+# PPI-002: Non-Bank PPI Escrow & Interoperability Controls
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/wallets-ppi/escrow-and-interoperability/
+Description: PPI-002 - Protecting customer float in escrow accounts, escrow bank migration, and UPI/card interoperability obligations.
+Product: wallets-ppi | Type: preventive-control | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: ppi-issuer, bank, npci, card-network | Evidence Layers: official, atlas
+
+## What it is
+
+Unlike bank-issued PPIs backed within NDTL, non-bank PPI issuers must deposit the entire outstanding balance collected from customers into an **escrow account** with a scheduled commercial bank. When migrating that escrow account from one bank to another, the transition must happen in a time-bound manner without leaving customer float unprotected.
+
+At the same time, RBI mandates **interoperability** for Full-KYC PPIs so wallet holders can pay merchants and transfer funds across UPI and authorised card networks rather than staying trapped inside a closed bilateral network.
+
+## Impact
+
+- **Customers:** Risk losing access to stored balances or facing delayed payouts if a non-bank issuer commingles float or mismanages an escrow bank switch.
+- **Non-bank PPI Issuers:** Risk licence suspension or regulatory penalties if end-of-day escrow balances fall below total customer liability.
+- **Partner Banks & Networks:** Need clean technical and settlement isolation when integrating interoperable wallet rails.
+
+## Common patterns
+
+- **Float deficit during promotions:** Issuing promotional cashback credits funded out of customer escrow instead of a separate corporate marketing pool.
+- **Unreconciled interoperability clearing:** Mismatches between the issuer's internal wallet ledger, UPI/card switch clearing reports, and bank escrow statements.
+- **Incomplete escrow migration:** Splitting active settlements across old and new escrow banks during cutover without unified daily liability coverage.
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | PPI Issuer (Non-bank) | Maintain total outstanding PPI balance in an escrow account with a scheduled commercial bank strictly following permissible deployment rules <a href="#ref-1">[1]</a>. |
+| Regulatory | PPI Issuer (Non-bank) | Execute any shift of the escrow account between banks in a time-bound manner with full continuity of balance protection <a href="#ref-1">[1]</a>. |
+| Regulatory | PPI Issuer | Maintain a documented interoperability policy and adhere to RBI/NPCI/card-network technical standards for interoperable Full-KYC PPIs <a href="#ref-1">[1]</a>. |
+| Atlas guidance | PPI Issuer | Automate daily three-way reconciliation (`wallet sub-ledger liability == escrow bank balance + in-transit settlement`), alerting finance and compliance on any negative variance within 1 hour of batch close. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Temporary timing differences from T+1 UPI or card-network settlement receivables clearly tracked as in-transit reconciliation items.
+- **Signals needed:** End-of-day wallet liability sum, bank escrow statement balance, pending UPI/card settlement receivables, and pending refunds/chargebacks.
+- **Staging validation:** Inject a synthetic T+1 clearing delay and verify reconciliation classifies the variance as in-transit rather than a float shortfall, while flagging unbacked manual adjustments.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Prepaid Payment Instruments (PPIs)</em>, <code>RBI/DPSS/2021-22/82</code> (Aug 27, 2021; updated Sep 30, 2026), §§11, 12, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12156">RBI Master Direction 12156</a>.</li>
+</ol>
+
+---
+
+# PPI-003: PPI Failed Transactions, TAT Reversals & Grievance Redressal
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/wallets-ppi/failed-txn-tat-and-refunds/
+Description: PPI-003 - Auto-reversal timelines, ₹100/day compensation rules, login separation, and expiry/disclosure obligations for wallets.
+Product: wallets-ppi | Type: recovery-process | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: ppi-issuer, payer, merchant, bank | Evidence Layers: official, atlas
+
+## What it is
+
+When a PPI wallet or prepaid card transaction fails mid-flight (for example, the wallet is debited but the merchant never receives confirmation, or a remitter's bank account is debited without crediting the beneficiary PPI), funds can get stuck between the issuer, switch, and merchant acquirer.
+
+RBI's TAT harmonisation framework binds both PPI issuers and partner rails to fixed auto-reversal windows and mandatory ₹100/day delay compensation. Separately, the PPI Master Direction mandates clear fee/expiry disclosures, a formal publicly disclosed grievance redressal mechanism, and login separation if a wallet shares an app with other services.
+
+## Impact
+
+- **Customers:** Experience locked working capital during failed bill, transit, or retail payments, and risk losing track of charges or expiry dates without clear disclosures.
+- **PPI Issuers:** Incur automatic ₹100/day per-transaction delay penalties plus Ombudsman escalations when auto-reversals stall past T+1 or T+5.
+- **Support Operations:** Face high ticket volumes when status screens fail to distinguish pending clearing from completed debits.
+
+## Common patterns
+
+- **Silent merchant timeout:** Wallet debit succeeds on the issuer ledger, merchant checkout times out, and no automated reversal triggers within the prescribed TAT.
+- **Uncredited wallet load:** Remitter's bank account is debited for a PPI top-up, but the wallet balance stays unchanged past T+1.
+- **Opaque expiry or fee deductions:** Dormant or expiring balances deducted without prior transparent terms in English, Hindi, and regional languages.
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | PPI Issuer | Disclose all charges, fees, and expiry terms clearly (preferably in English, Hindi, and the local language) and maintain a publicly disclosed grievance redressal framework with a designated nodal officer <a href="#ref-1">[1]</a>. |
+| Regulatory | PPI Issuer | Ensure wallets sharing a login with other services offered by the issuer implement RBI's required separation/security controls <a href="#ref-1">[1]</a>. |
+| Regulatory | PPI Issuer / Bank | Reverse uncredited or unconfirmed failed transactions within prescribed timelines: T+1 day for failed PPI load/credit reversals (or applicable UPI/card/IMPS rail TAT where the transaction rides on that rail), with ₹100/day compensation for delays beyond the deadline <a href="#ref-2">[2]</a>. |
+| Atlas guidance | PPI Issuer | Track each failed debit with an SLA countdown timer tied to its underlying rail (UPI, IMPS, card, or wallet-to-wallet), and automate pro-active compensation posting alongside the reversal so customers do not need to file a ticket. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Successful merchant authorizations awaiting routine settlement capture or intentional customer refunds initiated outside a failed-transaction flow.
+- **Signals needed:** Original debit timestamp (`T`), underlying rail type, beneficiary/merchant confirmation state, reversal posting timestamp, and compensation calculation log.
+- **Staging validation:** Simulate a failed wallet-to-merchant payment with no confirmation callback and confirm automatic reversal triggers before T+1 expires and logs ₹100/day compensation when aged past the SLA.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Prepaid Payment Instruments (PPIs)</em>, <code>RBI/DPSS/2021-22/82</code> (Aug 27, 2021; updated Sep 30, 2026), §§15, 16, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12156">RBI Master Direction 12156</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex (Prepaid Payment Instruments), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>.</li>
+</ol>
+
+---
+
+# PPI-OVERVIEW: Prepaid Payment Instruments (Wallets & PPIs) Architecture
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/wallets-ppi/ppi-ecosystem/
+Description: PPI-OVERVIEW - Bank and non-bank wallet issuers, small vs. full-KYC tiers, escrow backing, and interoperability boundaries.
+Product: wallets-ppi | Type: explainer | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: ppi-issuer, bank, payer, merchant, npci | Evidence Layers: official, atlas
+
+## What it is
+
+Prepaid Payment Instruments (PPIs) are wallets and prepaid cards that facilitate the purchase of goods and services, financial services, and funds transfers against the value stored on the instrument. Under RBI's Master Direction on PPIs, both banks and authorised non-bank entities can issue PPIs. Bank-issued PPI balances sit inside the bank's Net Demand and Time Liabilities (NDTL), whereas non-bank PPI issuers must hold outstanding customer float in an escrow account with a scheduled commercial bank.
+
+RBI categorises open-system and semi-closed PPIs primarily into **Small PPIs** (minimum-detail instruments capped at ₹10,000 monthly load and outstanding balance) and **Full-KYC PPIs** (higher-limit instruments supporting ₹2,00,000 outstanding balance, funds transfers, and mandatory interoperability).
+
+## Impact
+
+- **Customers:** Depend on PPI issuers for transparent fee/expiry disclosures, protection of stored value in escrow, and predictable failed-transaction refunds.
+- **Non-bank PPI Issuers:** Face strict licensing, escrow, AML/KYC, and interoperability obligations, with a one-year cooling period if authorisation applications are returned.
+- **Partner Banks & Ecosystem:** Bear settlement exposure where wallets interoperate over UPI, card networks, or IMPS rails.
+
+## Common patterns
+
+- **Unlicensed stored-value loops:** Launching "wallet" balances or loyalty credits usable across third-party merchants without PPI authorisation.
+- **Bank vs. non-bank custody confusion:** Failing to isolate non-bank customer float inside an RBI-compliant escrow account.
+- **Tier misclassification:** Granting Full-KYC transfer or interoperability features to minimum-detail Small PPI holders.
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | PPI Issuer | Apply KYC/AML safeguards and load/outstanding ceilings strictly matching the issued PPI tier (Small PPI vs. Full-KYC PPI) <a href="#ref-1">[1]</a>. |
+| Regulatory | PPI Issuer (Non-bank) | Hold outstanding PPI float in an escrow account with a scheduled commercial bank strictly under RBI deployment rules <a href="#ref-1">[1]</a>. |
+| Regulatory | PPI Issuer | Implement a Board-approved Information Security Policy covering authentication, fraud prevention, and risk management <a href="#ref-1">[1]</a>. |
+| Regulatory | PPI Issuer | Follow the auto-reversal and compensation timelines of the underlying rail (UPI, card network, IMPS) or PPI wallet rules for failed transactions <a href="#ref-2">[2]</a>. |
+| Atlas guidance | PPI Issuer | Maintain separate ledgers per PPI tier (Small, Full-KYC, Gift, Transit) and enforce hard server-side caps before authorising loads or debits. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Closed-system merchant vouchers and single-entity gift balances redeemable strictly with the issuer are distinct from interoperable semi-closed PPIs.
+- **Signals needed:** KYC tier flag, monthly/annual load counter, current outstanding balance, escrow reconciliation status, and linked rail (UPI/card/IMPS).
+- **Staging validation:** Test boundary loads (₹9,999 vs. ₹10,001 on Small PPI; ₹1,99,999 vs. ₹2,00,001 on Full-KYC PPI) and verify escrow invariant matching against simulated settlement batches.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Master Direction on Prepaid Payment Instruments (PPIs)</em>, <code>RBI/DPSS/2021-22/82</code> (Aug 27, 2021; updated Sep 30, 2026), §§6, 9, 11, 12, 14, 15, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12156">RBI Master Direction 12156</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex, <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>.</li>
+</ol>
+
+---
+
+# RAIL-001: Beneficiary Verification, Misdirected Credits & Name Mismatches
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/imps-neft-rtgs/beneficiary-verification-and-mispays/
+Description: RAIL-001 - Reducing wrong-account transfers, vendor impersonation, and account/IFSC typos across IMPS, NEFT, and RTGS.
+Product: imps-neft-rtgs | Type: preventive-control | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: remitter-bank, beneficiary-bank, commercial-bank, payer | Evidence Layers: official, atlas
+
+## What it is
+
+Unlike UPI—where users immediately see a verified payee name linked to a VPA before entering their PIN—classic bank transfers over IMPS, NEFT, and RTGS historically relied on the remitter manually typing an **account number and IFSC code**. A single digit typo, a spoofed invoice (Business Email Compromise), or a pasted mule account number causes funds to credit an unintended recipient immediately.
+
+Because push payments settle with finality, recovering a misdirected credit depends on beneficiary-bank cooperation rather than unilateral reversal, making **pre-transfer verification** and **beneficiary-addition security** essential controls.
+
+## Impact
+
+- **Customers & Corporates:** Face slow, uncertain recovery of misdirected or BEC-diverted high-value payouts when accounts are emptied immediately after credit.
+- **Remitter Banks:** Absorb dispute handling costs, legal notices, and customer dissatisfaction when UI flows omit clear beneficiary confirmation.
+- **Beneficiary Banks:** Receive freeze/recall requests and must verify legitimate ownership before debiting or returning disputed credits.
+
+## Common patterns
+
+- **Invoice bank-change fraud (BEC):** Attacker spoofs a known vendor email with an updated account number/IFSC; finance approves an RTGS/NEFT transfer without out-of-band verification.
+- **Single-digit typo credits:** Manual copy/entry errors on mobile or branch forms sending funds to an unrelated account in the same branch/IFSC.
+- **Beneficiary-name ignoring:** UI allowing the user to save any custom "nickname" while hiding or omitting the CBS-registered account holder name.
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | Commercial Bank | Enforce robust authentication and session security controls around beneficiary addition and digital payment initiation in internet and mobile banking <a href="#ref-1">[1]</a>. |
+| Regulatory | Commercial Bank | Apply multi-factor authentication checks appropriate to payment risk before authorising new payees or high-value outbound transfers <a href="#ref-2">[2]</a>. |
+| Atlas guidance | Remitter Bank | Perform a pre-transfer beneficiary name check (where supported on the rail) and display the CBS-registered name prominently alongside the user's nickname, warning loudly on mismatch. |
+| Atlas guidance | Remitter Bank / Corporate | Enforce cooling-off windows or tiered transfer caps for newly added beneficiaries, and require dual approval (maker-checker) for corporate vendor bank-account changes. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Joint accounts, sole proprietorships using a trade name different from the owner's legal name, or parent-subsidiary corporate accounts.
+- **Signals needed:** Registered CBS account holder name, user-entered payee name, edit distance/fuzzy match score, beneficiary creation timestamp, and approval channel.
+- **Staging validation:** Trigger a test transfer where the entered name diverges completely from the mock CBS account name and verify the UI surfaces a clear mismatch warning before confirmation.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Digital Payment Security Controls Directions, 2026</em>, <code>RBI/DoS/2026-27/411</code>, Ch. III–V §42, <a href="https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13642">RBI Master Direction 13642</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code>, <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&amp;Mode=0">RBI Notification 12898</a>.</li>
+</ol>
+
+---
+
+# RAIL-002: High-Value Transfer Security, MFA & Session Controls
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/imps-neft-rtgs/high-value-takeover-and-auth/
+Description: RAIL-002 - Preventing account takeover, credential theft, certificate expiry, and weak MFA on internet/mobile banking rails.
+Product: imps-neft-rtgs | Type: preventive-control | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: commercial-bank, remitter-bank, payer | Evidence Layers: official, atlas
+
+## What it is
+
+High-value bank rails (especially RTGS, NEFT, and bulk IMPS/corporate payouts) are prime targets for **session hijacking, phishing, credential stuffing, and mobile malware**. Once an attacker captures a valid internet-banking session or bypasses weak MFA, they can register a mule beneficiary and drain available balances or credit lines in minutes.
+
+RBI's **Digital Payment Security Controls Directions, 2026** require banks to protect the entire delivery stack: timely digital certificate renewal, explicit security objectives during development, robust multi-factor authentication (MFA), and dedicated controls for internet banking and mobile payment applications.
+
+## Impact
+
+- **Customers & Businesses:** Suffer large single-shot financial losses via RTGS/NEFT where retail-scale limits do not cap exposure.
+- **Commercial Banks:** Face direct liability for unauthorised transfers if session/MFA controls fail regulatory standards, plus reputational and supervisory penalties.
+- **Operations:** Absorb intense incident response and forensic investigation load during phishing or malware campaigns.
+
+## Common patterns
+
+- **Post-login session hijacking:** Exploiting weak idle timeouts, missing device binding, or replayed session tokens to submit transfer requests outside the login flow.
+- **MFA downgrade / OTP interception:** Falling back to SMS OTP alone when stronger app-bound or dynamic transaction-linked authentication is feasible.
+- **Expired certificate outages/MITM:** Failing to renew TLS or signing certificates used in digital payment APIs, triggering outages or unsafe client bypasses.
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | Commercial Bank | Design and implement robust multi-factor authentication methods across digital payment channels (Ch. III §42) <a href="#ref-1">[1]</a>. |
+| Regulatory | Commercial Bank | Renew digital certificates used in the digital payment ecosystem well in time and explicitly define security objectives including customer data protection (Ch. III §§25, 29) <a href="#ref-1">[1]</a>. |
+| Regulatory | Commercial Bank | Align authentication flows with RBI's Authentication Mechanisms Directions (2025), applying dynamic/risk-based step-up controls where mandated <a href="#ref-2">[2]</a>. |
+| Atlas guidance | Remitter Bank | Bind MFA challenges cryptographically to the specific transfer amount, rail, and beneficiary account hash (dynamic linking) rather than generic "enter OTP" prompts. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Corporate treasury users logging in from rotating enterprise VPN exit nodes or travellers authenticating legitimate high-value payments abroad.
+- **Signals needed:** MFA factor type, device/browser binding token, certificate expiry horizon, beneficiary change history, and session age/IP delta.
+- **Staging validation:** Test certificate expiry alerting (<30 days), verify replayed session tokens from a secondary IP/device fail immediately, and confirm OTP/MFA challenges reject altered amounts or target accounts.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Digital Payment Security Controls Directions, 2026</em>, <code>RBI/DoS/2026-27/411</code>, Ch. III–V §§25, 29, 42, <a href="https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13642">RBI Master Direction 13642</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code>, <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&amp;Mode=0">RBI Notification 12898</a>.</li>
+</ol>
+
+---
+
+# RAIL-003: IMPS, NEFT & RTGS Failed-Transaction TAT & Reconciliation
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/imps-neft-rtgs/failed-txn-tat-and-reconciliation/
+Description: RAIL-003 - T+1 auto-reversal timelines for IMPS, ₹100/day penalty calculation, UTR tracking, and stuck-credit recovery.
+Product: imps-neft-rtgs | Type: recovery-process | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: remitter-bank, beneficiary-bank, commercial-bank, npci, payer | Evidence Layers: official, atlas
+
+## What it is
+
+When an IMPS, NEFT, or RTGS transfer debits the remitter's account but fails to credit the beneficiary (due to closed/frozen accounts, invalid IFSC, switch timeouts, or network drops), funds sit in suspense/clearing accounts until reversed or returned.
+
+Under RBI's **TAT Harmonisation** circular, for **IMPS**, if the beneficiary bank is unable to credit the beneficiary account, it must perform **auto-reversal latest on T+1 day**—failing which the bank must pay **₹100 per day of delay beyond T+1** to the customer automatically.
+
+## Impact
+
+- **Customers & Businesses:** Experience temporary liquidity locks during payroll, vendor, or EMI transfers and confusion when bank apps show "debited" without a clear UTR/RRN outcome.
+- **Banks:** Pay automatic ₹100/day per-item compensation penalties, absorb Ombudsman escalations, and accumulate aged suspense-ledger breaks when clearing reconciliation lags.
+- **Reconciliation Teams:** Face elevated manual exception queues during end-of-day cutovers and bank holidays.
+
+## Common patterns
+
+- **Silent IMPS timeout:** Switch returns a `deemed approved` or timeout code (`91`/`U30` style); remitter bank debits customer while beneficiary bank fails to post or auto-reverse within T+1.
+- **Unmatched return UTRs:** Beneficiary bank returns an NEFT/RTGS credit with a new return reference number that fails automatic linking to the original customer debit.
+- **Suppressed delay compensation:** Reversing principal after T+3 or T+4 without crediting the mandatory ₹100/day compensation until the customer complains.
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | Beneficiary Bank | Where an IMPS transaction cannot be credited to the beneficiary account, auto-reverse it latest on **T+1 day** <a href="#ref-1">[1]</a>. |
+| Regulatory | Bank (IMPS) | Pay **₹100 per day** of delay beyond T+1 day automatically to the customer's account without waiting for a complaint <a href="#ref-1">[1]</a>. |
+| Atlas guidance | Remitter / Beneficiary Bank | Reconcile IMPS RRN and NEFT/RTGS UTR switch files automatically every clearing cycle, age every uncredited debit against a T+1 SLA clock, and auto-post delay compensation alongside principal reversals. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Scheduled NEFT batch transitions crossing midnight or valid recipient accounts where credit succeeded but the recipient's SMS alert was delayed.
+- **Signals needed:** Debit timestamp (`T`), rail (`IMPS`/`NEFT`/`RTGS`), UTR/RRN, clearing return reason code, reversal posting timestamp, and calculated delay penalty.
+- **Staging validation:** Replay a synthetic IMPS transfer that fails beneficiary credit and verify the reconciliation engine flags it at T+12h, auto-reverses before T+1, and computes ₹100/day accurately when simulated past T+1.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex (Immediate Payment System - IMPS), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>.</li>
+</ol>
+
+---
+
+# RAIL-OVERVIEW: IMPS, NEFT & RTGS Architecture & Risk Boundaries
+URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/imps-neft-rtgs/rail-ecosystem/
+Description: RAIL-OVERVIEW - Core bank transfer rails, clearing cycles, digital payment security controls, and failed-transaction rules.
+Product: imps-neft-rtgs | Type: explainer | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Actors: remitter-bank, beneficiary-bank, commercial-bank, npci, payer | Evidence Layers: official, atlas
+
+## What it is
+
+India's account-to-account bank transfer backbone runs across three core rails:
+- **IMPS (Immediate Payment Service):** Instant 24×7 retail interbank transfer operated by NPCI, typically used via mobile banking, internet banking, and API payouts.
+- **NEFT (National Electronic Funds Transfer):** 24×7 half-hourly batch settlement rail operated by RBI for retail and corporate transfers with no statutory minimum or maximum amount.
+- **RTGS (Real Time Gross Settlement):** 24×7 real-time, gross-settled rail operated by RBI designed for high-value, time-critical interbank and corporate transfers.
+
+Across all three rails, participating commercial banks must apply RBI's **Digital Payment Security Controls** (covering internet banking, mobile banking, general security governance, and multi-factor authentication) alongside RBI's **TAT Harmonisation** rules for failed transfers.
+
+## Impact
+
+- **Remitters & Corporates:** Rely on IMPS/NEFT/RTGS for payroll, vendor payouts, treasury sweeps, and high-value asset settlements where irreversible misdirected credits are costly.
+- **Remitter & Beneficiary Banks:** Bear fraud, account-takeover, session-security, and SLA-penalty exposure across internet, mobile, and branch channels.
+- **Ecosystem:** Depends on accurate IFSC/account validation, timely beneficiary credit/reversal handling, and strong authentication before irreversible funds leave.
+
+## Common patterns
+
+- **Rail-boundary blind spots:** Applying strict retail fraud limits on UPI while leaving IMPS/NEFT/RTGS API or internet-banking beneficiary transfers under-monitored.
+- **Irreversible push-payment finality:** High-value transfers initiated via compromised internet banking sessions moving through RTGS/NEFT before anomaly checks fire.
+- **Inconsistent failed-credit recovery:** Treating IMPS timeouts differently from NEFT/RTGS return messages in back-office reconciliation.
+
+## What to do
+
+| Basis | Owner | Action |
+|---|---|---|
+| Regulatory | Commercial Bank | Maintain Board-approved digital payment security governance, general security controls, and robust multi-factor authentication across internet and mobile banking channels <a href="#ref-1">[1]</a>. |
+| Regulatory | Commercial Bank / PSP | Design and apply appropriate additional factor authentication mechanisms based on transaction risk and regulatory exemptions <a href="#ref-2">[2]</a>. |
+| Regulatory | Remitter / Beneficiary Bank | Reverse failed IMPS transfers unable to credit the beneficiary account latest by T+1 day, paying ₹100/day compensation beyond T+1 <a href="#ref-3">[3]</a>. |
+| Atlas guidance | Remitter Bank | Apply unified customer-level outbound velocity and anomaly scoring across **all** rails combined (UPI + IMPS + NEFT + RTGS) rather than siloed per-rail limits. |
+
+## Watch-outs and validation
+
+- **Legitimate lookalikes:** Scheduled corporate payroll batches, tax remittances, and end-of-quarter treasury sweeps producing planned RTGS/NEFT volume spikes.
+- **Signals needed:** Rail type (`IMPS`/`NEFT`/`RTGS`), channel (mobile/web/branch/API), beneficiary age, amount vs. 90-day baseline, MFA outcome, and UTR/RRN status.
+- **Staging validation:** Confirm cross-rail velocity counters increment consistently when consecutive test transfers are sent over IMPS, NEFT, and RTGS from the same customer account.
+
+## References and review history
+
+<ol class="atlas-refs">
+  <li id="ref-1">Reserve Bank of India, <em>Digital Payment Security Controls Directions, 2026</em>, <code>RBI/DoS/2026-27/411</code>, Ch. II–V §§25, 29, 42, <a href="https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13642">RBI Master Direction 13642</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code>, <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&amp;Mode=0">RBI Notification 12898</a>.</li>
+  <li id="ref-3">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex (IMPS), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>.</li>
 </ol>
 
 ---

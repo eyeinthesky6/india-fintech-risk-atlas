@@ -41,7 +41,7 @@ Detection without disciplined case management shifts harm onto legitimate custom
 
 - **Queue triage & explainability:** Analysts need structured case context—account tenure, recent device/credential changes, counterparty diversity, prior NCRP/I4C hits, and reconciliation state—rather than an opaque score. (Compare Google's GPay LLM-reviewer study `arXiv:2410.19845v1` and OCBC's SHAP-narrative pipeline `arXiv:2607.17586v1` in [Operator insights](/india-fintech-risk-atlas/upi/operator-insights/)).
 - **Tiered friction over blanket account freezes:** A ~30% classifier precision (as observed in certain evaluated segments of `arXiv:2410.19845v1`) makes indiscriminate automatic freezes unviable for small merchants, seasonal sellers, and community collections. Use proportionate controls—step-up warnings, temporary hold on contested funds rather than total account blocks where legally permitted, and fast unblocking SLA—alongside mandatory natural-justice notice/reasoned-order governance for formal bank fraud classifications (`RBI/DoS/2026-27` FRM `id=13641 §6`).
-- **Distinguish incident classes at intake:** Route technical failures (debited/uncredited) to ODR / `T+1`–`T+5` auto-reversal (`RBI/2019-20/67`), merchant fulfilment disputes to PA evidence workflows, and coercion/impersonation or unauthorised debits to 24x7 fraud desks + NCRP/1930 (`RBI/2026-27/167 §76G`).
+- **Distinguish incident classes at intake:** Route technical failures (debited/uncredited) to ODR / `T+1`–`T+5` auto-reversal (`RBI/DPSS/2026-27/484` §4 / Table 1; formerly `RBI/2019-20/67`), merchant fulfilment disputes to PA evidence workflows, and coercion/impersonation or unauthorised debits to 24x7 fraud desks + NCRP/1930 (`RBI/2026-27/167 §76G`).
 
 ## 5. Validate controls and run closed-loop operational feedback
 
@@ -51,7 +51,7 @@ Detection without disciplined case management shifts harm onto legitimate custom
 
 ## Evidence boundaries
 
-**Regulatory:** entity-scoped RBI directions (`id=13642`, `id=13624`, `id=13633`, `Id=13751`, `Id=12898`, `Id=13543`, `id=12896`, `Id=11693`, `Id=11946`, `id=13641`).  
+**Regulatory:** entity-scoped RBI directions (`id=13642`, `id=13624`, `id=13633`, `Id=13751`, `Id=12898`, `Id=13543`, `id=12896`, `Id=13807`, `Id=13806`, `Id=13808`, `Id=11693` (superseded), `Id=11946`, `id=13641`).  
 **Industry practice:** Razorpay, Cashfree, Stripe (non-India method).  
 **Community insight:** None promoted on this synthesis page yet (open for verified, named submissions).  
 **Research & academic:** `arXiv:2610.21314v1`, `arXiv:2410.19845v1`, `arXiv:2607.17586v1` (benchmark findings, not turnkey rules).  

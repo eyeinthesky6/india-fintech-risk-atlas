@@ -20,7 +20,7 @@ evidenceLayers:
   - industry
   - atlas
 reviewStage: source-checked
-lastSourceCheck: "2026-11-23"
+lastSourceCheck: "2026-12-29"
 ---
 
 ## What it is
@@ -52,7 +52,7 @@ In online UPI merchant checkouts, the customer's browser screen, redirect `callb
 
 ## References and review history
 1. RBI, [Master Direction on Regulation of Payment Aggregator (PA)](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896), `RBI/DPSS/2025-26/141` (updated Nov 11, 2026) — failed-transaction & refund contracts (`§8(b)`), escrow adequacy (`§16`), and escrow refund routing (`§18(h)`), accessed Nov 23, 2026.
-2. RBI, [Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0), `RBI/2019-20/67` (Sep 20, 2019; `Sl. no. 4(b)`) — `T+5` auto-reversal and `₹100/day` compensation, accessed Nov 23, 2026.
+2. RBI, [Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0), `RBI/2019-20/67` (Sep 20, 2019; `Sl. no. 4(b)`) — `T+5` auto-reversal and `₹100/day` compensation, accessed Nov 23, 2026. **Superseded (Dec 24, 2026):** consolidated into RBI *Digital Payments - Customer Protection Directions, 2026*, `RBI/DPSS/2026-27/484` (§4 / Table 1), [RBI Notification 13807](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&Mode=0).
 3. Razorpay, [Payment Gateway Webhooks: Signatures, Retries & Logs](https://razorpay.com/blog/payment-gateway-webhooks-india/) (Oct 27, 2026) — company-reported 5s timeout, 24h backoff, raw-body HMAC, event deduplication, 7-day replay, and `X-Refund-Idempotency` / `X-Payout-Idempotency` headers, accessed Nov 23, 2026.
 4. Cashfree Docs, [Webhooks Overview](https://www.cashfree.com/docs/payments/online/webhooks/overview) & [Webhook Verification](https://www.cashfree.com/devstudio/preview/pg/tools/webhookVerification) — company-reported `x-webhook-signature`, `x-idempotency-header` (`2025-01-01`), and default 2/10/30 min retries, accessed Nov 23, 2026.
 

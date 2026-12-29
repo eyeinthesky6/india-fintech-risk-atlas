@@ -21,7 +21,7 @@ evidenceLayers:
   - official
   - atlas
 reviewStage: source-checked
-lastSourceCheck: "2026-12-28"
+lastSourceCheck: "2026-12-29"
 ---
 
 ## What it is
@@ -65,5 +65,5 @@ Across all three rails, participating commercial banks must apply RBI's **Digita
 <ol class="atlas-refs">
   <li id="ref-1">Reserve Bank of India, <em>Digital Payment Security Controls Directions, 2026</em>, <code>RBI/DoS/2026-27/411</code>, Ch. II–V §§25, 29, 42, <a href="https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13642">RBI Master Direction 13642</a>.</li>
   <li id="ref-2">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code>, <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&amp;Mode=0">RBI Notification 12898</a>.</li>
-  <li id="ref-3">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex (IMPS), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>.</li>
+  <li id="ref-3">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex (IMPS), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>. <strong>Superseded (Dec 24, 2026):</strong> consolidated into RBI <em>Digital Payments - Customer Protection Directions, 2026</em>, <code>RBI/DPSS/2026-27/484</code>, §4 / Table 1, <a href="https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&amp;Mode=0">RBI Notification 13807</a>.</li>
 </ol>

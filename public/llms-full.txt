@@ -1,5 +1,5 @@
 # India Fintech Risk Atlas — Consolidated Knowledge Pack
-Generated: 2026-12-28T12:14:11.323Z
+Generated: 2026-12-29T12:11:07.744Z
 Source-checked records await independent review. Draft records may have blocked primary sources. Regulatory material can include proposals or future obligations. Verify the scope, effective date and primary text before relying on a claim.
 
 ---
@@ -338,7 +338,7 @@ Settlement with NBBL is facilitated via a **Sponsor Bank** (a Scheduled Commerci
 # BBPS-003: BBPS Centralised Disputes & Failed Bill-Payment Reversals
 URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/bbps/disputes-and-failed-bill-payments/
 Description: BBPS-003 - NBBL centralised dispute framework, COU/BOU integration, failed-txn TAT timelines, and penalty prevention.
-Product: bbps | Type: recovery-process | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Product: bbps | Type: recovery-process | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-29
 Actors: bbpcu, bbpou, bank, payer | Evidence Layers: official, atlas
 
 ## What it is
@@ -378,7 +378,7 @@ When a BBPS transaction fails, COUs and BOUs must resolve and reverse it strictl
 
 <ol class="atlas-refs">
   <li id="ref-1">Reserve Bank of India, <em>Master Direction - Reserve Bank of India (Bharat Bill Payment System) Directions, 2024</em>, <code>RBI/DPSS/2023-24/111</code> (Feb 29, 2024; effective Apr 1, 2024), §8, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12616">RBI Master Direction 12616</a>.</li>
-  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex, <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex, <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>. <strong>Superseded (Dec 24, 2026):</strong> consolidated into RBI <em>Digital Payments - Customer Protection Directions, 2026</em>, <code>RBI/DPSS/2026-27/484</code>, §4 / Table 1, <a href="https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&amp;Mode=0">RBI Notification 13807</a>.</li>
 </ol>
 
 ---
@@ -386,7 +386,7 @@ When a BBPS transaction fails, COUs and BOUs must resolve and reverse it strictl
 # BBPS-OVERVIEW: Bharat Bill Payment System (BBPS) Architecture
 URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/bbps/bbps-ecosystem/
 Description: BBPS-OVERVIEW - BBPCU (NBBL), BOU/COU roles, Agent Institutions, TSP boundaries, and mandatory authorisation rules.
-Product: bbps | Type: explainer | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Product: bbps | Type: explainer | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-29
 Actors: bbpcu, bbpou, bank, payment-aggregator, payer | Evidence Layers: official, atlas
 
 ## What it is
@@ -426,7 +426,7 @@ BBPS covers both recurring and non-recurring bill notices, as well as **prepaid 
 
 <ol class="atlas-refs">
   <li id="ref-1">Reserve Bank of India, <em>Master Direction - Reserve Bank of India (Bharat Bill Payment System) Directions, 2024</em>, <code>RBI/DPSS/2023-24/111</code> (Feb 29, 2024; effective Apr 1, 2024), §§1, 3, 4, 5, 6, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12616">RBI Master Direction 12616</a>.</li>
-  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex, <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex, <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>. <strong>Superseded (Dec 24, 2026):</strong> consolidated into RBI <em>Digital Payments - Customer Protection Directions, 2026</em>, <code>RBI/DPSS/2026-27/484</code>, §4 / Table 1, <a href="https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&amp;Mode=0">RBI Notification 13807</a>.</li>
 </ol>
 
 ---
@@ -576,7 +576,7 @@ A Bank Identification Number (BIN) attack uses automated scripts to enumerate va
 # CARD-004: ATM/POS Skimming, Magstripe Fallback & Shimming
 URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/cards/pos-atm-skimming/
 Description: CARD-004 — Card-present data capture via skimmers, EMV chip shims, and magstripe fallback abuse.
-Product: cards | Type: fraud-pattern | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Product: cards | Type: fraud-pattern | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-29
 Actors: cardholder, merchant, acquirer-bank, issuer-bank, card-network | Evidence Layers: official, atlas
 
 ## What it is
@@ -613,7 +613,7 @@ Card-present (CP) compromise targets the physical card reader at ATMs and POS te
 
 <ol class="atlas-refs">
   <li id="ref-1">Reserve Bank of India, <em>Master Direction – Credit Card and Debit Card – Issuance and Conduct Directions, 2022</em>, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300">RBI Master Direction 12300</a>.</li>
-  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0">RBI Notification 11693</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0">RBI Notification 11693</a>. <strong>Superseded (Dec 24, 2026):</strong> consolidated into RBI <em>Digital Payments - Customer Protection Directions, 2026</em>, <code>RBI/DPSS/2026-27/484</code>, §4 / Table 1, <a href="https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&amp;Mode=0">RBI Notification 13807</a>.</li>
 </ol>
 
 ---
@@ -621,7 +621,7 @@ Card-present (CP) compromise targets the physical card reader at ATMs and POS te
 # CARD-005: Card Chargebacks, Friendly Fraud & Arbitration
 URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/cards/chargeback-arbitration/
 Description: CARD-005 — Chargeback workflows, friendly/first-party fraud, failed-debit auto-reversals, and pre-arbitration.
-Product: cards | Type: recovery-process | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Product: cards | Type: recovery-process | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-29
 Actors: cardholder, merchant, payment-aggregator, acquirer-bank, issuer-bank, card-network | Evidence Layers: official, atlas
 
 ## What it is
@@ -659,7 +659,7 @@ A card chargeback reverses a settled transaction from the acquirer/merchant back
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0">RBI Notification 11693</a>.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0">RBI Notification 11693</a>. <strong>Superseded (Dec 24, 2026):</strong> consolidated into RBI <em>Digital Payments - Customer Protection Directions, 2026</em>, <code>RBI/DPSS/2026-27/484</code>, §4 / Table 1, <a href="https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&amp;Mode=0">RBI Notification 13807</a>.</li>
   <li id="ref-2">Reserve Bank of India, <em>Master Direction – Credit Card and Debit Card – Issuance and Conduct Directions, 2022</em>, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300">RBI Master Direction 12300</a>.</li>
 </ol>
 
@@ -757,7 +757,7 @@ RBI strictly governs unsolicited credit card issuance, silent activation of inac
 # CARD-OVERVIEW: Card Ecosystem & Clearing Architecture
 URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/cards/card-ecosystem/
 Description: Overview of the 4-party card payment model in India, dual-message clearing flows, CoFT tokenization rails, and interchange risk boundaries.
-Product: cards | Type: explainer | Review Stage: AI-verified (with sources) | Last Source Check: 2026-11-25
+Product: cards | Type: explainer | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-29
 Actors: cardholder, merchant, acquirer-bank, issuer-bank, card-network, payment-aggregator | Evidence Layers: official, industry, atlas
 
 ## What it is
@@ -828,7 +828,7 @@ Domestic transactions strictly enforce RBI AFA (2FA OTP/biometrics). However, fo
 1. <a id="ref-1"></a>**RBI Master Direction – Credit Card and Debit Card – Issuance and Conduct Directions, 2022** (`RBI/DoS/2022-23/92`, updated 2024/2026). [https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300).
 2. <a id="ref-2"></a>**Tokenisation – Card Transactions – Extending Scope of Permitted Devices** (`RBI/2021-22/96`, Sep 7, 2021). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0).
 3. <a id="ref-3"></a>**RBI Authentication mechanisms for digital payment transactions Directions, 2025** (`RBI/2025-26/79`, Sep 25, 2025). [https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0](https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0).
-4. <a id="ref-4"></a>**RBI Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions** (`RBI/2019-20/67`, Sep 20, 2019). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0).
+4. <a id="ref-4"></a>**RBI Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions** (`RBI/2019-20/67`, Sep 20, 2019). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0). **Superseded (Dec 24, 2026):** consolidated into RBI *Digital Payments - Customer Protection Directions, 2026*, `RBI/DPSS/2026-27/484` (§4 / Table 1), [RBI Notification 13807](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&Mode=0).
 
 ---
 
@@ -1149,7 +1149,7 @@ Because the checkout API is embedded via hidden redirects, iframes, or dynamic p
 # PA-003: Escrow & Nodal Settlement Delays & Reconciliation Breaks
 URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/payment-aggregator/escrow-reconciliation/
 Description: PA-003 — Escrow balance shortfalls, unpermitted debits, refund/payout double-posting, and settlement TAT breaches.
-Product: payment-aggregator | Type: operational-failure | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Product: payment-aggregator | Type: operational-failure | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-29
 Actors: payment-aggregator, merchant, acquirer-bank | Evidence Layers: official, atlas
 
 ## What it is
@@ -1186,7 +1186,7 @@ Non-bank Payment Aggregators (PAs) hold customer funds in a dedicated escrow acc
 
 <ol class="atlas-refs">
   <li id="ref-1">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>.</li>
-  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0">RBI Notification 11693</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0">RBI Notification 11693</a>. <strong>Superseded (Dec 24, 2026):</strong> consolidated into RBI <em>Digital Payments - Customer Protection Directions, 2026</em>, <code>RBI/DPSS/2026-27/484</code>, §4 / Table 1, <a href="https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&amp;Mode=0">RBI Notification 13807</a>.</li>
 </ol>
 
 ---
@@ -1237,7 +1237,7 @@ Cross-Border Payment Aggregators (PA-CB) facilitate online cross-border payments
 # PA-OVERVIEW: Payment Aggregator Escrow & Clearing Architecture
 URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/payment-aggregator/pa-ecosystem/
 Description: PA-OVERVIEW — PA licensing boundaries, escrow/nodal flows, merchant onboarding, and settlement responsibilities.
-Product: payment-aggregator | Type: explainer | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Product: payment-aggregator | Type: explainer | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-29
 Actors: payment-aggregator, merchant, acquirer-bank, issuer-bank, payer | Evidence Layers: official, atlas
 
 ## What it is
@@ -1277,7 +1277,7 @@ Unlike a Payment Gateway (PG), which only provides technology infrastructure wit
 
 <ol class="atlas-refs">
   <li id="ref-1">Reserve Bank of India, <em>Master Direction on Regulation of Payment Aggregators</em>, <code>RBI/DPSS/2025-26/141</code> (Sep 15, 2025), <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896">RBI Master Direction 12896 (Updated Nov 11, 2026)</a>. Applies to authorised bank and non-bank PAs.</li>
-  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0">RBI Notification 11693</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0">RBI Notification 11693</a>. <strong>Superseded (Dec 24, 2026):</strong> consolidated into RBI <em>Digital Payments - Customer Protection Directions, 2026</em>, <code>RBI/DPSS/2026-27/484</code>, §4 / Table 1, <a href="https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&amp;Mode=0">RBI Notification 13807</a>.</li>
 </ol>
 
 ---
@@ -1379,7 +1379,7 @@ At the same time, RBI mandates **interoperability** for Full-KYC PPIs so wallet 
 # PPI-003: PPI Failed Transactions, TAT Reversals & Grievance Redressal
 URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/wallets-ppi/failed-txn-tat-and-refunds/
 Description: PPI-003 - Auto-reversal timelines, ₹100/day compensation rules, login separation, and expiry/disclosure obligations for wallets.
-Product: wallets-ppi | Type: recovery-process | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Product: wallets-ppi | Type: recovery-process | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-29
 Actors: ppi-issuer, payer, merchant, bank | Evidence Layers: official, atlas
 
 ## What it is
@@ -1419,7 +1419,7 @@ RBI's TAT harmonisation framework binds both PPI issuers and partner rails to fi
 
 <ol class="atlas-refs">
   <li id="ref-1">Reserve Bank of India, <em>Master Direction on Prepaid Payment Instruments (PPIs)</em>, <code>RBI/DPSS/2021-22/82</code> (Aug 27, 2021; updated Sep 30, 2026), §§15, 16, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12156">RBI Master Direction 12156</a>.</li>
-  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex (Prepaid Payment Instruments), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex (Prepaid Payment Instruments), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>. <strong>Superseded (Dec 24, 2026):</strong> consolidated into RBI <em>Digital Payments - Customer Protection Directions, 2026</em>, <code>RBI/DPSS/2026-27/484</code>, §4 / Table 1, <a href="https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&amp;Mode=0">RBI Notification 13807</a>.</li>
 </ol>
 
 ---
@@ -1427,7 +1427,7 @@ RBI's TAT harmonisation framework binds both PPI issuers and partner rails to fi
 # PPI-OVERVIEW: Prepaid Payment Instruments (Wallets & PPIs) Architecture
 URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/wallets-ppi/ppi-ecosystem/
 Description: PPI-OVERVIEW - Bank and non-bank wallet issuers, small vs. full-KYC tiers, escrow backing, and interoperability boundaries.
-Product: wallets-ppi | Type: explainer | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Product: wallets-ppi | Type: explainer | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-29
 Actors: ppi-issuer, bank, payer, merchant, npci | Evidence Layers: official, atlas
 
 ## What it is
@@ -1468,7 +1468,7 @@ RBI categorises open-system and semi-closed PPIs primarily into **Small PPIs** (
 
 <ol class="atlas-refs">
   <li id="ref-1">Reserve Bank of India, <em>Master Direction on Prepaid Payment Instruments (PPIs)</em>, <code>RBI/DPSS/2021-22/82</code> (Aug 27, 2021; updated Sep 30, 2026), §§6, 9, 11, 12, 14, 15, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12156">RBI Master Direction 12156</a>.</li>
-  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex, <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>.</li>
+  <li id="ref-2">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex, <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>. <strong>Superseded (Dec 24, 2026):</strong> consolidated into RBI <em>Digital Payments - Customer Protection Directions, 2026</em>, <code>RBI/DPSS/2026-27/484</code>, §4 / Table 1, <a href="https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&amp;Mode=0">RBI Notification 13807</a>.</li>
 </ol>
 
 ---
@@ -1572,7 +1572,7 @@ RBI's **Digital Payment Security Controls Directions, 2026** require banks to pr
 # RAIL-003: IMPS, NEFT & RTGS Failed-Transaction TAT & Reconciliation
 URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/imps-neft-rtgs/failed-txn-tat-and-reconciliation/
 Description: RAIL-003 - T+1 auto-reversal timelines for IMPS, ₹100/day penalty calculation, UTR tracking, and stuck-credit recovery.
-Product: imps-neft-rtgs | Type: recovery-process | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Product: imps-neft-rtgs | Type: recovery-process | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-29
 Actors: remitter-bank, beneficiary-bank, commercial-bank, npci, payer | Evidence Layers: official, atlas
 
 ## What it is
@@ -1610,7 +1610,7 @@ Under RBI's **TAT Harmonisation** circular, for **IMPS**, if the beneficiary ban
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex (Immediate Payment System - IMPS), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex (Immediate Payment System - IMPS), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>. <strong>Superseded (Dec 24, 2026):</strong> consolidated into RBI <em>Digital Payments - Customer Protection Directions, 2026</em>, <code>RBI/DPSS/2026-27/484</code>, §4 / Table 1, <a href="https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&amp;Mode=0">RBI Notification 13807</a>.</li>
 </ol>
 
 ---
@@ -1618,7 +1618,7 @@ Under RBI's **TAT Harmonisation** circular, for **IMPS**, if the beneficiary ban
 # RAIL-OVERVIEW: IMPS, NEFT & RTGS Architecture & Risk Boundaries
 URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/imps-neft-rtgs/rail-ecosystem/
 Description: RAIL-OVERVIEW - Core bank transfer rails, clearing cycles, digital payment security controls, and failed-transaction rules.
-Product: imps-neft-rtgs | Type: explainer | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-28
+Product: imps-neft-rtgs | Type: explainer | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-29
 Actors: remitter-bank, beneficiary-bank, commercial-bank, npci, payer | Evidence Layers: official, atlas
 
 ## What it is
@@ -1662,7 +1662,7 @@ Across all three rails, participating commercial banks must apply RBI's **Digita
 <ol class="atlas-refs">
   <li id="ref-1">Reserve Bank of India, <em>Digital Payment Security Controls Directions, 2026</em>, <code>RBI/DoS/2026-27/411</code>, Ch. II–V §§25, 29, 42, <a href="https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13642">RBI Master Direction 13642</a>.</li>
   <li id="ref-2">Reserve Bank of India, <em>Authentication Mechanisms for Digital Payment Transactions Directions, 2025</em>, <code>RBI/2025-26/79</code>, <a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&amp;Mode=0">RBI Notification 12898</a>.</li>
-  <li id="ref-3">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex (IMPS), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>.</li>
+  <li id="ref-3">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), Annex (IMPS), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&amp;Mode=0">RBI Notification 11693</a>. <strong>Superseded (Dec 24, 2026):</strong> consolidated into RBI <em>Digital Payments - Customer Protection Directions, 2026</em>, <code>RBI/DPSS/2026-27/484</code>, §4 / Table 1, <a href="https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&amp;Mode=0">RBI Notification 13807</a>.</li>
 </ol>
 
 ---
@@ -1853,7 +1853,7 @@ A scammer sends a UPI payment request and tricks the victim into thinking that a
 # UPI-005: Payment status and order reconciliation
 URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/upi/payment-status-reconciliation/
 Description: UPI-005 — merchant/PA payment status, webhook authenticity, idempotency, and order-fulfilment reconciliation.
-Product: upi | Type: operational-failure | Review Stage: AI-verified (with sources) | Last Source Check: 2026-11-23
+Product: upi | Type: operational-failure | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-29
 Actors: payment-aggregator, merchant, psp-bank, remitter-bank, beneficiary-bank | Evidence Layers: official, industry, atlas
 
 ## What it is
@@ -1885,7 +1885,7 @@ In online UPI merchant checkouts, the customer's browser screen, redirect `callb
 
 ## References and review history
 1. RBI, [Master Direction on Regulation of Payment Aggregator (PA)](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896), `RBI/DPSS/2025-26/141` (updated Nov 11, 2026) — failed-transaction & refund contracts (`§8(b)`), escrow adequacy (`§16`), and escrow refund routing (`§18(h)`), accessed Nov 23, 2026.
-2. RBI, [Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0), `RBI/2019-20/67` (Sep 20, 2019; `Sl. no. 4(b)`) — `T+5` auto-reversal and `₹100/day` compensation, accessed Nov 23, 2026.
+2. RBI, [Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0), `RBI/2019-20/67` (Sep 20, 2019; `Sl. no. 4(b)`) — `T+5` auto-reversal and `₹100/day` compensation, accessed Nov 23, 2026. **Superseded (Dec 24, 2026):** consolidated into RBI *Digital Payments - Customer Protection Directions, 2026*, `RBI/DPSS/2026-27/484` (§4 / Table 1), [RBI Notification 13807](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&Mode=0).
 3. Razorpay, [Payment Gateway Webhooks: Signatures, Retries & Logs](https://razorpay.com/blog/payment-gateway-webhooks-india/) (Oct 27, 2026) — company-reported 5s timeout, 24h backoff, raw-body HMAC, event deduplication, 7-day replay, and `X-Refund-Idempotency` / `X-Payout-Idempotency` headers, accessed Nov 23, 2026.
 4. Cashfree Docs, [Webhooks Overview](https://www.cashfree.com/docs/payments/online/webhooks/overview) & [Webhook Verification](https://www.cashfree.com/devstudio/preview/pg/tools/webhookVerification) — company-reported `x-webhook-signature`, `x-idempotency-header` (`2025-01-01`), and default 2/10/30 min retries, accessed Nov 23, 2026.
 
@@ -2262,7 +2262,7 @@ Ensures UPI complaints reach the right operational track immediately instead of 
 # UPI-014: Settlement and reconciliation exceptions
 URL: https://eyeinthesky6.github.io/india-fintech-risk-atlas/upi/settlement-exceptions/
 Description: UPI-014 — interbank settlement-file reconciliation, failed-transaction TATs, and scheme exception handling.
-Product: upi | Type: operational-failure | Review Stage: AI-verified (with sources) | Last Source Check: 2026-11-23
+Product: upi | Type: operational-failure | Review Stage: AI-verified (with sources) | Last Source Check: 2026-12-29
 Actors: remitter-bank, beneficiary-bank, psp-bank, npci | Evidence Layers: official, atlas
 
 ## What it is
@@ -2296,7 +2296,7 @@ Even when merchant checkouts handle webhooks properly ([Payment status and order
 1. RBI, [Commercial Banks – Digital Payment Security Controls Directions, 2026](https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13642), `RBI/DoS/2026-27/411` (updated Oct 1, 2026) — `<= 24h` inter-entity reconciliation framework (`§57`), accessed Nov 23, 2026.
 2. RBI, [Payments Banks – Digital Payment Security Controls Directions, 2026](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13624), `RBI/DoS/2026-27/429` (updated Oct 1, 2026; `§57`), accessed Nov 23, 2026.
 3. RBI, [Small Finance Banks – Digital Payment Security Controls Directions, 2026](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13633) (updated Oct 1, 2026; `§57`), accessed Nov 23, 2026.
-4. RBI, [Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0), `RBI/2019-20/67` (Sep 20, 2019; `§§4–6`, Sl. no. 4) — `T+1` P2P (`4(a)`), `T+5` merchant (`4(b)`), same-day credit (`§5`), `₹100/day` compensation, accessed Nov 23, 2026.
+4. RBI, [Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0), `RBI/2019-20/67` (Sep 20, 2019; `§§4–6`, Sl. no. 4) — `T+1` P2P (`4(a)`), `T+5` merchant (`4(b)`), same-day credit (`§5`), `₹100/day` compensation, accessed Nov 23, 2026. **Superseded (Dec 24, 2026):** consolidated into RBI *Digital Payments - Customer Protection Directions, 2026*, `RBI/DPSS/2026-27/484` (§4 / Table 1), [RBI Notification 13807](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&Mode=0).
 5. RBI, [Master Direction on Regulation of Payment Aggregator (PA)](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896), `RBI/DPSS/2025-26/141` (updated Nov 11, 2026; `§§16, 18(h)`), accessed Nov 23, 2026.
 6. NPCI, [UPI Settlement Process](https://www.npci.org.in/uploads/UPI_Settlement_Process_256f73e1df.pdf) (`§4 Dispute Resolution Mechanism`; undated 4 pp. public PDF) & [UPI Circulars index](https://www.npci.org.in/circulars/upi), browser-checked Nov 23, 2026.
 7. NPCI, [`NPCI/2025-26/UPI/222A`: Addendum – Segregation of UPI Settlement Cycles for Auth and Disputes Transactions](https://www.npci.org.in/uploads/UPI_OC_No_222_A_FY_2025_26_Addendum_segregation_of_UPI_settlement_cycles_for_Auth_and_disputes_transactions_42766ab9aa.pdf) (Oct 29, 2025; effective Dec 15, 2025), browser-checked Nov 23, 2026.

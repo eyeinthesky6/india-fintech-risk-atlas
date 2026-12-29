@@ -20,7 +20,7 @@ evidenceLayers:
   - official
   - industry
   - atlas
-lastSourceCheck: "2026-11-25"
+lastSourceCheck: "2026-12-29"
 reviewStage: source-checked
 ---
 
@@ -92,4 +92,4 @@ Domestic transactions strictly enforce RBI AFA (2FA OTP/biometrics). However, fo
 1. <a id="ref-1"></a>**RBI Master Direction – Credit Card and Debit Card – Issuance and Conduct Directions, 2022** (`RBI/DoS/2022-23/92`, updated 2024/2026). [https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300).
 2. <a id="ref-2"></a>**Tokenisation – Card Transactions – Extending Scope of Permitted Devices** (`RBI/2021-22/96`, Sep 7, 2021). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12159&Mode=0).
 3. <a id="ref-3"></a>**RBI Authentication mechanisms for digital payment transactions Directions, 2025** (`RBI/2025-26/79`, Sep 25, 2025). [https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0](https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12898&Mode=0).
-4. <a id="ref-4"></a>**RBI Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions** (`RBI/2019-20/67`, Sep 20, 2019). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0).
+4. <a id="ref-4"></a>**RBI Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions** (`RBI/2019-20/67`, Sep 20, 2019). [https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0). **Superseded (Dec 24, 2026):** consolidated into RBI *Digital Payments - Customer Protection Directions, 2026*, `RBI/DPSS/2026-27/484` (§4 / Table 1), [RBI Notification 13807](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&Mode=0).

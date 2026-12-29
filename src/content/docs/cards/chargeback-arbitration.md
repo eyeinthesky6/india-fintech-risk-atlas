@@ -22,7 +22,7 @@ evidenceLayers:
   - official
   - atlas
 reviewStage: source-checked
-lastSourceCheck: "2026-12-28"
+lastSourceCheck: "2026-12-29"
 ---
 
 ## What it is
@@ -60,6 +60,6 @@ A card chargeback reverses a settled transaction from the acquirer/merchant back
 ## References and review history
 
 <ol class="atlas-refs">
-  <li id="ref-1">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0">RBI Notification 11693</a>.</li>
+  <li id="ref-1">Reserve Bank of India, <em>Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions</em>, <code>RBI/2019-20/67</code> (Sep 20, 2019), <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0">RBI Notification 11693</a>. <strong>Superseded (Dec 24, 2026):</strong> consolidated into RBI <em>Digital Payments - Customer Protection Directions, 2026</em>, <code>RBI/DPSS/2026-27/484</code>, §4 / Table 1, <a href="https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&amp;Mode=0">RBI Notification 13807</a>.</li>
   <li id="ref-2">Reserve Bank of India, <em>Master Direction – Credit Card and Debit Card – Issuance and Conduct Directions, 2022</em>, <a href="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12300">RBI Master Direction 12300</a>.</li>
 </ol>

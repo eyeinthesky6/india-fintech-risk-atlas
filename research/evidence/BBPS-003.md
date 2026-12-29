@@ -4,7 +4,7 @@
 **Record Title:** BBPS Centralised Disputes & Failed Bill-Payment Reversals  
 **Product:** `bbps`  
 **Review Stage:** `source-checked`  
-**Last Source Check:** `2026-12-28`  
+**Last Source Check:** `2026-12-29`  
 
 ---
 
@@ -22,3 +22,4 @@
 ## Referenced URLs Register
 - `https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12616`
 - `https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0`
+- `https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&Mode=0`

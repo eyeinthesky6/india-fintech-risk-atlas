@@ -19,7 +19,7 @@ evidenceLayers:
   - official
   - atlas
 reviewStage: source-checked
-lastSourceCheck: "2026-11-23"
+lastSourceCheck: "2026-12-29"
 ---
 
 ## What it is
@@ -53,7 +53,7 @@ Even when merchant checkouts handle webhooks properly ([Payment status and order
 1. RBI, [Commercial Banks – Digital Payment Security Controls Directions, 2026](https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13642), `RBI/DoS/2026-27/411` (updated Oct 1, 2026) — `<= 24h` inter-entity reconciliation framework (`§57`), accessed Nov 23, 2026.
 2. RBI, [Payments Banks – Digital Payment Security Controls Directions, 2026](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13624), `RBI/DoS/2026-27/429` (updated Oct 1, 2026; `§57`), accessed Nov 23, 2026.
 3. RBI, [Small Finance Banks – Digital Payment Security Controls Directions, 2026](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13633) (updated Oct 1, 2026; `§57`), accessed Nov 23, 2026.
-4. RBI, [Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0), `RBI/2019-20/67` (Sep 20, 2019; `§§4–6`, Sl. no. 4) — `T+1` P2P (`4(a)`), `T+5` merchant (`4(b)`), same-day credit (`§5`), `₹100/day` compensation, accessed Nov 23, 2026.
+4. RBI, [Harmonisation of Turn Around Time (TAT) and customer compensation for failed transactions](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0), `RBI/2019-20/67` (Sep 20, 2019; `§§4–6`, Sl. no. 4) — `T+1` P2P (`4(a)`), `T+5` merchant (`4(b)`), same-day credit (`§5`), `₹100/day` compensation, accessed Nov 23, 2026. **Superseded (Dec 24, 2026):** consolidated into RBI *Digital Payments - Customer Protection Directions, 2026*, `RBI/DPSS/2026-27/484` (§4 / Table 1), [RBI Notification 13807](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13807&Mode=0).
 5. RBI, [Master Direction on Regulation of Payment Aggregator (PA)](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12896), `RBI/DPSS/2025-26/141` (updated Nov 11, 2026; `§§16, 18(h)`), accessed Nov 23, 2026.
 6. NPCI, [UPI Settlement Process](https://www.npci.org.in/uploads/UPI_Settlement_Process_256f73e1df.pdf) (`§4 Dispute Resolution Mechanism`; undated 4 pp. public PDF) & [UPI Circulars index](https://www.npci.org.in/circulars/upi), browser-checked Nov 23, 2026.
 7. NPCI, [`NPCI/2025-26/UPI/222A`: Addendum – Segregation of UPI Settlement Cycles for Auth and Disputes Transactions](https://www.npci.org.in/uploads/UPI_OC_No_222_A_FY_2025_26_Addendum_segregation_of_UPI_settlement_cycles_for_Auth_and_disputes_transactions_42766ab9aa.pdf) (Oct 29, 2025; effective Dec 15, 2025), browser-checked Nov 23, 2026.
